@@ -1,6 +1,6 @@
 ---
-date_published: 2026-11-12
-date_modified: 2026-11-12
+date_published: 2026-11-27
+date_modified: 2026-11-27
 canonical_url: https://ike.network/ike-docs/dependency-info.html
 ---
 
@@ -12,7 +12,7 @@ canonical_url: https://ike.network/ike-docs/dependency-info.html
 <dependency>
   <groupId>network.ike.docs</groupId>
   <artifactId>ike-docs</artifactId>
-  <version>144</version>
+  <version>145</version>
   <type>pom</type>
 </dependency>
 ```
@@ -20,7 +20,7 @@ canonical_url: https://ike.network/ike-docs/dependency-info.html
 ## [Apache Ivy](#apache-ivy)
 
 ```
-<dependency org="network.ike.docs" name="ike-docs" rev="144">
+<dependency org="network.ike.docs" name="ike-docs" rev="145">
   <artifact name="ike-docs" type="pom" />
 </dependency>
 ```
@@ -29,24 +29,24 @@ canonical_url: https://ike.network/ike-docs/dependency-info.html
 
 ```
 @Grapes(
-@Grab(group='network.ike.docs', module='ike-docs', version='144')
+@Grab(group='network.ike.docs', module='ike-docs', version='145')
 )
 ```
 
 ## [Gradle/Grails](#gradle-grails)
 
 ```
-implementation 'network.ike.docs:ike-docs:144'
+implementation 'network.ike.docs:ike-docs:145'
 ```
 
 ## [Scala SBT](#scala-sbt)
 
 ```
-libraryDependencies += "network.ike.docs" % "ike-docs" % "144"
+libraryDependencies += "network.ike.docs" % "ike-docs" % "145"
 ```
 
 ## [Leiningen](#leiningen)
 
 ```
-[network.ike.docs/ike-docs "144"]
+[network.ike.docs/ike-docs "145"]
 ```

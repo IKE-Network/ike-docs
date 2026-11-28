@@ -1,6 +1,6 @@
 ---
-date_published: 2026-11-12
-date_modified: 2026-11-12
+date_published: 2026-11-27
+date_modified: 2026-11-27
 canonical_url: https://github.com/IKE-Network/ike-docs/dependency-info.html
 ---
 
@@ -12,14 +12,14 @@ canonical_url: https://github.com/IKE-Network/ike-docs/dependency-info.html
 <dependency>
   <groupId>network.ike.docs</groupId>
   <artifactId>typst-asciidoc-converter</artifactId>
-  <version>144</version>
+  <version>145</version>
 </dependency>
 ```
 
 ## [Apache Ivy](#apache-ivy)
 
 ```
-<dependency org="network.ike.docs" name="typst-asciidoc-converter" rev="144">
+<dependency org="network.ike.docs" name="typst-asciidoc-converter" rev="145">
   <artifact name="typst-asciidoc-converter" type="jar" />
 </dependency>
 ```
@@ -28,24 +28,24 @@ canonical_url: https://github.com/IKE-Network/ike-docs/dependency-info.html
 
 ```
 @Grapes(
-@Grab(group='network.ike.docs', module='typst-asciidoc-converter', version='144')
+@Grab(group='network.ike.docs', module='typst-asciidoc-converter', version='145')
 )
 ```
 
 ## [Gradle/Grails](#gradle-grails)
 
 ```
-implementation 'network.ike.docs:typst-asciidoc-converter:144'
+implementation 'network.ike.docs:typst-asciidoc-converter:145'
 ```
 
 ## [Scala SBT](#scala-sbt)
 
 ```
-libraryDependencies += "network.ike.docs" % "typst-asciidoc-converter" % "144"
+libraryDependencies += "network.ike.docs" % "typst-asciidoc-converter" % "145"
 ```
 
 ## [Leiningen](#leiningen)
 
 ```
-[network.ike.docs/typst-asciidoc-converter "144"]
+[network.ike.docs/typst-asciidoc-converter "145"]
 ```
