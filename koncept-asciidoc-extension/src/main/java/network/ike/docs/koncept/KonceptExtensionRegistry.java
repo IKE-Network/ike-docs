@@ -109,6 +109,14 @@ public class KonceptExtensionRegistry implements ExtensionRegistry {
         asciidoctor.javaExtensionRegistry()
                 .blockMacro(KonceptPatternTableBlockMacro.class);
 
+        // include::k:uuid=<id>[title="…"]: a document included by its identity, as Komet writes
+        // it (IKE-Network/ike-issues#1313). The file whose header names the identity with
+        // :document-id: is included where one is under the document's source folder; otherwise
+        // one line says the document is kept in a knowledge base. Safe for all backends: it
+        // pushes AsciiDoc source.
+        asciidoctor.javaExtensionRegistry()
+                .includeProcessor(DocumentIdIncludeProcessor.class);
+
         // Tag [preface]/[appendix] etc. with front-/back-matter roles so the
         // loose-leaf print stylesheet can route them (chapter numbering
         // excludes them, keeping composite folios aligned with section
