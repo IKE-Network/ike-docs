@@ -32,7 +32,7 @@
 
     <groupId>network.ike.docs</groupId>
     <artifactId>ike-docs</artifactId>
-    <version>148</version>
+    <version>149-SNAPSHOT</version>
     <packaging>pom</packaging>
 
     <name>IKE Docs</name>
