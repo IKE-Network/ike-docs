@@ -148,6 +148,7 @@
 
         <!-- ── Code Coverage ─────────────────────────────────────────── -->
         <jacoco-maven-plugin.version>0.8.14</jacoco-maven-plugin.version>
+        <exec-maven-plugin.version>3.5.0</exec-maven-plugin.version>
         <ike.skip.jacoco>false</ike.skip.jacoco>
 
         <!-- ── Java Toolchain Dependencies ─────────────────────────── -->
@@ -970,6 +971,19 @@ IKE projects require Java 21+ (JRuby 10 baseline).
                         <execution>
                             <id>jacoco-prepare-agent</id>
                             <goals><goal>prepare-agent</goal></goals>
+                            <configuration>
+                                <!-- The JDK's own classes are never covered. JaCoCo 0.8.14 cannot read JDK 27's
+                                     class files, and without these exclusions it prints a stack trace for each JDK
+                                     class that JRuby loads outside the boot loader during a test (java.sql, the
+                                     console, the CLDR locale data). -->
+                                <excludes>
+                                    <exclude>java.*</exclude>
+                                    <exclude>javax.*</exclude>
+                                    <exclude>jdk.*</exclude>
+                                    <exclude>sun.*</exclude>
+                                    <exclude>com.sun.*</exclude>
+                                </excludes>
+                            </configuration>
                         </execution>
                         <execution>
                             <id>jacoco-report</id>
@@ -2225,6 +2239,7 @@ IKE projects require Java 21+ (JRuby 10 baseline).
         <subproject>koncept-asciidoc-extension</subproject>
         <subproject>typst-asciidoc-converter</subproject>
         <subproject>ike-doc-maven-plugin</subproject>
+        <subproject>semantic-linebreak-core</subproject>
         <subproject>semantic-linebreak</subproject>
         <subproject>ike-doc-ingest</subproject>
     </subprojects>

@@ -1,0 +1,51 @@
+= Edges of the form
+:experimental:
+
+The views expressed here are the author's own and do not represent official positions or guidance of the U.S. Department of Veterans Affairs or the United States Government.
+
+A paragraph with a comment line inside, which Asciidoctor leaves out of its text,
+// so the file's lines are not the paragraph's lines
+must be left exactly as it is, however long its lines are.
+
+The architecture lets systems at any level of maturity begin deriving value immediately
+ifdef::missing-layer[]
+(see the complex concept architecture).
+endif::missing-layer[]
+ifndef::missing-layer[]
+.
+endif::missing-layer[]
+
+[%hardbreaks]
+26,000 implants
+× 465 patients per 680 implants
+= 17,779 patients
+
+* A component, by its public id.
+* A block, by the public id of its element semantic. Conversation journals and documents materialized from git share one block model: one element semantic per block, which gets a new version only when the block changes.
+** A nested item, with a comma, and with a phrase.
+
+NOTE: An admonition paragraph, with a comma, and with a phrase that runs on, keeps its label on its first line.
+
+Term:: A description on the term line, with a comma, and with a phrase.
+
+[source,text]
+----
+A listing line, with a comma, and with a phrase, which is never touched.
+----
+
+[anf,type=performance,id=inspection]
+--
+topic:: candidate[clinical site inspection] disp=PENDING
+result:: [1,1] k:InspectionResultScale[Inspection result scale] @id=inspection-result-scale
+--
+
+|===
+|A table cell, with a comma, and with a phrase |Another cell
+|===
+
+ A literal paragraph, indented, with a comma, and with a phrase.
+
+[bibliography]
+- [[[aho1977]]] Aho, A.V., & Ullman, J.D. (1977). _Principles of Compiler Design_. Addison-Wesley.
+
+include::missing-file.adoc[]

@@ -21,24 +21,23 @@ After validate completes, read and follow these files in `.claude/standards/`:
 
 ## Module Overview
 
-CLI tool that reformats AsciiDoc prose paragraphs to use semantic
-linefeeds (one sentence per line). Uses AsciidoctorJ to parse the
-document AST, ensuring only paragraph blocks are reformatted while
-listings, diagrams, tables, and other block types are preserved.
+A Maven plugin and command-line tool that puts AsciiDoc prose in the one form
+of semantic line breaks (design note `notes/design-2026-12-04-semantic-line-breaks`
+in `~/ike-dev`). The rules live in the sibling module `semantic-linebreak-core`,
+which Komet uses too; this module adds Asciidoctor (AsciidoctorJ) as the
+authority on what is prose and on what a reader sees.
 
 - **Artifact**: `network.ike.docs:semantic-linebreak`
-- **Packaging**: JAR (executable)
-- **Parent**: `ike-parent`
+- **Packaging**: Maven plugin (goal `slb:reformat`), with a command-line `main`
+- **Parent**: `ike-docs`
 
 ## Key Build Commands
 
 ```bash
-# Build:
-mvn clean install -pl semantic-linebreak
+# Build the engine and this plugin, with their tests (from the ike-docs root):
+mvn -pl semantic-linebreak-core,semantic-linebreak install
 
-# Run (dry-run mode):
-mvn exec:java -pl semantic-linebreak -Dexec.args="-n path/to/file.adoc"
-
-# Run (in-place reformat):
-mvn exec:java -pl semantic-linebreak -Dexec.args="path/to/file.adoc"
+# Run on a file or folder (dry run, then for real):
+mvn slb:reformat -Dfile=path/to/folder -DdryRun=true
+mvn slb:reformat -Dfile=path/to/folder
 ```

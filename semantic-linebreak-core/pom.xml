@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ~ Copyright 2026 IKE Network
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~     http://www.apache.org/licenses/LICENSE-2.0
+  -->
+<project xmlns="http://maven.apache.org/POM/4.1.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.1.0
+                             http://maven.apache.org/xsd/maven-4.1.0.xsd">
+    <modelVersion>4.1.0</modelVersion>
+
+    <parent>
+        <groupId>network.ike.docs</groupId>
+        <artifactId>ike-docs</artifactId>
+    </parent>
+
+    <artifactId>semantic-linebreak-core</artifactId>
+    <packaging>jar</packaging>
+
+    <name>Semantic Linebreak Core</name>
+    <url>https://github.com/IKE-Network/ike-docs</url>
+    <description>
+        The one engine for semantic line breaks in AsciiDoc prose (design-2026-12-04-semantic-line-breaks):
+        the IKE dialect reader Komet uses to read an IKE Document, moved here from stamp-adoc-core as it was,
+        and the rules of the one form. Plain Java with no dependencies, compiled for Java 21, so that the Maven
+        tool, Komet and the IntelliJ plugin can all load it.
+    </description>
+
+    <properties>
+        <!-- Java 21 without preview features: the IntelliJ plugin of stamp-adoc-explorer loads this jar on any
+             JetBrains Runtime since 2024, as it loads stamp-adoc-core. -->
+        <java.version>21</java.version>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>${junit-jupiter.version}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>

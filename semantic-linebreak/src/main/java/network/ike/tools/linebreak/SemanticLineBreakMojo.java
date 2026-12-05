@@ -2,10 +2,11 @@ package network.ike.tools.linebreak;
 
 import org.apache.maven.plugin.AbstractMojo;
 import org.apache.maven.plugin.MojoExecutionException;
+import org.apache.maven.plugins.annotations.LifecyclePhase;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
-import org.asciidoctor.Asciidoctor;
 
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -13,145 +14,86 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Reformat AsciiDoc files to use semantic linefeeds.
+ * Puts the prose of AsciiDoc files in the one form of semantic line breaks (design-2026-12-04-semantic-line-breaks).
  *
- * <p>Line breaks are placed at logical boundaries — sentences, clauses,
- * asides, and compound-sentence joints — producing source text that is
- * easier to diff, edit, and reason about.
+ * <p>Run by hand on a file or a folder, or in a documentation build, where it puts any passage that is not in the
+ * form into it and carries on (KEC, 2026-12-04: "don't stop, just fix"). In a repository that has not yet been put
+ * in the form, {@code dryRun} reports how many passages are not in it and writes nothing. A second run changes
+ * nothing, and Asciidoctor renders each file the same before and after.
  *
- * <p>Usage:
  * <pre>{@code
  * mvn slb:reformat -Dfile=src/docs/asciidoc/my-doc.adoc -DdryRun=true
- * mvn slb:reformat -Dfile=src/docs/asciidoc/  # reformat all .adoc files in directory
+ * mvn slb:reformat -Dfile=src/docs/asciidoc/
  * }</pre>
  *
  * @since 89
  */
-@Mojo(name = "reformat", threadSafe = true)
+@Mojo(name = "reformat", defaultPhase = LifecyclePhase.PROCESS_SOURCES, threadSafe = true)
 public class SemanticLineBreakMojo extends AbstractMojo {
 
-    /** Input file or directory. Directories are searched for {@code *.adoc} files. */
-    @Parameter(property = "file", required = true)
-    String file;
+    /** A file or a folder; a folder is walked for {@code *.adoc} files, skipping {@code target} folders. */
+    @Parameter(property = "file", defaultValue = "${project.basedir}/src/docs/asciidoc")
+    File file;
 
-    /** Output file path. Only valid with a single input file. */
+    /** For a single file: write the result here, and leave the file as it is. */
     @Parameter(property = "outputFile")
-    String outputFile;
+    File outputFile;
 
-    /** Print reformatted output to the build log without modifying files. */
+    /** Write nothing: report what would change. */
     @Parameter(property = "dryRun", defaultValue = "false")
     boolean dryRun;
 
-    /** Log which paragraphs are reformatted. */
+    /** Report each passage that changes. */
     @Parameter(property = "verbose", defaultValue = "false")
     boolean verbose;
 
-    /** Break only at sentence boundaries ({@code . ? !}), ignoring clauses and punctuation. */
-    @Parameter(property = "sentencesOnly", defaultValue = "false")
-    boolean sentencesOnly;
-
-    /** Enable comma clause breaks. */
-    @Parameter(property = "clauseBreak", defaultValue = "true")
-    boolean clauseBreak;
-
-    /** Minimum line length before comma breaks are applied. */
-    @Parameter(property = "clauseBreakThreshold", defaultValue = "0")
-    int clauseBreakThreshold;
-
-    /** Soft-wrap line length limit. */
-    @Parameter(property = "maxLineLength", defaultValue = "64")
-    int maxLineLength;
-
-    /** Minimum characters after a soft-wrap break point. */
-    @Parameter(property = "minRemainder", defaultValue = "15")
-    int minRemainder;
-
-    /** Lines shorter than this are merged with the following line. */
-    @Parameter(property = "minLineLength", defaultValue = "10")
-    int minLineLength;
-
-    /** Disable soft wrapping (equivalent to {@code maxLineLength=MAX_VALUE}). */
-    @Parameter(property = "noWrap", defaultValue = "false")
-    boolean noWrap;
-
-    /** Skip execution. */
+    /** Skip the goal. */
     @Parameter(property = "slb.skip", defaultValue = "false")
     boolean skip;
 
     /** Creates this goal instance. */
-    public SemanticLineBreakMojo() {}
+    public SemanticLineBreakMojo() {
+    }
 
     @Override
     public void execute() throws MojoExecutionException {
         if (skip) {
-            getLog().debug("slb:reformat — skipped");
+            getLog().debug("slb:reformat skipped");
             return;
         }
-
-        // ── Configure the breaker ──────────────────────────────────────
+        Path input = file.toPath();
+        if (!Files.exists(input)) {
+            getLog().debug("slb:reformat: no " + input);
+            return;
+        }
+        List<Path> files = new ArrayList<>();
+        try {
+            if (Files.isDirectory(input)) {
+                SemanticLineBreaker.collectAdocFiles(input, files);
+            } else {
+                files.add(input);
+            }
+        } catch (IOException e) {
+            throw new MojoExecutionException("Could not read " + input, e);
+        }
+        if (files.isEmpty()) {
+            getLog().debug("slb:reformat: no .adoc files in " + input);
+            return;
+        }
         SemanticLineBreaker breaker = new SemanticLineBreaker();
-        breaker.setSentencesOnly(sentencesOnly);
-        breaker.setClauseBreak(clauseBreak);
-        breaker.setClauseBreakThreshold(clauseBreakThreshold);
-        breaker.setMaxLineLength(noWrap ? Integer.MAX_VALUE : maxLineLength);
-        breaker.setMinRemainder(minRemainder);
-        breaker.setMinLineLength(minLineLength);
         breaker.setDryRun(dryRun);
         breaker.setVerbose(verbose);
-
-        // ── Resolve input files ────────────────────────────────────────
-        Path inputPath = Path.of(file);
-        if (!Files.exists(inputPath)) {
-            throw new MojoExecutionException(
-                    "Input path does not exist: " + file);
+        if (outputFile != null) {
+            if (files.size() != 1) {
+                throw new MojoExecutionException("outputFile is for one input file, not " + files.size());
+            }
+            breaker.setOutput(outputFile.toPath());
         }
-
-        List<Path> filesToProcess = new ArrayList<>();
+        breaker.setOut(getLog()::info);
         try {
-            if (Files.isDirectory(inputPath)) {
-                SemanticLineBreaker.collectAdocFiles(inputPath, filesToProcess);
-            } else {
-                filesToProcess.add(inputPath);
-            }
+            breaker.run(files);
         } catch (IOException e) {
-            throw new MojoExecutionException(
-                    "Failed to resolve input files", e);
-        }
-
-        if (filesToProcess.isEmpty()) {
-            getLog().info("slb:reformat — no .adoc files found in " + file);
-            return;
-        }
-
-        if (outputFile != null && filesToProcess.size() > 1) {
-            throw new MojoExecutionException(
-                    "outputFile cannot be used with multiple input files");
-        }
-
-        // ── Process files ──────────────────────────────────────────────
-        try (Asciidoctor asciidoctor = Asciidoctor.Factory.create()) {
-            int totalReformatted = 0;
-
-            for (Path inPath : filesToProcess) {
-                String effectiveOutput = outputFile;
-                if (effectiveOutput == null && !dryRun) {
-                    effectiveOutput = inPath.toString();
-                }
-
-                int result = breaker.processFile(
-                        asciidoctor, inPath, effectiveOutput);
-                if (result > 0) {
-                    totalReformatted++;
-                    getLog().info("slb:reformat — reformatted " + inPath);
-                }
-            }
-
-            getLog().info("slb:reformat — " + totalReformatted + " of "
-                    + filesToProcess.size() + " file(s) had changes"
-                    + (dryRun ? " (dry run)" : ""));
-        } catch (IOException e) {
-            throw new MojoExecutionException(
-                    "Failed to process AsciiDoc files", e);
+            throw new MojoExecutionException("Could not put the prose of " + input + " in the form", e);
         }
     }
 }

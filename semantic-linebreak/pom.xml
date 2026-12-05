@@ -29,7 +29,7 @@
     <packaging>maven-plugin</packaging>
 
     <name>Semantic Linebreak</name>
-    <description>Maven plugin that reformats AsciiDoc prose to one-sentence-per-line using AsciidoctorJ AST parsing</description>
+    <description>Maven plugin that puts AsciiDoc prose in the one form of semantic line breaks, with Asciidoctor deciding what is prose</description>
     <url>https://github.com/IKE-Network/ike-docs</url>
     <inceptionYear>2026</inceptionYear>
 
@@ -73,6 +73,13 @@
             <artifactId>maven-plugin-annotations</artifactId>
             <version>${maven-plugin-annotations.version}</version>
             <scope>provided</scope>
+        </dependency>
+
+        <!-- The one engine: the rules of the one form, and the IKE dialect reader Komet uses -->
+        <dependency>
+            <groupId>network.ike.docs</groupId>
+            <artifactId>semantic-linebreak-core</artifactId>
+            <version>${project.version}</version>
         </dependency>
 
         <!-- AsciidoctorJ — version from root POM properties -->
@@ -125,6 +132,17 @@
 
     <build>
         <plugins>
+            <!-- The command line, from the ike-docs root, as the site page and IKE-INGEST.md give it:
+                 mvn exec:java -pl semantic-linebreak -Dexec.args="<file or folder>"
+                 (IKE-Network/ike-issues#1333: without a main class here that command failed). -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>${exec-maven-plugin.version}</version>
+                <configuration>
+                    <mainClass>network.ike.tools.linebreak.SemanticLineBreaker</mainClass>
+                </configuration>
+            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-jar-plugin</artifactId>

@@ -1,0 +1,67 @@
+= Probe document
+:sectanchors:
+
+A paragraph of three lines, with `code`,
+a link https://example.org[the site], a cross reference <<sec-two>>,
+a footnote.footnote:[The note text.] and (((index term))) a term.
+
+.A titled paragraph
+[.lead]
+The paragraph with a title line and a role line above it,
+which has two lines.
+
+A paragraph with a comment line inside,
+// this comment line is dropped by the reader
+and one more line after the comment.
+
+* First item, one line
+* Second item, first line
+  second line of the second item
+  third line of the second item
+** Nested item, first line
+nested item, second line with `code`
+* Third item with an attached block
++
+The attached paragraph, line one,
+line two.
+
+. Ordered item one
+. Ordered item two,
+continued here
+
+Term one:: Description on the term line,
+continued on the next line.
+Term two::
+  Description that starts on the line after the term,
+  and goes on.
+
+NOTE: An admonition paragraph, line one,
+line two of the admonition paragraph.
+
+[WARNING]
+====
+A paragraph in an admonition block, line one,
+line two.
+
+A second paragraph in the block.
+====
+
+[[sec-two]]
+== Section two
+
+include::inc.adoc[]
+
+[quote]
+____
+A quoted paragraph,
+on two lines.
+____
+
+|===
+|Cell one, line one
+line two |Cell two
+
+a|An AsciiDoc cell paragraph,
+second line.
+|Last
+|===
