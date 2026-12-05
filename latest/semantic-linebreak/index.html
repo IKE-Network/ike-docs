@@ -10,8 +10,8 @@
 
 	<meta name="keywords" content="AsciiDoc,documentation pipeline,Maven,PDF,IKE Network,knowledge engineering" />
 	<meta name="generator" content="Maven Site Plugin, Doxia Site Renderer 2.0.0, Skin sentry-maven-skin 7.0.00, from asciidoc" />
-	<meta property="article:published_time" content="2026-12-01T00:00:00" />
-	<meta property="article:modified_time" content="2026-12-01T00:00:00" />
+	<meta property="article:published_time" content="2026-12-05T00:00:00" />
+	<meta property="article:modified_time" content="2026-12-05T00:00:00" />
 
 
 	<link rel="canonical" href="https://github.com/IKE-Network/ike-docs/index.html">
@@ -23,8 +23,8 @@
 	"@context": "https://schema.org",
 	"@type": "TechArticle",
 	"headline": "Semantic Linebreak",
-	"datePublished": "2026-12-01T00:00:00",
-	"dateModified": "2026-12-01T00:00:00",
+	"datePublished": "2026-12-05T00:00:00",
+	"dateModified": "2026-12-05T00:00:00",
 	"mainEntityOfPage": "https://github.com/IKE-Network/ike-docs/index.html",
 }
 </script>
@@ -86,13 +86,13 @@
 					<div class="header-title">Semantic Linebreak</div>
 						<div class="header-subtitle">
 							<span class="version-prefix">Version</span>
-							<span class="version">147</span>
+							<span class="version">148</span>
 						</div>
 					</div>
 					<div class="navbar-brand header-xxs visible-xs">
 						<div class="header-title">Semantic Linebreak</div>
 						<div class="header-subtitle">
-							Version <strong>147</strong>
+							Version <strong>148</strong>
 						</div>
 					</div>
 					<form class="navbar-form site-search site-search-xs visible-xs" ng-show="showSearchInput">
@@ -158,7 +158,7 @@
 <li><a href="plugin-management.html"><i class="fas fa-file-alt"></i> Plugin Management</a></li>
 <li><a href="distribution-management.html"><i class="fas fa-file-alt"></i> Distribution Management</a></li>
 </ul>
-<li><a href="project-reports.html"><i class="fas fa-folder"></i> Project Reports <span class="badge">1</span></a></li>
+<li><a href="project-reports.html"><i class="fas fa-folder"></i> Project Reports <span class="badge">2</span></a></li>
 </ul>
 			</nav>
 
@@ -170,7 +170,7 @@
 
 					<div class="col-md-12">
 					<div class="page-header visible-print-block">
-							<h3><small>IKE Docs</small><br/>							Semantic Linebreak 147
+							<h3><small>IKE Docs</small><br/>							Semantic Linebreak 148
 							</h3>
 						</div>
 								<div class="home-xs visible-xs">
@@ -191,231 +191,100 @@
 <span class="badge">6</span>												</a>
 												<a class="list-group-item" href="project-reports.html">
 													<i class="fas fa-file-alt"></i>Project Reports
-<span class="badge">1</span>												</a>
+<span class="badge">2</span>												</a>
 									</ul>
 								</div>
 <h1 id="semantic-linebreak">Semantic Linebreak</h1>
-<p>A CLI tool that reformats AsciiDoc prose to use <a href="https://rhodesmill.org/brandon/2012/one-sentence-per-line/" class="externalLink">semantic linefeeds</a><sup class="visible-print-inline">[1]</sup> — one logical unit per line. The result is source text that produces cleaner <code>git diff</code> output, makes sentence-level review practical, and simplifies reordering and editing prose.</p>
+<p>Semantic Linebreak puts the prose of AsciiDoc files in one form of semantic line breaks. Each line is one conceptual chunk, so the history of a line in git, and in Komet, is the history of that chunk.</p>
+<p>The rules are written once, in the module <code>semantic-linebreak-core</code>, and Komet uses the same rules for the text that enters an IKE Document.</p>
 <div>
- <h2 id="why-semantic-linebreaks"><a href="#why-semantic-linebreaks"></a><a id="why-semantic-linebreaks"></a>Why Semantic Linebreaks?</h2>
- <p>AsciiDoc is a plain-text markup language stored in version control. When prose is reflowed to an arbitrary column width, a single inserted word can cause every subsequent line in the paragraph to shift, producing a diff that obscures the actual change.</p>
- <p>Semantic linebreaks solve this by placing line breaks at <em>logical</em> boundaries — sentences, clauses, and punctuation-delimited phrases. Each line captures one idea, so a change to one sentence appears as a clean one-line diff.</p>
- <div>
-  <pre copy-to-clipboard="">This document describes the Analysis Normal Form used
-by HL7 CIMI. It was balloted in September 2019 as an
-informative specification.</pre>
- </div>
- <div>
-  <pre copy-to-clipboard="">This document describes the Analysis Normal Form used by HL7 CIMI.
-It was balloted in September 2019 as an informative specification.</pre>
- </div>
- <p>When a reviewer later changes "September 2019" to "September 2020", only the second line shows up in the diff.</p>
-</div>
-<div>
- <h2 id="how-it-works"><a href="#how-it-works"></a><a id="how-it-works"></a>How It Works</h2>
- <p>The tool uses AsciidoctorJ to parse the document into an abstract syntax tree (AST). It identifies <em>paragraph</em> blocks that contain prose and reformats only those blocks. Delimited blocks — listings, diagrams, tables, passthroughs, and all other structural elements — are never touched.</p>
- <p>Within each paragraph the tool:</p>
+ <h2 id="the-form"><a href="#the-form"></a><a id="the-form"></a>The form</h2>
+ <p>A <em>passage</em> is the text of a paragraph, of a list item, or of an admonition.</p>
  <ol style="list-style-type: decimal;">
-  <li>Joins existing lines into a single string (respecting AsciiDoc hard line breaks <code>&nbsp;+</code>)</li>
-  <li>Applies semantic breaking rules at logical boundaries</li>
-  <li>Soft-wraps any remaining long lines at word boundaries</li>
-  <li>Merges very short lines to prevent orphans</li>
+  <li>Each sentence starts a line.</li>
+  <li>A line ends after every comma, semicolon, colon and dash, whatever the length of the sentence. A piece of one word joins its neighbour, and the comma between the day and the year of a date ends no line.</li>
+  <li>A line ends before each of these words: <code>and</code>, <code>or</code>, <code>nor</code>, <code>with</code>, <code>without</code>, <code>but</code>, <code>because</code>, <code>although</code>, <code>though</code>, <code>unless</code>, <code>until</code>, <code>whereas</code>, <code>while</code>, <code>if</code>, <code>when</code>, <code>where</code>, <code>whether</code>, <code>rather</code>, <code>which</code>, <code>who</code> and <code>whose</code>.</li>
+  <li>A piece still longer than 72 columns breaks before a word.</li>
+  <li>A footnote stays where it is, and its text follows the same rules. A hidden index term between spaces has a line of its own. A hard line break stays.</li>
+  <li>No line ends inside inline code, a link, a cross reference, an attribute reference, or square brackets other than a footnote’s. No line begins with a mark AsciiDoc reads as structure.</li>
  </ol>
-</div>
-<div>
- <h2 id="breaking-rules"><a href="#breaking-rules"></a><a id="breaking-rules"></a>Breaking Rules</h2>
- <p>Rules are applied in priority order. The first matching rule at each position wins.</p>
+ <p>The lines of a passage come from its words alone. A line end the rules do not call for is removed, and a second run changes nothing.</p>
+ <p>For example,</p>
  <div>
-  <h3 id="own-line-macros"><a href="#own-line-macros"></a><a id="own-line-macros"></a>Own-line macros</h3>
-  <p>AsciiDoc index terms and footnotes are placed on their own line. Content inside their brackets is never broken.</p>
-  <dl>
-   <dt>
-    <code></code>
-   </dt>
-   <dd>Placed on its own line. Comma inside brackets is syntax, not a clause boundary.</dd>
-   <dt>
-    <code>term</code>
-   </dt>
-   <dd>
-    Same treatment as <code>indexterm</code>.
-   </dd>
-   <dt>
-    <code><sup class="footnote">[<a id="footnoteref-1" class="footnote" href="#footnotedef-1" title="View footnote." du-smooth-scroll="">1</a>]</sup></code>
-   </dt>
-   <dd>
-    Placed on its own line. Content inside the brackets <em>is</em> soft-wrapped because footnotes contain prose.
-   </dd>
-   <dt>
-    <code></code>
-   </dt>
-   <dd>Triple-paren hidden index entries are placed on their own line — they are invisible in rendered output.</dd>
-   <dt>
-    <code>visible term</code>
-   </dt>
-   <dd>
-    Double-paren visible terms stay <em>inline</em> in the surrounding prose because they render as visible text.
-   </dd>
-  </dl>
+  <pre copy-to-clipboard="">Patient is a 58-year old female with a history of hypertension and pre-diabetes.
+She is currently taking lisinopril, 20 mg oral tablet, once daily for blood pressure control, which she has been on for the past 2 years with good adherence and tolerability.</pre>
  </div>
+ <p>becomes</p>
  <div>
-  <h3 id="sentence-boundaries"><a href="#sentence-boundaries"></a><a id="sentence-boundaries"></a>Sentence boundaries</h3>
-  <p>A period, question mark, or exclamation point followed by a space and an uppercase letter triggers a line break.</p>
-  <p>Abbreviations are recognized and not treated as sentence ends. The tool knows about titles (Dr., Prof.), Latin abbreviations (e.g., i.e.), reference prefixes (Fig., Vol.), and single-letter initials (J. Smith).</p>
-  <p>Closing quotes after sentence punctuation (<code>."</code> <code>?"</code> <code>!"</code>) are also recognized.</p>
- </div>
- <div>
-  <h3 id="sub-sentence-boundaries"><a href="#sub-sentence-boundaries"></a><a id="sub-sentence-boundaries"></a>Sub-sentence boundaries</h3>
-  <p>When <code>--sentences-only</code> is <em>not</em> active (the default), the tool also breaks at:</p>
-  <dl>
-   <dt>
-    Em-dash (Unicode or AsciiDoc <code>--</code>)
-   </dt>
-   <dd>Breaks after the dash. "The specification — originally from 2019 — was revised." becomes two lines.</dd>
-   <dt>Semicolon</dt>
-   <dd>Breaks after semicolons that separate independent clauses.</dd>
-   <dt>Colon</dt>
-   <dd>
-    Breaks after colons, with guards to avoid breaking URLs (<code>https://</code>), times (<code>10:30</code>), and AsciiDoc definition lists (<code>Term::</code>).
-   </dd>
-   <dt>Comma + conjunction</dt>
-   <dd>Breaks after a comma followed by a coordinating conjunction (and, but, or, yet, so, nor).</dd>
-   <dt>Simple comma</dt>
-   <dd>
-    Breaks at any comma boundary. This is gated by <code>--clause-threshold</code> (default: 0, meaning all commas).
-   </dd>
-  </dl>
+  <pre copy-to-clipboard="">Patient is a 58-year old female
+with a history of hypertension
+and pre-diabetes.
+She is currently taking lisinopril,
+20 mg oral tablet,
+once daily for blood pressure control,
+which she has been on for the past 2 years
+with good adherence
+and tolerability.</pre>
  </div>
 </div>
 <div>
- <h2 id="post-processing"><a href="#post-processing"></a><a id="post-processing"></a>Post-Processing</h2>
- <div>
-  <h3 id="soft-wrap"><a href="#soft-wrap"></a><a id="soft-wrap"></a>Soft wrap</h3>
-  <p>After semantic breaking, any line longer than <code>--max-line-length</code> (default: 64) is soft-wrapped at the last word boundary before the limit.</p>
-  <p>Guards prevent wrapping inside AsciiDoc macro brackets where content is structured syntax (<code></code>, <code>…​</code>). Footnote brackets <em>are</em> wrappable because their content is prose.</p>
-  <p>An orphan guard (<code>--min-remainder</code>, default: 15) skips a wrap if the remainder after the break would be too short, preventing single-word runoff lines.</p>
-  <p>With the defaults of 64 + 15 = 79, no output line exceeds 80 characters unless a single word is longer than the limit.</p>
- </div>
- <div>
-  <h3 id="short-line-merge"><a href="#short-line-merge"></a><a id="short-line-merge"></a>Short-line merge</h3>
-  <p>Lines shorter than <code>--min-line-length</code> (default: 10) are merged with the following line. This prevents orphan fragments — a single word like "A" sitting alone before a long phrase.</p>
-  <p>Own-line macros (indexterm, footnote, <code></code>) are never merged, because they are intentionally isolated.</p>
- </div>
+ <h2 id="what-is-prose"><a href="#what-is-prose"></a><a id="what-is-prose"></a>What is prose</h2>
+ <p>Asciidoctor decides. The tool changes a passage only when three things hold.</p>
+ <ul>
+  <li>Asciidoctor names it as a paragraph, a list item’s text, an admonition paragraph or a description, and its text is exactly the file’s lines from its first line on. A paragraph with a comment line or a conditional inside it is therefore left as it is.</li>
+  <li>The IKE dialect reader takes the same lines for one passage of prose. It gives what Asciidoctor cannot: where the passage ends, and where its inline elements are.</li>
+  <li>The passage is not inside a listing, a literal, a verse, a passthrough, a table, a structured block such as an ANF statement, or a paragraph marked <code>[%hardbreaks]</code>, and it is not a reference entry.</li>
+ </ul>
+ <p>After the change, Asciidoctor renders the file again, and a change after which the file renders differently is given back. So what a reader sees never changes.</p>
 </div>
 <div>
  <h2 id="usage"><a href="#usage"></a><a id="usage"></a>Usage</h2>
  <div class="source">
-  <pre class="prettyprint" copy-to-clipboard=""><code>semantic-linebreak [options] &lt;file.adoc ...&gt;
-semantic-linebreak [options] &lt;directory ...&gt;</code></pre>
- </div>
- <p>The tool accepts one or more files, one or more directories, or a mix of both. When given a directory it walks recursively for <code>*.adoc</code> files, skipping <code>target/</code> directories.</p>
- <p>AsciidoctorJ is initialized once and reused across all files, so batch mode is significantly faster than invoking per file. Files are modified in-place by default.</p>
- <div>
-  <h3 id="invocation-methods"><a href="#invocation-methods"></a><a id="invocation-methods"></a>Invocation methods</h3>
-  <div class="source">
-   <div style="color: #7a2518; margin-bottom: .25em">From the ike-pipeline reactor (recommended for IKE projects)</div>
-   <pre class="prettyprint" copy-to-clipboard=""><code># Entire directory tree:
-mvn exec:java -pl semantic-linebreak \
-  -Dexec.args="path/to/src/docs/asciidoc"
+  <pre class="prettyprint" copy-to-clipboard=""><code># a file or a folder; a folder is walked for *.adoc files, skipping target folders
+mvn slb:reformat -Dfile=src/docs/asciidoc/
 
-# Multiple files:
-mvn exec:java -pl semantic-linebreak \
-  -Dexec.args="chapter1.adoc chapter2.adoc chapter3.adoc"
-
-# Single file:
-mvn exec:java -pl semantic-linebreak \
-  -Dexec.args="path/to/source.adoc"</code></pre>
-  </div>
-  <div class="source">
-   <div style="color: #7a2518; margin-bottom: .25em">Direct Java invocation (outside the reactor)</div>
-   <pre class="prettyprint" copy-to-clipboard=""><code>java -jar semantic-linebreak/target/semantic-linebreak-*.jar \
-  path/to/src/docs/asciidoc</code></pre>
-  </div>
-  <div class="source">
-   <div style="color: #7a2518; margin-bottom: .25em">Preview without modifying</div>
-   <pre class="prettyprint" copy-to-clipboard=""><code>mvn exec:java -pl semantic-linebreak \
-  -Dexec.args="-n path/to/source.adoc"</code></pre>
-  </div>
+# write nothing; report what would change
+mvn slb:reformat -Dfile=src/docs/asciidoc/ -DdryRun=true</code></pre>
  </div>
- <div>
-  <h3 id="options"><a href="#options"></a><a id="options"></a>Options</h3>
-  <table class="bodyTable table table-striped table-hover" style="background: #FFFFFF">
-   <thead>
-    <tr class="a">
-     <th>Option</th>
-     <th>Description</th>
-    </tr>
-   </thead>
-   <tbody>
-    <tr class="b">
-     <td style="text-align: left;"><code>-o, --output &lt;file&gt;</code></td>
-     <td>Write to a file (single-file mode only; default: in-place)</td>
-    </tr>
-    <tr class="a">
-     <td style="text-align: left;"><code>-n, --dry-run</code></td>
-     <td>Print result to stdout without modifying files</td>
-    </tr>
-    <tr class="b">
-     <td style="text-align: left;"><code>-v, --verbose</code></td>
-     <td>Show which paragraphs are reformatted</td>
-    </tr>
-    <tr class="a">
-     <td style="text-align: left;"><code>--sentences-only</code></td>
-     <td>Break only at sentence boundaries (<code>.</code> <code>?</code> <code>!</code>)</td>
-    </tr>
-    <tr class="b">
-     <td style="text-align: left;"><code>--clause-break</code></td>
-     <td>Break on simple commas (default: on)</td>
-    </tr>
-    <tr class="a">
-     <td style="text-align: left;"><code>--clause-threshold &lt;n&gt;</code></td>
-     <td>Minimum line length before a comma break applies (default: 0)</td>
-    </tr>
-    <tr class="b">
-     <td style="text-align: left;"><code>--max-line-length &lt;n&gt;</code></td>
-     <td>Soft-wrap long lines at this column (default: 64)</td>
-    </tr>
-    <tr class="a">
-     <td style="text-align: left;"><code>--min-remainder &lt;n&gt;</code></td>
-     <td>Skip wrap if remainder is shorter than this (default: 15)</td>
-    </tr>
-    <tr class="b">
-     <td style="text-align: left;"><code>--min-line-length &lt;n&gt;</code></td>
-     <td>Merge lines shorter than this with the next line (default: 10)</td>
-    </tr>
-    <tr class="a">
-     <td style="text-align: left;"><code>--no-wrap</code></td>
-     <td>Disable soft wrapping entirely</td>
-    </tr>
-    <tr class="b">
-     <td style="text-align: left;"><code>-h, --help</code></td>
-     <td>Show usage summary</td>
-    </tr>
-   </tbody>
-  </table>
+ <p><code>file</code> defaults to <code>src/docs/asciidoc</code>. In a documentation build the goal puts any passage that is not in the form into it, and carries on. In a repository whose documents have not yet been put in the form, <code>dryRun</code> reports the count and writes nothing.</p>
+ <p>The same runs from the command line, from the root of <code>ike-docs</code>:</p>
+ <div class="source">
+  <pre class="prettyprint" copy-to-clipboard=""><code>mvn exec:java -pl semantic-linebreak -Dexec.args="[--dry-run] [--verbose] &lt;file.adoc or folder&gt; ..."</code></pre>
  </div>
+ <table class="bodyTable table table-striped table-hover" style="background: #FFFFFF">
+  <thead>
+   <tr class="a">
+    <th>Parameter</th>
+    <th>Meaning</th>
+   </tr>
+  </thead>
+  <tbody>
+   <tr class="b">
+    <td style="text-align: left;"><code>file</code></td>
+    <td>A file or a folder. Default <code>src/docs/asciidoc</code>.</td>
+   </tr>
+   <tr class="a">
+    <td style="text-align: left;"><code>outputFile</code></td>
+    <td>For a single file: write the result here, and leave the file as it is.</td>
+   </tr>
+   <tr class="b">
+    <td style="text-align: left;"><code>dryRun</code></td>
+    <td>Write nothing; report what would change.</td>
+   </tr>
+   <tr class="a">
+    <td style="text-align: left;"><code>verbose</code></td>
+    <td>Report each passage that changes.</td>
+   </tr>
+   <tr class="b">
+    <td style="text-align: left;"><code>slb.skip</code></td>
+    <td>Skip the goal.</td>
+   </tr>
+  </tbody>
+ </table>
 </div>
 <div>
- <h2 id="design-decisions"><a href="#design-decisions"></a><a id="design-decisions"></a>Design Decisions</h2>
- <dl>
-  <dt>AST-aware reformatting</dt>
-  <dd>Many text-reformatting tools operate on raw lines. This tool parses the full AsciiDoc AST via AsciidoctorJ so it can distinguish prose paragraphs from code listings, table cells, diagram blocks, and attribute declarations. Only paragraph blocks are reformatted.</dd>
-  <dt>Bracket-depth tracking</dt>
-  <dd>
-   AsciiDoc uses square brackets for macro arguments (<code></code>). Commas and punctuation inside brackets are syntax, not prose boundaries. The tool tracks bracket nesting depth and skips all breaking rules inside <code>[…]</code>.
-  </dd>
-  <dt>Structured vs. prose brackets</dt>
-  <dd>
-   Not all bracket content is equal. <code></code> contains structured syntax where wrapping would break the markup. <code><sup class="footnote">[<a id="footnoteref-2" class="footnote" href="#footnotedef-2" title="View footnote." du-smooth-scroll="">2</a>]</sup></code> contains prose that may be a full paragraph. The tool distinguishes these: index term brackets are never wrapped, footnote brackets are soft-wrapped at word boundaries.
-  </dd>
-  <dt>Invisible vs. visible index entries</dt>
-  <dd>
-   AsciiDoc has two shorthand index forms. <code></code> is invisible in rendered output — it belongs on its own line. <code>visible term</code> renders as visible inline text and stays in the prose flow.
-  </dd>
-  <dt>Diff-optimized defaults</dt>
-  <dd>The default parameters (max line length 64, min remainder 15, min line length 10) are chosen so that output lines stay under 80 characters, short orphan fragments are merged, and every line captures a meaningful unit of prose. The goal is not typographic line length but version-control-friendly source.</dd>
-  <dt>No opinion on prose quality</dt>
-  <dd>The tool reformats line boundaries. It does not flag overly long sentences, suggest restructuring, or critique writing style. Prose quality is a separate concern addressed by different tools.</dd>
- </dl>
+ <h2 id="putting-existing-documents-in-the-form"><a href="#putting-existing-documents-in-the-form"></a><a id="putting-existing-documents-in-the-form"></a>Putting existing documents in the form</h2>
+ <p>Put a repository’s documents in the form as a commit of its own that changes nothing else, and list that commit in the repository’s <code>.git-blame-ignore-revs</code>, so that line blame and Komet’s line attribution pass over it.</p>
 </div>
 
 							<div class="document-footer">
@@ -427,13 +296,7 @@ mvn exec:java -pl semantic-linebreak \
 <span class="label label-default">IKE Network</span>
 <span class="label label-default">knowledge engineering</span>
 </div>
-<div class="footnotes visible-print-block">
-								Links:
-								<ul class="list-unstyled">
-								<li>[1] https://rhodesmill.org/brandon/2012/one-sentence-per-line/</li>
-								</ul>
-							</div>
-<div class="date">Date: <strong>2026-12-01 07:58:11 -0800</strong></div>
+<div class="date">Date: <strong>2026-12-05 10:15:08 -0800</strong></div>
 						</div>
 						</div>
 					</div>
@@ -512,9 +375,9 @@ mvn exec:java -pl semantic-linebreak \
 	<footer class="footer">
 
 		<p class="footer-title" ng-class="{'text-center': $matchMedia.size == 'xs'}">
-			<strong>Semantic Linebreak 147</strong>
+			<strong>Semantic Linebreak 148</strong>
 			<span class="hidden-xs">|</span><br class="hidden-sm hidden-md hidden-lg"/>
-			Documentation as of <strong><time datetime="2026-12-01">2026-12-01</time></strong>
+			Documentation as of <strong><time datetime="2026-12-05">2026-12-05</time></strong>
 		</p>
 	<div class="visible-xs navbar navbar-inverse site-logo site-logo-xs">
 			<ul class="nav navbar-nav">
@@ -652,6 +515,19 @@ angular.module("sentry.site").constant("SITE_MENU", [
 {
 	path: "apidocs/index.html",
 	title: "Javadoc",
+	parents: [
+		{
+			title: "Reports"
+		},
+		{
+			path: "project-reports.html",
+			title: "Project Reports"
+		}
+	]
+},
+{
+	path: "jacoco/index.html",
+	title: "JaCoCo",
 	parents: [
 		{
 			title: "Reports"

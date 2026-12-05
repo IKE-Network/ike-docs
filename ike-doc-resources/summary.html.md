@@ -1,6 +1,6 @@
 ---
-date_published: 2026-11-30
-date_modified: 2026-11-30
+date_published: 2026-12-04
+date_modified: 2026-12-04
 canonical_url: https://github.com/IKE-Network/ike-docs/summary.html
 ---
 
@@ -27,6 +27,6 @@ canonical_url: https://github.com/IKE-Network/ike-docs/summary.html
 | --- | --- |
 | GroupId | network.ike.docs |
 | ArtifactId | ike-doc-resources |
-| Version | 147 |
+| Version | 148 |
 | Type | jar |
 | Java Version | 25 |

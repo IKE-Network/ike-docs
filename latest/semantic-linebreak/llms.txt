@@ -1,6 +1,6 @@
 # Semantic Linebreak
 
-> Maven plugin that reformats AsciiDoc prose to one-sentence-per-line using AsciidoctorJ AST parsing
+> Maven plugin that puts AsciiDoc prose in the one form of semantic line breaks, with Asciidoctor deciding what is prose
 
 ## Overview
 

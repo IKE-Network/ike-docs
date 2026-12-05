@@ -1,7 +1,7 @@
 {
   "bomFormat" : "CycloneDX",
   "specVersion" : "1.6",
-  "serialNumber" : "urn:uuid:b48f4323-2750-3f92-8c9b-5df0866dd996",
+  "serialNumber" : "urn:uuid:3b6c4467-707a-3863-8556-d630463757fc",
   "version" : 1,
   "metadata" : {
     "lifecycles" : [
@@ -57,11 +57,11 @@
     },
     "component" : {
       "type" : "library",
-      "bom-ref" : "pkg:maven/network.ike.docs/ike-doc-maven-plugin@147?type=maven-plugin",
+      "bom-ref" : "pkg:maven/network.ike.docs/ike-doc-maven-plugin@148?type=maven-plugin",
       "publisher" : "IKE Network",
       "group" : "network.ike.docs",
       "name" : "ike-doc-maven-plugin",
-      "version" : "147",
+      "version" : "148",
       "description" : "Maven plugin (prefix idoc:) driving the IKE documentation pipeline: AsciiDoctorJ rendering, 6 PDF renderer dispatch, SVG/DocBook post-processing, breadcrumb injection, and ike-doc packaging.",
       "licenses" : [
         {
@@ -70,7 +70,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/network.ike.docs/ike-doc-maven-plugin@147?type=maven-plugin",
+      "purl" : "pkg:maven/network.ike.docs/ike-doc-maven-plugin@148?type=maven-plugin",
       "externalReferences" : [
         {
           "type" : "website",
@@ -3691,45 +3691,45 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/network.ike.docs/koncept-asciidoc-extension@147?type=jar",
+      "bom-ref" : "pkg:maven/network.ike.docs/koncept-asciidoc-extension@148?type=jar",
       "publisher" : "IKE Network",
       "group" : "network.ike.docs",
       "name" : "koncept-asciidoc-extension",
-      "version" : "147",
+      "version" : "148",
       "description" : "AsciidoctorJ extension providing inline Koncept markup (k:ConceptName[]) with SVG badge rendering and auto-generated Referenced Koncepts glossary with description logic axiom display.",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "6952b5ff3cb7892a324b9cdc27e532a5"
+          "content" : "1c1e2b94f8786e693333730d1f590f8c"
         },
         {
           "alg" : "SHA-1",
-          "content" : "bde9f2febb1652ce157216dd37ffda2cdeabb04b"
+          "content" : "faf97ebed9f28557b92a1ff912bed2bbe0d215c8"
         },
         {
           "alg" : "SHA-256",
-          "content" : "de2d6b28ce617b70110053eaa07d5f971a0bce031bc3d0369f334be2d2282314"
+          "content" : "4621c1f26c079d42db93cbce79668e201378eeaf8b6f912ab67d505260bd3a8c"
         },
         {
           "alg" : "SHA-512",
-          "content" : "84f07b47053e8bb8fe12bc955c7f74f66719c061b2780832b4cee7465cc9d46bc96ff0bdb93a85aaabf14e2e58766cd9053eb711cf4fc2b962cf63a165913a42"
+          "content" : "9b27f7b074d9894916b17d5dad8b39406d022dd5ec343a61a0a3ef1d84a4487beb7f5617c5503ac2d7d66ab58b4ccfa1b8e1307d587d02af0a76016b827ff7a3"
         },
         {
           "alg" : "SHA-384",
-          "content" : "32ce4a54b017041db80bb00246ddee8473c05581adebc75ef0a11b8961e3b4248c455e719cf0b0e361884c4fffcfe0f0"
+          "content" : "9f47b354d8de92557ef2a6be8175731baf26e0a79f2471cfa68db6cda38c8df44bfe7ae711bfb0cdafef90c92d25f041"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "ac4a470c4f177168e406de2f4e06c66c625b44cfaf5a6e6551da1e3034b35deab395f321548aecb6d200628620a345e9"
+          "content" : "1cf2610ea6edade6230078060d1ea19e3167560ed17fe369c879595c07f1eff760231e7f1e1623a5325489f498669f03"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "880b20bb98a48d08063dc62d35a1072879ea0bbf758686c925350662bf35588b"
+          "content" : "3eb0122ab3f94a0d8c9ab2e5e962a34cff9c8dc109278cdf3a32948e8d8e11ce"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "8edbe472b44e940b3121176bd69e5d3d2325dc539a03d4eff73e99f4e8f5dad9cbd36553b1c1383558c5ff0b5315fda61c77db2b73b32787c02d4973565bde28"
+          "content" : "df1ea47881816a23313f58c9c4279a5d1e061d9468b26ffa2797b67e85519ee2c53ffd9be9e54996baceb8176977ecb8fbce68052105b64febc347662f5496a9"
         }
       ],
       "licenses" : [
@@ -3739,7 +3739,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/network.ike.docs/koncept-asciidoc-extension@147?type=jar",
+      "purl" : "pkg:maven/network.ike.docs/koncept-asciidoc-extension@148?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -3757,45 +3757,45 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/network.ike.docs/koncept-core@147?type=jar",
+      "bom-ref" : "pkg:maven/network.ike.docs/koncept-core@148?type=jar",
       "publisher" : "IKE Network",
       "group" : "network.ike.docs",
       "name" : "koncept-core",
-      "version" : "147",
+      "version" : "148",
       "description" : "Rendering-agnostic Koncept core (ike-issues#623): the shared, JavaFX-free component-kind scheme (KonceptKind) and the locked stamp-sigil pentagon geometry (StampSigilGeometry), consumed by the koncept AsciiDoc extension and — downstream in the release cascade — by Komet.",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "df2536cda4333e084064066694acf5b6"
+          "content" : "90fee69c058b401412ba04f4b545e510"
         },
         {
           "alg" : "SHA-1",
-          "content" : "a04d52ef80f7d78f889726d93f79f9a153678082"
+          "content" : "0fc055f0e10a1cfb607c0a7e4e5e2bd1b04816f1"
         },
         {
           "alg" : "SHA-256",
-          "content" : "4f5d372f5779b6d8ead1ada40ec70339d4273c5e818ce5e601b1299a45f4b253"
+          "content" : "eb24c845fc514045a805b72bd895f1fd0e51935e593af98e2bfabd25662e4f28"
         },
         {
           "alg" : "SHA-512",
-          "content" : "0240c2871072fd516b0e4a09a98f8c1a1fc4b7fa11fe922e0643acf82ab7cb95af5d9ec681b0f2e2ae66d4c6df74104bb3cdfec9105ea5c031799b464a0cda61"
+          "content" : "1c14a387f9b08ab42391102d63633c46f77210c81b06578e967c42fdfd162cca4906c250103ff75664be373960170b0872397d185aa577d1b313b4fc77c1d8d3"
         },
         {
           "alg" : "SHA-384",
-          "content" : "c2a6b40083e65858e805865beb910be788b4d8335da7a7acde7f7e7704d6c8f247c44da740f5a983547cd0b631c0bb82"
+          "content" : "1ab206f20dc57692e4668a7ca20814c5f1ee05c5b06717b1b0e6eb3028ceb961d1219e4ceca696a336469bcb8f267769"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "c4401b9f013097d6a83dbd0ef18703e4e74f57ab4f1c1a4bba5bbdf6e5e848a801d6dba277ba01ac4bc15443c1a33311"
+          "content" : "c0163478a37256f6d6bd5f3af1cbf2e4d6c814e8cf3bc64c736776b29d359ad6f98d61bb53b155e3013cad87ebf8737d"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "5814dba151c65b657c209229084e390e74d7742e0392ef5df2f385020de8245a"
+          "content" : "e46fd26a7efad2bc889bcd23bf9a19a60c5a752102c344a77f3f5cc58c1a0b9c"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "181e98da6c74fa75d706d9bb41ee27a5f5902d48f1681134b798ac0308ec5c7b9cf34be05c6dd6fd9e2464b29281160922fb83ba1b58cc0ba6937f682a9ec57a"
+          "content" : "9bd4d14eabefc09515583800b88daf15b199a871b2b3bae018025068861bdcf2967cf9546f2205c7ee4ba2acb7aaf8cef3c4391d1362766ad2236a28bc6031a5"
         }
       ],
       "licenses" : [
@@ -3805,7 +3805,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/network.ike.docs/koncept-core@147?type=jar",
+      "purl" : "pkg:maven/network.ike.docs/koncept-core@148?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -3884,45 +3884,45 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/network.ike.docs/typst-asciidoc-converter@147?type=jar",
+      "bom-ref" : "pkg:maven/network.ike.docs/typst-asciidoc-converter@148?type=jar",
       "publisher" : "IKE Network",
       "group" : "network.ike.docs",
       "name" : "typst-asciidoc-converter",
-      "version" : "147",
+      "version" : "148",
       "description" : "AsciidoctorJ converter for the `typst` backend: walks the Asciidoctor AST and emits Typst source (.typ) for the Typst print target (IKE-Network/ike-issues#1307, design topic dev-document-surface-pages). The network.ike.docs.typst package is the seed of the shared Typst writer library (document setup, text escaping) that Komet's block-model writer will consume as well.",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "c7e1d5f38efcb6465a47be911b7d4c90"
+          "content" : "bae1b82be064d1b7a2d5855188d7c008"
         },
         {
           "alg" : "SHA-1",
-          "content" : "c3d78f95b5a0b9d540702f6fce483eb0a2673c94"
+          "content" : "f384233836a6bbeda0e6d35f863a75639f1d0381"
         },
         {
           "alg" : "SHA-256",
-          "content" : "fae5c87febaec2ae355707c2745a5b38e21aa4085eef64fe3e4a0665d2fb2417"
+          "content" : "60e271cba7abd83bbc3361039e320cf7a0c497d76236475b7d2d8586c236eb2c"
         },
         {
           "alg" : "SHA-512",
-          "content" : "f416028647199df231d2a29ff7c91a2ffcb6c16790f8391ee94826b61c531d5a9ec566fdc392105bb047b660fd24bdfa109e8548f2e40e3c8c899cea93367c6e"
+          "content" : "bc3ffc793bd9c8801e7ab7bf496fffc0d71a9d86b52d347dda1b4b5bfbd7925e3bfea127b1bd72bcbf99754094c685a90766a2026b21191132c7c5a82a936827"
         },
         {
           "alg" : "SHA-384",
-          "content" : "ffff70666f01dce53573b71b5d0b82ce4f57fc3250bc8f77a155f981994560b99129f0350ccfce6f95a10191117f51eb"
+          "content" : "8fca824e3b9940c542df8d5aaf17e4fee889f8ffb274189e605ede0036301c8320f709f761def19f34f2ea8d6ef4e2b2"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "198216c3d2ad47a24c61b6a1e04bb2af2adf265ba4f629874d8030d00cec9a06ca8d10ef72a2dffbdbf089ab7463b992"
+          "content" : "ec769982e47b880f8a92a40acf53d4e81b593716c5745fc350b1a06fafc263cf55c00fe34f9746473c4d65f205bf52a7"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "cb5ce9bf5bb792085b93ff4a18cb3248ec8c7f8e6c68abc8bdcea56f54cbe60e"
+          "content" : "e2b3d7e51daf1a6cbd1c4e257a947005539abd927a2bacf399b1ebdb32f8a9a1"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "b4ed8af395a358bc3dd724fd9b21d2d166e0ff1c67b23a251ed2528bb60acd35ae48c1813f69b983394253b7b521a9e98601660d5a754daf32dfd108829468b8"
+          "content" : "5be523bc7c9ac28d6cf34feb3aaf406632469c541c76efb946a5e23f04dc64cfd8637eca3a36f73f87f26330aa8251615e085b94fa6860ee2e5d9f79b3bf70d4"
         }
       ],
       "licenses" : [
@@ -3932,7 +3932,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/network.ike.docs/typst-asciidoc-converter@147?type=jar",
+      "purl" : "pkg:maven/network.ike.docs/typst-asciidoc-converter@148?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -3950,45 +3950,45 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/network.ike.docs/ike-doc-resources@147?type=jar",
+      "bom-ref" : "pkg:maven/network.ike.docs/ike-doc-resources@148?type=jar",
       "publisher" : "IKE Network",
       "group" : "network.ike.docs",
       "name" : "ike-doc-resources",
-      "version" : "147",
+      "version" : "148",
       "description" : "Shared build resources for the IKE documentation pipeline: assembly descriptors, PDF themes, renderer configurations, SVGO configs, and AsciiDoc shared docinfo.",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "9e3dfa0787964831c8d59a6a51b2d5fa"
+          "content" : "345c1d6b4f0a12ee0929d33dda69c528"
         },
         {
           "alg" : "SHA-1",
-          "content" : "2e276ccb953b833518e39cfcf9e8398617ce1eb9"
+          "content" : "706cf59d3583dd34858a237b9cb4294372c117d5"
         },
         {
           "alg" : "SHA-256",
-          "content" : "8f26603f356ef444c70cbfda060334d06d3469eeba4833c559bb840faa761ac5"
+          "content" : "a160c2550227061f10c79e5754ca4052482bda27835eff417dff4ccc57d7533b"
         },
         {
           "alg" : "SHA-512",
-          "content" : "d37a571570197a064102a60d0843eaaaf7bd73e291eb3dba63714a3f801f21fb45b7d5316a1dc74712caa32f51a2051e668c3fe5ed3059a6ba255c86dfc23384"
+          "content" : "5fce3167b346dd49f6a9ee73a69687ca7e1f056153fa9405fe0e982ae5ab614ee94ec0a1b71e7baee17e4addce65c379668126623fae3c6ee5545cf145282b49"
         },
         {
           "alg" : "SHA-384",
-          "content" : "2dd6dce2d3580050803f2970fe2002e65c6226529a885094132264e04013452e57213e86d67ff8371ed771eebc29490b"
+          "content" : "476301f2bcb4bb01d3a41e87b13c0fa27d0d2da57ab5f4dbd5b7be60416c7f28e793ee4bbc45c716f697b885af27adbd"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "145c89ee43cc78a19ddb0dfa045a71aa23c1f08079353995ddeedc1f2be604de727d44931d9b256754251eb71b560a56"
+          "content" : "78984f59e4c77e63c4f6b957809a30ee5d9821b9ef492d89a75aacf95a768a1ec4af40749d5febe463c10c8d9dc4f473"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "4da22c64ab1b938f939e905bc66278af6e88af2a707fd35f89c263c95336cb84"
+          "content" : "693bccf6d19bfac784dcce525d6e3ef33bea1b790de2e070b0c0c1aa863509f1"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "788b1043fe05ce9596b8975e5c7cbf9f4833f2f4b4212757aa4ed5dc32ff14245d0c94e314ed0ec224189b4f87011f85c5f5a3a89f1194442f2b03ef1f79a8fe"
+          "content" : "f9939d10539de19fd9a049bb146ab5f2c94ef5c2fa881ed2f218be62c56ecd35b5446a20b93d61d59dc123adf60c95cc857c7db0f05680cdc8409ed684c451a5"
         }
       ],
       "licenses" : [
@@ -3998,7 +3998,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/network.ike.docs/ike-doc-resources@147?type=jar",
+      "purl" : "pkg:maven/network.ike.docs/ike-doc-resources@148?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -4215,7 +4215,7 @@
   ],
   "dependencies" : [
     {
-      "ref" : "pkg:maven/network.ike.docs/ike-doc-maven-plugin@147?type=maven-plugin",
+      "ref" : "pkg:maven/network.ike.docs/ike-doc-maven-plugin@148?type=maven-plugin",
       "dependsOn" : [
         "pkg:maven/network.ike.tooling/ike-maven-plugin-support@284?type=jar",
         "pkg:maven/network.ike.tooling/ike-build-standards@284?classifier=claude&type=zip",
@@ -4229,9 +4229,9 @@
         "pkg:maven/org.asciidoctor/asciidoctorj-pdf@2.3.23?type=jar",
         "pkg:maven/org.asciidoctor/asciidoctorj-diagram@2.3.1?type=jar",
         "pkg:maven/org.jruby/jruby@10.0.3.0?type=jar",
-        "pkg:maven/network.ike.docs/koncept-asciidoc-extension@147?type=jar",
-        "pkg:maven/network.ike.docs/typst-asciidoc-converter@147?type=jar",
-        "pkg:maven/network.ike.docs/ike-doc-resources@147?type=jar",
+        "pkg:maven/network.ike.docs/koncept-asciidoc-extension@148?type=jar",
+        "pkg:maven/network.ike.docs/typst-asciidoc-converter@148?type=jar",
+        "pkg:maven/network.ike.docs/ike-doc-resources@148?type=jar",
         "pkg:maven/network.ike/ike-base-parent@15?classifier=site-theme&type=zip",
         "pkg:maven/network.ike.tooling/ike-build-standards@284?classifier=site-theme&type=zip",
         "pkg:maven/network.ike.tooling/ike-build-standards@284?classifier=built-with&type=zip"
@@ -4532,15 +4532,15 @@
       "dependsOn" : [ ]
     },
     {
-      "ref" : "pkg:maven/network.ike.docs/koncept-asciidoc-extension@147?type=jar",
+      "ref" : "pkg:maven/network.ike.docs/koncept-asciidoc-extension@148?type=jar",
       "dependsOn" : [
-        "pkg:maven/network.ike.docs/koncept-core@147?type=jar",
+        "pkg:maven/network.ike.docs/koncept-core@148?type=jar",
         "pkg:maven/org.yaml/snakeyaml@2.3?type=jar",
         "pkg:maven/com.sparrowwallet/toucan@0.9.0?type=jar"
       ]
     },
     {
-      "ref" : "pkg:maven/network.ike.docs/koncept-core@147?type=jar",
+      "ref" : "pkg:maven/network.ike.docs/koncept-core@148?type=jar",
       "dependsOn" : [ ]
     },
     {
@@ -4548,11 +4548,11 @@
       "dependsOn" : [ ]
     },
     {
-      "ref" : "pkg:maven/network.ike.docs/typst-asciidoc-converter@147?type=jar",
+      "ref" : "pkg:maven/network.ike.docs/typst-asciidoc-converter@148?type=jar",
       "dependsOn" : [ ]
     },
     {
-      "ref" : "pkg:maven/network.ike.docs/ike-doc-resources@147?type=jar",
+      "ref" : "pkg:maven/network.ike.docs/ike-doc-resources@148?type=jar",
       "dependsOn" : [ ]
     },
     {

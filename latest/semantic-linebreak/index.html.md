@@ -1,144 +1,85 @@
 ---
-date_published: 2026-11-30
-date_modified: 2026-11-30
+date_published: 2026-12-04
+date_modified: 2026-12-04
 canonical_url: https://github.com/IKE-Network/ike-docs/index.html
 ---
 
 # Semantic Linebreak
 
-A CLI tool that reformats AsciiDoc prose to use [semantic linefeeds](https://rhodesmill.org/brandon/2012/one-sentence-per-line/)[1] — one logical unit per line. The result is source text that produces cleaner `git diff` output, makes sentence-level review practical, and simplifies reordering and editing prose.
+Semantic Linebreak puts the prose of AsciiDoc files in one form of semantic line breaks. Each line is one conceptual chunk, so the history of a line in git, and in Komet, is the history of that chunk.
 
-## [#why-semantic-linebreaks](#why-semantic-linebreaks)Why Semantic Linebreaks?
+The rules are written once, in the module `semantic-linebreak-core`, and Komet uses the same rules for the text that enters an IKE Document.
 
-AsciiDoc is a plain-text markup language stored in version control. When prose is reflowed to an arbitrary column width, a single inserted word can cause every subsequent line in the paragraph to shift, producing a diff that obscures the actual change.
+## [#the-form](#the-form)The form
 
-Semantic linebreaks solve this by placing line breaks at *logical* boundaries — sentences, clauses, and punctuation-delimited phrases. Each line captures one idea, so a change to one sentence appears as a clean one-line diff.
+A *passage* is the text of a paragraph, of a list item, or of an admonition.
+
+1. Each sentence starts a line.
+2. A line ends after every comma, semicolon, colon and dash, whatever the length of the sentence. A piece of one word joins its neighbour, and the comma between the day and the year of a date ends no line.
+3. A line ends before each of these words: `and`, `or`, `nor`, `with`, `without`, `but`, `because`, `although`, `though`, `unless`, `until`, `whereas`, `while`, `if`, `when`, `where`, `whether`, `rather`, `which`, `who` and `whose`.
+4. A piece still longer than 72 columns breaks before a word.
+5. A footnote stays where it is, and its text follows the same rules. A hidden index term between spaces has a line of its own. A hard line break stays.
+6. No line ends inside inline code, a link, a cross reference, an attribute reference, or square brackets other than a footnote’s. No line begins with a mark AsciiDoc reads as structure.
+
+The lines of a passage come from its words alone. A line end the rules do not call for is removed, and a second run changes nothing.
+
+For example,
 
 ```
-This document describes the Analysis Normal Form used
-by HL7 CIMI. It was balloted in September 2019 as an
-informative specification.
+Patient is a 58-year old female with a history of hypertension and pre-diabetes.
+She is currently taking lisinopril, 20 mg oral tablet, once daily for blood pressure control, which she has been on for the past 2 years with good adherence and tolerability.
 ```
 
+becomes
+
 ```
-This document describes the Analysis Normal Form used by HL7 CIMI.
-It was balloted in September 2019 as an informative specification.
+Patient is a 58-year old female
+with a history of hypertension
+and pre-diabetes.
+She is currently taking lisinopril,
+20 mg oral tablet,
+once daily for blood pressure control,
+which she has been on for the past 2 years
+with good adherence
+and tolerability.
 ```
 
-When a reviewer later changes "September 2019" to "September 2020", only the second line shows up in the diff.
+## [#what-is-prose](#what-is-prose)What is prose
 
-## [#how-it-works](#how-it-works)How It Works
+Asciidoctor decides. The tool changes a passage only when three things hold.
 
-The tool uses AsciidoctorJ to parse the document into an abstract syntax tree (AST). It identifies *paragraph* blocks that contain prose and reformats only those blocks. Delimited blocks — listings, diagrams, tables, passthroughs, and all other structural elements — are never touched.
+- Asciidoctor names it as a paragraph, a list item’s text, an admonition paragraph or a description, and its text is exactly the file’s lines from its first line on. A paragraph with a comment line or a conditional inside it is therefore left as it is.
+- The IKE dialect reader takes the same lines for one passage of prose. It gives what Asciidoctor cannot: where the passage ends, and where its inline elements are.
+- The passage is not inside a listing, a literal, a verse, a passthrough, a table, a structured block such as an ANF statement, or a paragraph marked `[%hardbreaks]`, and it is not a reference entry.
 
-Within each paragraph the tool:
-
-1. Joins existing lines into a single string (respecting AsciiDoc hard line breaks ` +`)
-2. Applies semantic breaking rules at logical boundaries
-3. Soft-wraps any remaining long lines at word boundaries
-4. Merges very short lines to prevent orphans
-
-## [#breaking-rules](#breaking-rules)Breaking Rules
-
-Rules are applied in priority order. The first matching rule at each position wins.
-
-### [#own-line-macros](#own-line-macros)Own-line macros
-
-AsciiDoc index terms and footnotes are placed on their own line. Content inside their brackets is never broken.
-
-`` Placed on its own line. Comma inside brackets is syntax, not a clause boundary. `term` Same treatment as `indexterm`. `[[1](#footnotedef-1)]` Placed on its own line. Content inside the brackets *is* soft-wrapped because footnotes contain prose. `` Triple-paren hidden index entries are placed on their own line — they are invisible in rendered output. `visible term` Double-paren visible terms stay *inline* in the surrounding prose because they render as visible text.  
-
-### [#sentence-boundaries](#sentence-boundaries)Sentence boundaries
-
-A period, question mark, or exclamation point followed by a space and an uppercase letter triggers a line break.
-
-Abbreviations are recognized and not treated as sentence ends. The tool knows about titles (Dr., Prof.), Latin abbreviations (e.g., i.e.), reference prefixes (Fig., Vol.), and single-letter initials (J. Smith).
-
-Closing quotes after sentence punctuation (`."` `?"` `!"`) are also recognized.
-
-### [#sub-sentence-boundaries](#sub-sentence-boundaries)Sub-sentence boundaries
-
-When `--sentences-only` is *not* active (the default), the tool also breaks at:
-
-Em-dash (Unicode or AsciiDoc `--`) Breaks after the dash. "The specification — originally from 2019 — was revised." becomes two lines. Semicolon Breaks after semicolons that separate independent clauses. Colon Breaks after colons, with guards to avoid breaking URLs (`https://`), times (`10:30`), and AsciiDoc definition lists (`Term::`). Comma + conjunction Breaks after a comma followed by a coordinating conjunction (and, but, or, yet, so, nor). Simple comma Breaks at any comma boundary. This is gated by `--clause-threshold` (default: 0, meaning all commas).  
-
-## [#post-processing](#post-processing)Post-Processing
-
-### [#soft-wrap](#soft-wrap)Soft wrap
-
-After semantic breaking, any line longer than `--max-line-length` (default: 64) is soft-wrapped at the last word boundary before the limit.
-
-Guards prevent wrapping inside AsciiDoc macro brackets where content is structured syntax (``, `…​`). Footnote brackets *are* wrappable because their content is prose.
-
-An orphan guard (`--min-remainder`, default: 15) skips a wrap if the remainder after the break would be too short, preventing single-word runoff lines.
-
-With the defaults of 64 + 15 = 79, no output line exceeds 80 characters unless a single word is longer than the limit.
-
-### [#short-line-merge](#short-line-merge)Short-line merge
-
-Lines shorter than `--min-line-length` (default: 10) are merged with the following line. This prevents orphan fragments — a single word like "A" sitting alone before a long phrase.
-
-Own-line macros (indexterm, footnote, ``) are never merged, because they are intentionally isolated.
+After the change, Asciidoctor renders the file again, and a change after which the file renders differently is given back. So what a reader sees never changes.
 
 ## [#usage](#usage)Usage
 
 ```
-semantic-linebreak [options] <file.adoc ...>
-semantic-linebreak [options] <directory ...>
+# a file or a folder; a folder is walked for *.adoc files, skipping target folders
+mvn slb:reformat -Dfile=src/docs/asciidoc/
+
+# write nothing; report what would change
+mvn slb:reformat -Dfile=src/docs/asciidoc/ -DdryRun=true
 ```
 
-The tool accepts one or more files, one or more directories, or a mix of both. When given a directory it walks recursively for `*.adoc` files, skipping `target/` directories.
+`file` defaults to `src/docs/asciidoc`. In a documentation build the goal puts any passage that is not in the form into it, and carries on. In a repository whose documents have not yet been put in the form, `dryRun` reports the count and writes nothing.
 
-AsciidoctorJ is initialized once and reused across all files, so batch mode is significantly faster than invoking per file. Files are modified in-place by default.
-
-### [#invocation-methods](#invocation-methods)Invocation methods
-
-From the ike-pipeline reactor (recommended for IKE projects)
+The same runs from the command line, from the root of `ike-docs`:
 
 ```
-# Entire directory tree:
-mvn exec:java -pl semantic-linebreak \
-  -Dexec.args="path/to/src/docs/asciidoc"
-
-# Multiple files:
-mvn exec:java -pl semantic-linebreak \
-  -Dexec.args="chapter1.adoc chapter2.adoc chapter3.adoc"
-
-# Single file:
-mvn exec:java -pl semantic-linebreak \
-  -Dexec.args="path/to/source.adoc"
+mvn exec:java -pl semantic-linebreak -Dexec.args="[--dry-run] [--verbose] <file.adoc or folder> ..."
 ```
 
-Direct Java invocation (outside the reactor)
-
-```
-java -jar semantic-linebreak/target/semantic-linebreak-*.jar \
-  path/to/src/docs/asciidoc
-```
-
-Preview without modifying
-
-```
-mvn exec:java -pl semantic-linebreak \
-  -Dexec.args="-n path/to/source.adoc"
-```
-
-### [#options](#options)Options
-
-| Option | Description |
+| Parameter | Meaning |
 | --- | --- |
-| `-o, --output <file>` | Write to a file (single-file mode only; default: in-place) |
-| `-n, --dry-run` | Print result to stdout without modifying files |
-| `-v, --verbose` | Show which paragraphs are reformatted |
-| `--sentences-only` | Break only at sentence boundaries (`.` `?` `!`) |
-| `--clause-break` | Break on simple commas (default: on) |
-| `--clause-threshold <n>` | Minimum line length before a comma break applies (default: 0) |
-| `--max-line-length <n>` | Soft-wrap long lines at this column (default: 64) |
-| `--min-remainder <n>` | Skip wrap if remainder is shorter than this (default: 15) |
-| `--min-line-length <n>` | Merge lines shorter than this with the next line (default: 10) |
-| `--no-wrap` | Disable soft wrapping entirely |
-| `-h, --help` | Show usage summary |
+| `file` | A file or a folder. Default `src/docs/asciidoc`. |
+| `outputFile` | For a single file: write the result here, and leave the file as it is. |
+| `dryRun` | Write nothing; report what would change. |
+| `verbose` | Report each passage that changes. |
+| `slb.skip` | Skip the goal. |
 
-## [#design-decisions](#design-decisions)Design Decisions
+## [#putting-existing-documents-in-the-form](#putting-existing-documents-in-the-form)Putting existing documents in the form
 
-AST-aware reformatting Many text-reformatting tools operate on raw lines. This tool parses the full AsciiDoc AST via AsciidoctorJ so it can distinguish prose paragraphs from code listings, table cells, diagram blocks, and attribute declarations. Only paragraph blocks are reformatted. Bracket-depth tracking AsciiDoc uses square brackets for macro arguments (``). Commas and punctuation inside brackets are syntax, not prose boundaries. The tool tracks bracket nesting depth and skips all breaking rules inside `[…]`. Structured vs. prose brackets Not all bracket content is equal. `` contains structured syntax where wrapping would break the markup. `[[2](#footnotedef-2)]` contains prose that may be a full paragraph. The tool distinguishes these: index term brackets are never wrapped, footnote brackets are soft-wrapped at word boundaries. Invisible vs. visible index entries AsciiDoc has two shorthand index forms. `` is invisible in rendered output — it belongs on its own line. `visible term` renders as visible inline text and stays in the prose flow. Diff-optimized defaults The default parameters (max line length 64, min remainder 15, min line length 10) are chosen so that output lines stay under 80 characters, short orphan fragments are merged, and every line captures a meaningful unit of prose. The goal is not typographic line length but version-control-friendly source. No opinion on prose quality The tool reformats line boundaries. It does not flag overly long sentences, suggest restructuring, or critique writing style. Prose quality is a separate concern addressed by different tools.
+Put a repository’s documents in the form as a commit of its own that changes nothing else, and list that commit in the repository’s `.git-blame-ignore-revs`, so that line blame and Komet’s line attribution pass over it.

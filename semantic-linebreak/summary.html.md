@@ -1,6 +1,6 @@
 ---
-date_published: 2026-11-30
-date_modified: 2026-11-30
+date_published: 2026-12-04
+date_modified: 2026-12-04
 canonical_url: https://github.com/IKE-Network/ike-docs/summary.html
 ---
 
@@ -11,7 +11,7 @@ canonical_url: https://github.com/IKE-Network/ike-docs/summary.html
 | Field | Value |
 | --- | --- |
 | Name | Semantic Linebreak |
-| Description | Maven plugin that reformats AsciiDoc prose to one-sentence-per-line using AsciidoctorJ AST parsing |
+| Description | Maven plugin that puts AsciiDoc prose in the one form of semantic line breaks, with Asciidoctor deciding what is prose |
 | Homepage | [https://github.com/IKE-Network/ike-docs](https://github.com/IKE-Network/ike-docs)[1] |
 
 ## [Project Organization](#project-organization)
@@ -27,6 +27,6 @@ canonical_url: https://github.com/IKE-Network/ike-docs/summary.html
 | --- | --- |
 | GroupId | network.ike.docs |
 | ArtifactId | semantic-linebreak |
-| Version | 147 |
+| Version | 148 |
 | Type | maven-plugin |
 | Java Version | 25 |

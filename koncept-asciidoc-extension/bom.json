@@ -1,7 +1,7 @@
 {
   "bomFormat" : "CycloneDX",
   "specVersion" : "1.6",
-  "serialNumber" : "urn:uuid:79ebc9d2-985c-3e11-8634-7e89203ab667",
+  "serialNumber" : "urn:uuid:2acdfde7-af8a-3daa-a981-d6f2d3c813eb",
   "version" : 1,
   "metadata" : {
     "lifecycles" : [
@@ -57,11 +57,11 @@
     },
     "component" : {
       "type" : "library",
-      "bom-ref" : "pkg:maven/network.ike.docs/koncept-asciidoc-extension@147?type=jar",
+      "bom-ref" : "pkg:maven/network.ike.docs/koncept-asciidoc-extension@148?type=jar",
       "publisher" : "IKE Network",
       "group" : "network.ike.docs",
       "name" : "koncept-asciidoc-extension",
-      "version" : "147",
+      "version" : "148",
       "description" : "AsciidoctorJ extension providing inline Koncept markup (k:ConceptName[]) with SVG badge rendering and auto-generated Referenced Koncepts glossary with description logic axiom display.",
       "licenses" : [
         {
@@ -70,7 +70,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/network.ike.docs/koncept-asciidoc-extension@147?type=jar",
+      "purl" : "pkg:maven/network.ike.docs/koncept-asciidoc-extension@148?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -104,45 +104,45 @@
   "components" : [
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/network.ike.docs/koncept-core@147?type=jar",
+      "bom-ref" : "pkg:maven/network.ike.docs/koncept-core@148?type=jar",
       "publisher" : "IKE Network",
       "group" : "network.ike.docs",
       "name" : "koncept-core",
-      "version" : "147",
+      "version" : "148",
       "description" : "Rendering-agnostic Koncept core (ike-issues#623): the shared, JavaFX-free component-kind scheme (KonceptKind) and the locked stamp-sigil pentagon geometry (StampSigilGeometry), consumed by the koncept AsciiDoc extension and — downstream in the release cascade — by Komet.",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "df2536cda4333e084064066694acf5b6"
+          "content" : "90fee69c058b401412ba04f4b545e510"
         },
         {
           "alg" : "SHA-1",
-          "content" : "a04d52ef80f7d78f889726d93f79f9a153678082"
+          "content" : "0fc055f0e10a1cfb607c0a7e4e5e2bd1b04816f1"
         },
         {
           "alg" : "SHA-256",
-          "content" : "4f5d372f5779b6d8ead1ada40ec70339d4273c5e818ce5e601b1299a45f4b253"
+          "content" : "eb24c845fc514045a805b72bd895f1fd0e51935e593af98e2bfabd25662e4f28"
         },
         {
           "alg" : "SHA-512",
-          "content" : "0240c2871072fd516b0e4a09a98f8c1a1fc4b7fa11fe922e0643acf82ab7cb95af5d9ec681b0f2e2ae66d4c6df74104bb3cdfec9105ea5c031799b464a0cda61"
+          "content" : "1c14a387f9b08ab42391102d63633c46f77210c81b06578e967c42fdfd162cca4906c250103ff75664be373960170b0872397d185aa577d1b313b4fc77c1d8d3"
         },
         {
           "alg" : "SHA-384",
-          "content" : "c2a6b40083e65858e805865beb910be788b4d8335da7a7acde7f7e7704d6c8f247c44da740f5a983547cd0b631c0bb82"
+          "content" : "1ab206f20dc57692e4668a7ca20814c5f1ee05c5b06717b1b0e6eb3028ceb961d1219e4ceca696a336469bcb8f267769"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "c4401b9f013097d6a83dbd0ef18703e4e74f57ab4f1c1a4bba5bbdf6e5e848a801d6dba277ba01ac4bc15443c1a33311"
+          "content" : "c0163478a37256f6d6bd5f3af1cbf2e4d6c814e8cf3bc64c736776b29d359ad6f98d61bb53b155e3013cad87ebf8737d"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "5814dba151c65b657c209229084e390e74d7742e0392ef5df2f385020de8245a"
+          "content" : "e46fd26a7efad2bc889bcd23bf9a19a60c5a752102c344a77f3f5cc58c1a0b9c"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "181e98da6c74fa75d706d9bb41ee27a5f5902d48f1681134b798ac0308ec5c7b9cf34be05c6dd6fd9e2464b29281160922fb83ba1b58cc0ba6937f682a9ec57a"
+          "content" : "9bd4d14eabefc09515583800b88daf15b199a871b2b3bae018025068861bdcf2967cf9546f2205c7ee4ba2acb7aaf8cef3c4391d1362766ad2236a28bc6031a5"
         }
       ],
       "licenses" : [
@@ -152,7 +152,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/network.ike.docs/koncept-core@147?type=jar",
+      "purl" : "pkg:maven/network.ike.docs/koncept-core@148?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -2599,9 +2599,9 @@
   ],
   "dependencies" : [
     {
-      "ref" : "pkg:maven/network.ike.docs/koncept-asciidoc-extension@147?type=jar",
+      "ref" : "pkg:maven/network.ike.docs/koncept-asciidoc-extension@148?type=jar",
       "dependsOn" : [
-        "pkg:maven/network.ike.docs/koncept-core@147?type=jar",
+        "pkg:maven/network.ike.docs/koncept-core@148?type=jar",
         "pkg:maven/org.asciidoctor/asciidoctorj@3.0.1?type=jar",
         "pkg:maven/org.jruby/jruby@10.0.3.0?type=jar",
         "pkg:maven/org.yaml/snakeyaml@2.2?type=jar",
@@ -2613,7 +2613,7 @@
       ]
     },
     {
-      "ref" : "pkg:maven/network.ike.docs/koncept-core@147?type=jar",
+      "ref" : "pkg:maven/network.ike.docs/koncept-core@148?type=jar",
       "dependsOn" : [ ]
     },
     {

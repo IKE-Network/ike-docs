@@ -1,6 +1,6 @@
 ---
-date_published: 2026-11-30
-date_modified: 2026-11-30
+date_published: 2026-12-04
+date_modified: 2026-12-04
 canonical_url: https://github.com/IKE-Network/ike-docs/plugins.html
 ---
 
@@ -21,13 +21,14 @@ canonical_url: https://github.com/IKE-Network/ike-docs/plugins.html
 | org.apache.maven.plugins | [maven-resources-plugin](https://maven.apache.org/plugins/maven-resources-plugin/)[11] | 3.3.1 |
 | org.apache.maven.plugins | [maven-site-plugin](https://maven.apache.org/plugins/maven-site-plugin/)[12] | 3.21.0 |
 | org.apache.maven.plugins | [maven-surefire-plugin](https://maven.apache.org/surefire/maven-surefire-plugin/)[13] | 3.5.5 |
-| org.cyclonedx | [cyclonedx-maven-plugin](https://github.com/CycloneDX/cyclonedx-maven-plugin)[14] | 2.9.0 |
-| org.jacoco | [jacoco-maven-plugin](https://www.jacoco.org/jacoco/trunk/doc/maven.html)[15] | 0.8.14 |
+| org.codehaus.mojo | [exec-maven-plugin](https://www.mojohaus.org/exec-maven-plugin)[14] | 3.5.0 |
+| org.cyclonedx | [cyclonedx-maven-plugin](https://github.com/CycloneDX/cyclonedx-maven-plugin)[15] | 2.9.0 |
+| org.jacoco | [jacoco-maven-plugin](https://www.jacoco.org/jacoco/trunk/doc/maven.html)[16] | 0.8.14 |
 
 # Project Report Plugins
 
 | GroupId | ArtifactId | Version |
 | --- | --- | --- |
-| org.apache.maven.plugins | [maven-javadoc-plugin](https://maven.apache.org/plugins/maven-javadoc-plugin/)[16] | 3.11.2 |
-| org.apache.maven.plugins | [maven-project-info-reports-plugin](https://maven.apache.org/plugins/maven-project-info-reports-plugin/)[17] | 3.9.0 |
-| org.jacoco | [jacoco-maven-plugin](https://www.jacoco.org/jacoco/trunk/doc/maven.html)[15] | 0.8.14 |
+| org.apache.maven.plugins | [maven-javadoc-plugin](https://maven.apache.org/plugins/maven-javadoc-plugin/)[17] | 3.11.2 |
+| org.apache.maven.plugins | [maven-project-info-reports-plugin](https://maven.apache.org/plugins/maven-project-info-reports-plugin/)[18] | 3.9.0 |
+| org.jacoco | [jacoco-maven-plugin](https://www.jacoco.org/jacoco/trunk/doc/maven.html)[16] | 0.8.14 |

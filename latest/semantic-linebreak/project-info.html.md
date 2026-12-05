@@ -1,6 +1,6 @@
 ---
-date_published: 2026-11-30
-date_modified: 2026-11-30
+date_published: 2026-12-04
+date_modified: 2026-12-04
 canonical_url: https://github.com/IKE-Network/ike-docs/project-info.html
 ---
 
@@ -12,7 +12,7 @@ This document provides an overview of the various documents and links that are p
 
 | Document | Description |
 | --- | --- |
-| [About](index.html)[2] | Maven plugin that reformats AsciiDoc prose to one-sentence-per-line using AsciidoctorJ AST parsing |
+| [About](index.html)[2] | Maven plugin that puts AsciiDoc prose in the one form of semantic line breaks, with Asciidoctor deciding what is prose |
 | [Summary](summary.html)[3] | This document lists other related information of this project |
 | [Maven Coordinates](dependency-info.html)[4] | This document describes how to include this project as a dependency using various dependency management tools. |
 | [Plugins](plugins.html)[5] | This document lists the build plugins and the report plugins used by this project. |

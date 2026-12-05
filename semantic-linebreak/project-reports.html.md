@@ -1,6 +1,6 @@
 ---
-date_published: 2026-11-30
-date_modified: 2026-11-30
+date_published: 2026-12-04
+date_modified: 2026-12-04
 canonical_url: https://github.com/IKE-Network/ike-docs/project-reports.html
 ---
 
@@ -13,3 +13,4 @@ This document provides an overview of the various reports that are automatically
 | Document | Description |
 | --- | --- |
 | [Javadoc](apidocs/index.html)[2] | Javadoc API documentation. |
+| [JaCoCo](jacoco/index.html)[3] | JaCoCo Coverage Report. |

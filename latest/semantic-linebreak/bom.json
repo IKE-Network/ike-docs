@@ -1,7 +1,7 @@
 {
   "bomFormat" : "CycloneDX",
   "specVersion" : "1.6",
-  "serialNumber" : "urn:uuid:940ffdd3-3ee3-3096-8b53-94e8971e1975",
+  "serialNumber" : "urn:uuid:1b49d561-1d1b-36f2-8d1f-f06feebf3469",
   "version" : 1,
   "metadata" : {
     "lifecycles" : [
@@ -57,12 +57,12 @@
     },
     "component" : {
       "type" : "library",
-      "bom-ref" : "pkg:maven/network.ike.docs/semantic-linebreak@147?type=maven-plugin",
+      "bom-ref" : "pkg:maven/network.ike.docs/semantic-linebreak@148?type=maven-plugin",
       "publisher" : "IKE Network",
       "group" : "network.ike.docs",
       "name" : "semantic-linebreak",
-      "version" : "147",
-      "description" : "Maven plugin that reformats AsciiDoc prose to one-sentence-per-line using AsciidoctorJ AST parsing",
+      "version" : "148",
+      "description" : "Maven plugin that puts AsciiDoc prose in the one form of semantic line breaks, with Asciidoctor deciding what is prose",
       "licenses" : [
         {
           "license" : {
@@ -70,7 +70,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/network.ike.docs/semantic-linebreak@147?type=maven-plugin",
+      "purl" : "pkg:maven/network.ike.docs/semantic-linebreak@148?type=maven-plugin",
       "externalReferences" : [
         {
           "type" : "website",
@@ -879,6 +879,72 @@
         {
           "type" : "vcs",
           "url" : "https://github.com/apache/maven-plugin-tools/tree/maven-plugin-tools-3.15.1/maven-plugin-annotations"
+        }
+      ]
+    },
+    {
+      "type" : "library",
+      "bom-ref" : "pkg:maven/network.ike.docs/semantic-linebreak-core@148?type=jar",
+      "publisher" : "IKE Network",
+      "group" : "network.ike.docs",
+      "name" : "semantic-linebreak-core",
+      "version" : "148",
+      "description" : "The one engine for semantic line breaks in AsciiDoc prose (design-2026-12-04-semantic-line-breaks): the IKE dialect reader Komet uses to read an IKE Document, moved here from stamp-adoc-core as it was, and the rules of the one form. Plain Java with no dependencies, compiled for Java 21, so that the Maven tool, Komet and the IntelliJ plugin can all load it.",
+      "scope" : "required",
+      "hashes" : [
+        {
+          "alg" : "MD5",
+          "content" : "e3aed839c91a77d8035a86de227b6f9e"
+        },
+        {
+          "alg" : "SHA-1",
+          "content" : "1cbabfbb8246b425e8cc9d6414603ac36488a2d8"
+        },
+        {
+          "alg" : "SHA-256",
+          "content" : "8ff72b5e3a8a6caaf88961954944f40f1b23f252cf5cd92f41017f4740999912"
+        },
+        {
+          "alg" : "SHA-512",
+          "content" : "ddd7d8852a490ab15373999b141df563b6492df7d6e632cd6414af9ac28f8c9b5132b4deb9be912d5097b9162e707e6e3c19476058e779d9c0f97e4415945752"
+        },
+        {
+          "alg" : "SHA-384",
+          "content" : "ca5c4e92b0e823f363d8ef3a2eb9ed4ac92b66c51b979e3ad51909401d7a583c378a07251e632487d664d11066be94bc"
+        },
+        {
+          "alg" : "SHA3-384",
+          "content" : "ad6226566ca21eb901c50b70015e3cb4f237e186ab48c5dff1cf621795788a6c0b58e4e5e85ae99c235a41250b23ac12"
+        },
+        {
+          "alg" : "SHA3-256",
+          "content" : "24135067c09da265bc71febb39166ebc223950115b821b56cb8afa03533bef6a"
+        },
+        {
+          "alg" : "SHA3-512",
+          "content" : "cff4e6323399f0cdec915bf61e563ad5ff76482314eb4276579794567f3e2b88244e11ef934f98bad6519d74446f219ba2143338236bda27e26153ff1af302a3"
+        }
+      ],
+      "licenses" : [
+        {
+          "license" : {
+            "id" : "Apache-2.0"
+          }
+        }
+      ],
+      "purl" : "pkg:maven/network.ike.docs/semantic-linebreak-core@148?type=jar",
+      "externalReferences" : [
+        {
+          "type" : "website",
+          "url" : "https://github.com/IKE-Network/ike-docs"
+        },
+        {
+          "type" : "distribution-intake",
+          "url" : "https://nexus.tinkar.org/repository/ike-staging/"
+        },
+        {
+          "type" : "vcs",
+          "url" : "https://github.com/IKE-Network/ike-docs/semantic-linebreak-core"
         }
       ]
     },
@@ -3182,10 +3248,11 @@
   ],
   "dependencies" : [
     {
-      "ref" : "pkg:maven/network.ike.docs/semantic-linebreak@147?type=maven-plugin",
+      "ref" : "pkg:maven/network.ike.docs/semantic-linebreak@148?type=maven-plugin",
       "dependsOn" : [
         "pkg:maven/org.apache.maven/maven-plugin-api@3.9.9?type=jar",
         "pkg:maven/org.apache.maven.plugin-tools/maven-plugin-annotations@3.15.1?type=jar",
+        "pkg:maven/network.ike.docs/semantic-linebreak-core@148?type=jar",
         "pkg:maven/org.asciidoctor/asciidoctorj@3.0.1?type=jar",
         "pkg:maven/org.jruby/jruby@10.0.3.0?type=jar",
         "pkg:maven/network.ike.tooling/ike-build-standards@284?classifier=claude&type=zip",
@@ -3248,6 +3315,10 @@
     },
     {
       "ref" : "pkg:maven/org.apache.maven.plugin-tools/maven-plugin-annotations@3.15.1?type=jar",
+      "dependsOn" : [ ]
+    },
+    {
+      "ref" : "pkg:maven/network.ike.docs/semantic-linebreak-core@148?type=jar",
       "dependsOn" : [ ]
     },
     {

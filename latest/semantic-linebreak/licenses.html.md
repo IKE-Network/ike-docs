@@ -1,18 +1,18 @@
 ---
-date_published: 2026-11-30
-date_modified: 2026-11-30
+date_published: 2026-12-04
+date_modified: 2026-12-04
 canonical_url: https://github.com/IKE-Network/ike-docs/licenses.html
 ---
 
 # Licenses (SPDX)
 
-Licenses for declared dependencies of `semantic-linebreak` 147, grouped by SPDX expression. Rendered from `[bom.json](bom.json)[1]` (CycloneDX) at `pre-site` phase by `ike:render-spdx-licenses` (ike-issues#335).
+Licenses for declared dependencies of `semantic-linebreak` 148, grouped by SPDX expression. Rendered from `[bom.json](bom.json)[1]` (CycloneDX) at `pre-site` phase by `ike:render-spdx-licenses` (ike-issues#335).
 
 ## [#summary](#summary)Summary
 
 | SPDX Expression | Components |
 | --- | --- |
-| `Apache-2.0` | 25 |
+| `Apache-2.0` | 26 |
 | `Apache-2.0 OR GNU Lesser General Public License version 3` | 2 |
 | `BSD-2-Clause` | 1 |
 | `BSD-3-Clause` | 5 |
@@ -22,7 +22,7 @@ Licenses for declared dependencies of `semantic-linebreak` 147, grouped by SPDX 
 | `EPL-2.0 OR GNU General Public License Version 2 OR GNU Lesser General Public License Version 2.1` | 1 |
 | `EPL-2.0 OR GPL-2.0 OR LGPL-2.1` | 3 |
 | `MIT` | 3 |
-| **Total** | **44** |
+| **Total** | **45** |
 
 ## [#apache-2-0](#apache-2-0)Apache-2.0
 
@@ -42,6 +42,7 @@ Reference: [Apache-2.0 on spdx.org](https://spdx.org/licenses/Apache-2.0.html)[2
 | `joda-time` | `joda-time` | `2.14.0` |
 | `me.qmx.jitescript` | `jitescript` | `0.4.1` |
 | `network.ike` | `ike-base-parent` | `15` |
+| `network.ike.docs` | `semantic-linebreak-core` | `148` |
 | `network.ike.tooling` | `ike-build-standards` | `284` |
 | `network.ike.tooling` | `ike-build-standards` | `284` |
 | `network.ike.tooling` | `ike-build-standards` | `284` |
