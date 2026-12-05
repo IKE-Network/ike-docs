@@ -79,7 +79,7 @@
         <dependency>
             <groupId>network.ike.docs</groupId>
             <artifactId>semantic-linebreak-core</artifactId>
-            <version>${project.version}</version>
+            <version>148</version>
         </dependency>
 
         <!-- AsciidoctorJ — version from root POM properties -->
