@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<bom serialNumber="urn:uuid:2acdfde7-af8a-3daa-a981-d6f2d3c813eb" version="1" xmlns="http://cyclonedx.org/schema/bom/1.6">
+<bom serialNumber="urn:uuid:be8ed77c-7f90-31d0-91c5-8f103f153f8e" version="1" xmlns="http://cyclonedx.org/schema/bom/1.6">
   <metadata>
     <lifecycles>
       <lifecycle>
@@ -27,11 +27,11 @@
         </component>
       </components>
     </tools>
-    <component type="library" bom-ref="pkg:maven/network.ike.docs/koncept-asciidoc-extension@148?type=jar">
+    <component type="library" bom-ref="pkg:maven/network.ike.docs/koncept-asciidoc-extension@149?type=jar">
       <publisher>IKE Network</publisher>
       <group>network.ike.docs</group>
       <name>koncept-asciidoc-extension</name>
-      <version>148</version>
+      <version>149</version>
       <description>AsciidoctorJ extension providing inline Koncept markup (k:ConceptName[])
         with SVG badge rendering and auto-generated Referenced Koncepts glossary
         with description logic axiom display.</description>
@@ -40,7 +40,7 @@
           <id>Apache-2.0</id>
         </license>
       </licenses>
-      <purl>pkg:maven/network.ike.docs/koncept-asciidoc-extension@148?type=jar</purl>
+      <purl>pkg:maven/network.ike.docs/koncept-asciidoc-extension@149?type=jar</purl>
       <externalReferences>
         <reference type="website">
           <url>https://github.com/IKE-Network/ike-docs</url>
@@ -60,31 +60,31 @@
     </properties>
   </metadata>
   <components>
-    <component type="library" bom-ref="pkg:maven/network.ike.docs/koncept-core@148?type=jar">
+    <component type="library" bom-ref="pkg:maven/network.ike.docs/koncept-core@149?type=jar">
       <publisher>IKE Network</publisher>
       <group>network.ike.docs</group>
       <name>koncept-core</name>
-      <version>148</version>
+      <version>149</version>
       <description>Rendering-agnostic Koncept core (ike-issues#623): the shared, JavaFX-free component-kind
         scheme (KonceptKind) and the locked stamp-sigil pentagon geometry (StampSigilGeometry),
         consumed by the koncept AsciiDoc extension and — downstream in the release cascade — by Komet.</description>
       <scope>required</scope>
       <hashes>
-        <hash alg="MD5">90fee69c058b401412ba04f4b545e510</hash>
-        <hash alg="SHA-1">0fc055f0e10a1cfb607c0a7e4e5e2bd1b04816f1</hash>
-        <hash alg="SHA-256">eb24c845fc514045a805b72bd895f1fd0e51935e593af98e2bfabd25662e4f28</hash>
-        <hash alg="SHA-512">1c14a387f9b08ab42391102d63633c46f77210c81b06578e967c42fdfd162cca4906c250103ff75664be373960170b0872397d185aa577d1b313b4fc77c1d8d3</hash>
-        <hash alg="SHA-384">1ab206f20dc57692e4668a7ca20814c5f1ee05c5b06717b1b0e6eb3028ceb961d1219e4ceca696a336469bcb8f267769</hash>
-        <hash alg="SHA3-384">c0163478a37256f6d6bd5f3af1cbf2e4d6c814e8cf3bc64c736776b29d359ad6f98d61bb53b155e3013cad87ebf8737d</hash>
-        <hash alg="SHA3-256">e46fd26a7efad2bc889bcd23bf9a19a60c5a752102c344a77f3f5cc58c1a0b9c</hash>
-        <hash alg="SHA3-512">9bd4d14eabefc09515583800b88daf15b199a871b2b3bae018025068861bdcf2967cf9546f2205c7ee4ba2acb7aaf8cef3c4391d1362766ad2236a28bc6031a5</hash>
+        <hash alg="MD5">bc7c5893884f2954f51cccec917e94c3</hash>
+        <hash alg="SHA-1">4995c62dae908dee8aea5c0540f692b336b2b8ab</hash>
+        <hash alg="SHA-256">86338f3eb7b5ba773e4075ba475a8b88e77ab82335d91c997f9cf41baca92f8d</hash>
+        <hash alg="SHA-512">a874b14941d9567a97a111147ca53856ea02e2abe89ffe635f0317b0d0544cf5fbbf5bac130b9185da097df1693d645064b52c8117a4b880e47ac6506b8a5363</hash>
+        <hash alg="SHA-384">bf70edd65e982b9c9597dd7af75cb538b6538474918d3ec4fd631ad8a56fc70884b2375a93d7c22c65c2045034efb28d</hash>
+        <hash alg="SHA3-384">9574c7762fb7df8eefeed679ef2517237a830f5abc82bf6ceb14efbe89a2bdcd913c9f8799baa02d00231e9dc2c953e2</hash>
+        <hash alg="SHA3-256">a600777189bec12f1d6c2287ae0e64745ddb75a76f0a3572fb0c45414eda4f64</hash>
+        <hash alg="SHA3-512">219db67490dbd74fe3e7132bce7094262ff8c3fbcfa42bad251eb99b2e61fae02b8151f1ae24537bdc32c47c23dfda828652f4f1b75f6bb5f970c56f6d2a587e</hash>
       </hashes>
       <licenses>
         <license>
           <id>Apache-2.0</id>
         </license>
       </licenses>
-      <purl>pkg:maven/network.ike.docs/koncept-core@148?type=jar</purl>
+      <purl>pkg:maven/network.ike.docs/koncept-core@149?type=jar</purl>
       <externalReferences>
         <reference type="website">
           <url>https://github.com/IKE-Network/ike-docs</url>
@@ -1399,8 +1399,8 @@
     </component>
   </components>
   <dependencies>
-    <dependency ref="pkg:maven/network.ike.docs/koncept-asciidoc-extension@148?type=jar">
-      <dependency ref="pkg:maven/network.ike.docs/koncept-core@148?type=jar"/>
+    <dependency ref="pkg:maven/network.ike.docs/koncept-asciidoc-extension@149?type=jar">
+      <dependency ref="pkg:maven/network.ike.docs/koncept-core@149?type=jar"/>
       <dependency ref="pkg:maven/org.asciidoctor/asciidoctorj@3.0.1?type=jar"/>
       <dependency ref="pkg:maven/org.jruby/jruby@10.0.3.0?type=jar"/>
       <dependency ref="pkg:maven/org.yaml/snakeyaml@2.2?type=jar"/>
@@ -1410,7 +1410,7 @@
       <dependency ref="pkg:maven/network.ike.tooling/ike-build-standards@284?classifier=site-theme&amp;type=zip"/>
       <dependency ref="pkg:maven/network.ike.tooling/ike-build-standards@284?classifier=built-with&amp;type=zip"/>
     </dependency>
-    <dependency ref="pkg:maven/network.ike.docs/koncept-core@148?type=jar"/>
+    <dependency ref="pkg:maven/network.ike.docs/koncept-core@149?type=jar"/>
     <dependency ref="pkg:maven/org.asciidoctor/asciidoctorj@3.0.1?type=jar">
       <dependency ref="pkg:maven/org.asciidoctor/asciidoctorj-api@3.0.1?type=jar"/>
       <dependency ref="pkg:maven/org.jruby/jruby@10.0.3.0?type=jar"/>

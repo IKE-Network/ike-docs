@@ -6,7 +6,7 @@ canonical_url: https://github.com/IKE-Network/ike-docs/licenses.html
 
 # Licenses (SPDX)
 
-Licenses for declared dependencies of `ike-doc-maven-plugin` 148, grouped by SPDX expression. Rendered from `[bom.json](bom.json)[1]` (CycloneDX) at `pre-site` phase by `ike:render-spdx-licenses` (ike-issues#335).
+Licenses for declared dependencies of `ike-doc-maven-plugin` 149, grouped by SPDX expression. Rendered from `[bom.json](bom.json)[1]` (CycloneDX) at `pre-site` phase by `ike:render-spdx-licenses` (ike-issues#335).
 
 ## [#summary](#summary)Summary
 
@@ -45,10 +45,10 @@ Reference: [Apache-2.0 on spdx.org](https://spdx.org/licenses/Apache-2.0.html)[2
 | `joda-time` | `joda-time` | `2.14.0` |
 | `me.qmx.jitescript` | `jitescript` | `0.4.1` |
 | `network.ike` | `ike-base-parent` | `15` |
-| `network.ike.docs` | `ike-doc-resources` | `148` |
-| `network.ike.docs` | `koncept-asciidoc-extension` | `148` |
-| `network.ike.docs` | `koncept-core` | `148` |
-| `network.ike.docs` | `typst-asciidoc-converter` | `148` |
+| `network.ike.docs` | `ike-doc-resources` | `149` |
+| `network.ike.docs` | `koncept-asciidoc-extension` | `149` |
+| `network.ike.docs` | `koncept-core` | `149` |
+| `network.ike.docs` | `typst-asciidoc-converter` | `149` |
 | `network.ike.tooling` | `ike-build-standards` | `284` |
 | `network.ike.tooling` | `ike-build-standards` | `284` |
 | `network.ike.tooling` | `ike-build-standards` | `284` |
@@ -63,11 +63,11 @@ Reference: [Apache-2.0 on spdx.org](https://spdx.org/licenses/Apache-2.0.html)[2
 | `org.apache.maven` | `maven-api-xml` | `4.0.0-rc-5` |
 | `org.asciidoctor` | `asciidoctorj` | `3.0.1` |
 | `org.asciidoctor` | `asciidoctorj-api` | `3.0.1` |
-| `org.asciidoctor` | `asciidoctorj-diagram` | `2.3.1` |
-| `org.asciidoctor` | `asciidoctorj-diagram-batik` | `1.17` |
+| `org.asciidoctor` | `asciidoctorj-diagram` | `3.2.1` |
+| `org.asciidoctor` | `asciidoctorj-diagram-batik` | `1.19` |
 | `org.asciidoctor` | `asciidoctorj-diagram-ditaamini` | `1.0.3` |
-| `org.asciidoctor` | `asciidoctorj-diagram-plantuml` | `1.2024.5` |
-| `org.asciidoctor` | `asciidoctorj-pdf` | `2.3.23` |
+| `org.asciidoctor` | `asciidoctorj-diagram-plantuml` | `1.2026.2` |
+| `org.asciidoctor` | `asciidoctorj-pdf` | `2.3.27` |
 | `org.yaml` | `snakeyaml` | `2.3` |
 
 ## [#apache-2-0-or-gnu-lesser-general-public-license-ve](#apache-2-0-or-gnu-lesser-general-public-license-ve)Apache-2.0 OR GNU Lesser General Public License version 3

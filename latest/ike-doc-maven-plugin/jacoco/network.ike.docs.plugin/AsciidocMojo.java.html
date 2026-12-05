@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="stylesheet" href="jacoco-resources/ike-theme.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AsciidocMojo.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><a href="../index.html" style="font-weight:bold;margin-right:8px">← Project Site</a> | <span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">IKE Doc Maven Plugin</a> &gt; <a href="index.source.html" class="el_package">network.ike.docs.plugin</a> &gt; <span class="el_source">AsciidocMojo.java</span></div><h1>AsciidocMojo.java</h1><pre class="source lang-java linenums">package network.ike.docs.plugin;
 
-import network.ike.docs.koncept.KonceptGlossaryProcessor;
 import network.ike.docs.koncept.KonceptInlineMacro;
 import network.ike.docs.koncept.KonceptTreeBlockProcessor;
 import network.ike.docs.typst.asciidoc.TypstConverter;
@@ -12,44 +11,64 @@ import org.asciidoctor.Asciidoctor;
 import org.asciidoctor.Attributes;
 import org.asciidoctor.AttributesBuilder;
 import org.asciidoctor.Options;
-import org.asciidoctor.OptionsBuilder;
 import org.asciidoctor.SafeMode;
+import org.asciidoctor.extension.ExtensionGroup;
+import org.asciidoctor.extension.Postprocessor;
 import org.asciidoctor.log.LogHandler;
 import org.asciidoctor.log.LogRecord;
 import org.asciidoctor.log.Severity;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.*;
+import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.logging.Handler;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import java.util.Map;
-import java.util.stream.Stream;
 
 /**
  * Generate documentation from AsciiDoc sources using AsciidoctorJ.
  *
- * &lt;p&gt;Replaces asciidoctor-maven-plugin with a single goal that handles
- * multiple backends in one execution. Extensions (Koncept inline macro,
- * glossary postprocessor) are registered programmatically with
- * backend-aware safety — the Prawn PDF backend does not receive
- * postprocessor extensions that would crash JRuby.
+ * &lt;p&gt;Writes the outputs of ike-platform's {@code doc-pipeline} profile, one
+ * conversion each, into the folders the profile's
+ * {@code asciidoctor-maven-plugin} executions wrote, so every step after the
+ * conversion reads what it read before (IKE-Network/ike-issues#1440):
+ * {@code html}, {@code html-single}, {@code pdf-prawn},
+ * {@code pdf-html-prince}, {@code pdf-html-ah}, {@code pdf-html-weasyprint},
+ * {@code docbook-xep} and {@code docbook-fop}, each switched by the same
+ * {@code ike.skip.*} property with the same default. A ninth output,
+ * {@code typst}, is this goal's own.
  *
- * &lt;p&gt;Output validation is built in: unresolved attributes, missing
- * includes, broken cross-references, and missing images are detected
- * and optionally fail the build.
+ * &lt;p&gt;Each output converts the documents of the source directory (or the
+ * source document alone, for {@code html-single} and {@code pdf-prawn}),
+ * copies the source directory's other files beside them, and gets the
+ * attributes {@link AsciidocAttributeSet} builds. The Koncept extensions
+ * register through their service file, once for the whole run; the two
+ * postprocessors, {@code KonceptGlossaryProcessor} and
+ * {@code EmptyParagraphPostprocessor}, register in an extension group for
+ * each output that runs them and leave with it, so no later output loses a
+ * block extension.
+ *
+ * &lt;p&gt;The outputs are checked for unresolved attributes, missing includes,
+ * broken cross-references and missing images; the findings are reported, and
+ * fail the build only in strict mode.
  *
  * &lt;p&gt;Usage:
  * &lt;pre&gt;{@code
  * &lt;execution&gt;
  *     &lt;id&gt;generate-docs&lt;/id&gt;
+ *     &lt;phase&gt;prepare-package&lt;/phase&gt;
  *     &lt;goals&gt;&lt;goal&gt;asciidoc&lt;/goal&gt;&lt;/goals&gt;
  *     &lt;configuration&gt;
- *         &lt;skipHtml&gt;false&lt;/skipHtml&gt;
- *         &lt;skipPrawn&gt;false&lt;/skipPrawn&gt;
- *         &lt;validate&gt;true&lt;/validate&gt;
+ *         &lt;sourceDocumentName&gt;index.adoc&lt;/sourceDocumentName&gt;
+ *         &lt;attributes&gt;
+ *             &lt;icons&gt;font&lt;/icons&gt;
+ *         &lt;/attributes&gt;
  *     &lt;/configuration&gt;
  * &lt;/execution&gt;
  * }&lt;/pre&gt;
@@ -60,12 +79,24 @@ public class AsciidocMojo implements org.apache.maven.api.plugin.Mojo {
 
     @org.apache.maven.api.di.Inject
     private org.apache.maven.api.plugin.Log log;
+
     /**
      * Access the Maven logger.
-     *
      * @return the logger
      */
-<span class="nc" id="L68">    protected org.apache.maven.api.plugin.Log getLog() { return log; }</span>
+<span class="fc" id="L87">    protected org.apache.maven.api.plugin.Log getLog() { return log; }</span>
+
+    /** The project, for its properties: each becomes an attribute. */
+    @org.apache.maven.api.di.Inject
+    private org.apache.maven.api.Project project;
+
+    /**
+     * The session, for the project's live properties, which include those a
+     * goal earlier in the build set, such as {@code adoc} and {@code topics}
+     * from {@code ike:adoc-union}.
+     */
+    @org.apache.maven.api.di.Inject
+    private org.apache.maven.api.Session session;
 
     // ── Source / output ───────────────────────────────────────────────
 
@@ -74,15 +105,19 @@ public class AsciidocMojo implements org.apache.maven.api.plugin.Mojo {
                defaultValue = &quot;${project.basedir}/src/docs/asciidoc&quot;)
     File sourceDirectory;
 
-    /** Root output directory. Backends write to subdirectories. */
+    /**
+     * Root output directory. Each output writes to its own folder below it,
+     * as ike-platform's {@code asciidoc.output.directory} did.
+     */
     @Parameter(property = &quot;ike.asciidoc.outputDirectory&quot;,
-               defaultValue = &quot;${project.build.directory}/ike-doc&quot;)
+               defaultValue = &quot;${project.build.directory}/generated-docs&quot;)
     File outputDirectory;
 
     /**
-     * Source document name (e.g., {@code index.adoc}).
-     * When set, only this file is converted. When null, all .adoc files
-     * in the source directory are converted.
+     * Source document name (e.g., {@code index.adoc}). When set,
+     * {@code html-single} and {@code pdf-prawn} convert this document alone,
+     * and the other outputs every document. When not set, every output
+     * converts every document.
      */
     @Parameter(property = &quot;ike.asciidoc.sourceDocumentName&quot;)
     String sourceDocumentName;
@@ -92,27 +127,43 @@ public class AsciidocMojo implements org.apache.maven.api.plugin.Mojo {
                defaultValue = &quot;${project.basedir}/src/docs/asciidoc&quot;)
     File baseDir;
 
-    // ── Backend skip flags ────────────────────────────────────────────
+    // ── Output switches (ike-platform's properties and defaults) ──────
 
     /** Skip all execution. */
     @Parameter(property = &quot;ike.asciidoc.skip&quot;, defaultValue = &quot;false&quot;)
     boolean skip;
 
-    /** Skip HTML5 backend. */
+    /** Skip the browser HTML, {@code html}. */
     @Parameter(property = &quot;ike.skip.html&quot;, defaultValue = &quot;false&quot;)
     boolean skipHtml;
 
-    /** Skip single-file HTML generation. */
-    @Parameter(property = &quot;ike.skip.html-single&quot;, defaultValue = &quot;true&quot;)
+    /** Skip the single-file HTML, {@code html-single}. */
+    @Parameter(property = &quot;ike.skip.html-single&quot;, defaultValue = &quot;false&quot;)
     boolean skipHtmlSingle;
 
-    /** Skip Prawn PDF backend. */
+    /** Skip the PDF by Prawn, {@code pdf-prawn}. */
     @Parameter(property = &quot;ike.skip.prawn&quot;, defaultValue = &quot;true&quot;)
     boolean skipPrawn;
 
-    /** Skip DocBook 5 backend. */
-    @Parameter(property = &quot;ike.skip.docbook&quot;, defaultValue = &quot;true&quot;)
-    boolean skipDocbook;
+    /** Skip the print HTML for Prince, {@code pdf-html-prince}. */
+    @Parameter(property = &quot;ike.skip.prince&quot;, defaultValue = &quot;false&quot;)
+    boolean skipPrince;
+
+    /** Skip the print HTML for Antenna House, {@code pdf-html-ah}. */
+    @Parameter(property = &quot;ike.skip.ah&quot;, defaultValue = &quot;true&quot;)
+    boolean skipAh;
+
+    /** Skip the print HTML for WeasyPrint, {@code pdf-html-weasyprint}. */
+    @Parameter(property = &quot;ike.skip.weasyprint&quot;, defaultValue = &quot;true&quot;)
+    boolean skipWeasyprint;
+
+    /** Skip the DocBook for XEP, {@code docbook-xep}. */
+    @Parameter(property = &quot;ike.skip.xep&quot;, defaultValue = &quot;true&quot;)
+    boolean skipXep;
+
+    /** Skip the DocBook for FOP, {@code docbook-fop}. */
+    @Parameter(property = &quot;ike.skip.fop&quot;, defaultValue = &quot;true&quot;)
+    boolean skipFop;
 
     /**
      * Skip the Typst backend ({@code .typ} source for {@code typst compile}).
@@ -132,11 +183,11 @@ public class AsciidocMojo implements org.apache.maven.api.plugin.Mojo {
 
     // ── HTML options ──────────────────────────────────────────────────
 
-    /** TOC placement for HTML output. */
-    @Parameter(property = &quot;ike.asciidoc.htmlToc&quot;, defaultValue = &quot;auto&quot;)
+    /** Table of contents placement of {@code html} and {@code html-single}. */
+    @Parameter(property = &quot;ike.asciidoc.htmlToc&quot;, defaultValue = &quot;left&quot;)
     String htmlToc;
 
-    /** TOC depth for HTML output. */
+    /** Table of contents depth of every HTML output. */
     @Parameter(property = &quot;ike.asciidoc.htmlTocLevels&quot;, defaultValue = &quot;3&quot;)
     int htmlTocLevels;
 
@@ -169,15 +220,8 @@ public class AsciidocMojo implements org.apache.maven.api.plugin.Mojo {
     File sharedAsciidocDir;
 
     /** Ruby libraries to require. Defaults to asciidoctor-diagram. */
-<span class="nc" id="L172">    @Parameter</span>
-<span class="nc" id="L173">    List&lt;String&gt; requires = List.of(&quot;asciidoctor-diagram&quot;);</span>
-
-    // ── Document naming ───────────────────────────────────────────────
-
-    /** Output document base name. */
-    @Parameter(property = &quot;ike.document.name&quot;,
-               defaultValue = &quot;${project.artifactId}&quot;)
-    String documentName;
+<span class="fc" id="L223">    @Parameter</span>
+<span class="fc" id="L224">    List&lt;String&gt; requires = List.of(&quot;asciidoctor-diagram&quot;);</span>
 
     // ── Project attributes (injected by Maven) ────────────────────────
 
@@ -189,7 +233,7 @@ public class AsciidocMojo implements org.apache.maven.api.plugin.Mojo {
 
     // ── Validation ────────────────────────────────────────────────────
 
-    /** Validate output for unresolved attributes, broken xrefs, etc. */
+    /** Check the outputs for unresolved includes, broken cross references and missing images. */
     @Parameter(property = &quot;ike.asciidoc.validate&quot;, defaultValue = &quot;true&quot;)
     boolean validate;
 
@@ -209,281 +253,286 @@ public class AsciidocMojo implements org.apache.maven.api.plugin.Mojo {
 
     // ── Additional attributes from POM ────────────────────────────────
 
-    /** Additional AsciiDoc attributes merged with defaults. */
+    /**
+     * AsciiDoc attributes, over the shared ones and the project properties.
+     * An empty value or {@code true} sets an attribute, {@code false} unsets
+     * it, as {@code asciidoctor-maven-plugin} read them.
+     */
     @Parameter
     Map&lt;String, String&gt; attributes;
 
     /** Creates this goal instance. */
-<span class="nc" id="L217">    public AsciidocMojo() {}</span>
+<span class="fc" id="L265">    public AsciidocMojo() {}</span>
 
     @Override
     public void execute() throws MojoException {
-<span class="nc bnc" id="L221" title="All 2 branches missed.">        if (skip) {</span>
-<span class="nc" id="L222">            getLog().info(&quot;ike:asciidoc skipped&quot;);</span>
-<span class="nc" id="L223">            return;</span>
-        }
-<span class="nc bnc" id="L225" title="All 2 branches missed.">        if (!sourceDirectory.isDirectory()) {</span>
-<span class="nc" id="L226">            getLog().info(&quot;ike:asciidoc: source directory does not exist, skipping — &quot;</span>
-                    + sourceDirectory);
-<span class="nc" id="L228">            return;</span>
+<span class="pc bpc" id="L269" title="1 of 2 branches missed.">        if (skip) {</span>
+<span class="nc" id="L270">            getLog().info(&quot;ike:asciidoc: skipped&quot;);</span>
+<span class="nc" id="L271">            return;</span>
         }
 
-<span class="nc" id="L231">        getLog().info(&quot;ike:asciidoc — source: &quot; + sourceDirectory);</span>
+<span class="pc bpc" id="L274" title="1 of 2 branches missed.">        if (!sourceDirectory.isDirectory()) {</span>
+<span class="nc" id="L275">            getLog().info(&quot;ike:asciidoc: source directory does not exist, skipping — &quot;</span>
+                    + sourceDirectory);
+<span class="nc" id="L277">            return;</span>
+        }
+
+<span class="fc" id="L280">        Set&lt;DocOutput&gt; outputs = enabledOutputs();</span>
+<span class="pc bpc" id="L281" title="1 of 2 branches missed.">        if (outputs.isEmpty()) {</span>
+<span class="nc" id="L282">            getLog().info(&quot;ike:asciidoc: every output is switched off&quot;);</span>
+<span class="nc" id="L283">            return;</span>
+        }
+
+<span class="fc" id="L286">        getLog().info(&quot;ike:asciidoc — source: &quot; + sourceDirectory);</span>
 
         // Suppress JRuby/AsciidoctorJ java.util.logging output to stderr.
         // Our LogHandler routes messages through Maven's logger instead.
-<span class="nc" id="L235">        Logger asciidoctorLogger = Logger.getLogger(&quot;asciidoctor&quot;);</span>
-<span class="nc" id="L236">        asciidoctorLogger.setUseParentHandlers(false);</span>
-<span class="nc bnc" id="L237" title="All 2 branches missed.">        for (Handler h : asciidoctorLogger.getHandlers()) {</span>
-<span class="nc" id="L238">            asciidoctorLogger.removeHandler(h);</span>
+<span class="fc" id="L290">        Logger asciidoctorLogger = Logger.getLogger(&quot;asciidoctor&quot;);</span>
+<span class="fc" id="L291">        asciidoctorLogger.setUseParentHandlers(false);</span>
+<span class="pc bpc" id="L292" title="1 of 2 branches missed.">        for (Handler h : asciidoctorLogger.getHandlers()) {</span>
+<span class="nc" id="L293">            asciidoctorLogger.removeHandler(h);</span>
         }
-<span class="nc" id="L240">        asciidoctorLogger.setLevel(Level.ALL);</span>
+<span class="fc" id="L295">        asciidoctorLogger.setLevel(Level.ALL);</span>
 
-<span class="nc" id="L242">        try (Asciidoctor asciidoctor = Asciidoctor.Factory.create()) {</span>
+<span class="fc" id="L297">        try (Asciidoctor asciidoctor = Asciidoctor.Factory.create()) {</span>
             // Route AsciidoctorJ log messages through Maven's logger
-<span class="nc" id="L244">            asciidoctor.registerLogHandler(new MavenLogHandler(getLog()));</span>
+<span class="fc" id="L299">            MavenLogHandler logHandler = new MavenLogHandler(getLog());</span>
+<span class="fc" id="L300">            asciidoctor.registerLogHandler(logHandler);</span>
 
             // Require Ruby libraries (e.g., asciidoctor-diagram)
-<span class="nc bnc" id="L247" title="All 4 branches missed.">            if (requires != null &amp;&amp; !requires.isEmpty()) {</span>
-<span class="nc" id="L248">                asciidoctor.requireLibrary(requires.toArray(new String[0]));</span>
+<span class="pc bpc" id="L303" title="2 of 4 branches missed.">            if (requires != null &amp;&amp; !requires.isEmpty()) {</span>
+<span class="nc" id="L304">                asciidoctor.requireLibrary(requires.toArray(new String[0]));</span>
             }
 
-            // Register Koncept inline macro (safe for all backends)
-<span class="nc" id="L252">            asciidoctor.javaExtensionRegistry()</span>
-<span class="nc" id="L253">                    .inlineMacro(KonceptInlineMacro.class);</span>
+            // The Koncept extensions register through their service file when
+            // Asciidoctor is created. These three are registered here as well,
+            // so the goal does not depend on ServiceLoader visibility inside
+            // the plugin realm. They stay for the whole run.
+<span class="fc" id="L311">            asciidoctor.javaExtensionRegistry()</span>
+<span class="fc" id="L312">                    .inlineMacro(KonceptInlineMacro.class);</span>
+<span class="fc" id="L313">            asciidoctor.javaConverterRegistry().register(TypstConverter.class);</span>
+            // The [koncept-tree] block (indented Koncept chips;
+            // IKE-Network/ike-issues#827). Declines to a literal block outside
+            // the html5 family.
+<span class="fc" id="L317">            asciidoctor.javaExtensionRegistry()</span>
+<span class="fc" id="L318">                    .block(KonceptTreeBlockProcessor.class);</span>
 
-            // The typst backend's converter (also discoverable through its SPI
-            // registration; registered here so the goal does not depend on
-            // ServiceLoader visibility inside the plugin realm).
-<span class="nc" id="L258">            asciidoctor.javaConverterRegistry().register(TypstConverter.class);</span>
-
-            // Register the [koncept-tree] block (indented Koncept chips; IKE-Network/ike-issues#827).
-            // Safe for all backends — declines to a literal block outside the html5 family.
-<span class="nc" id="L262">            asciidoctor.javaExtensionRegistry()</span>
-<span class="nc" id="L263">                    .block(KonceptTreeBlockProcessor.class);</span>
-
-            // Convert each enabled backend
-<span class="nc" id="L266">            boolean hadErrors = false;</span>
-<span class="nc bnc" id="L267" title="All 2 branches missed.">            if (!skipHtml) {</span>
-<span class="nc bnc" id="L268" title="All 2 branches missed.">                hadErrors |= !tryConvert(asciidoctor, Backend.HTML, false);</span>
-            }
-<span class="nc bnc" id="L270" title="All 2 branches missed.">            if (!skipHtmlSingle) {</span>
-<span class="nc bnc" id="L271" title="All 2 branches missed.">                hadErrors |= !tryConvert(asciidoctor, Backend.HTML, true);</span>
-            }
-<span class="nc bnc" id="L273" title="All 2 branches missed.">            if (!skipPrawn) {</span>
-<span class="nc bnc" id="L274" title="All 2 branches missed.">                hadErrors |= !tryConvert(asciidoctor, Backend.PDF, false);</span>
-            }
-<span class="nc bnc" id="L276" title="All 2 branches missed.">            if (!skipDocbook) {</span>
-<span class="nc bnc" id="L277" title="All 2 branches missed.">                hadErrors |= !tryConvert(asciidoctor, Backend.DOCBOOK, false);</span>
-            }
-<span class="nc bnc" id="L279" title="All 2 branches missed.">            if (!skipTypst) {</span>
-<span class="nc bnc" id="L280" title="All 2 branches missed.">                hadErrors |= !tryConvert(asciidoctor, Backend.TYPST, false);</span>
-            }
-<span class="nc bnc" id="L282" title="All 4 branches missed.">            if (hadErrors &amp;&amp; strict) {</span>
-<span class="nc" id="L283">                throw new MojoException(</span>
-                        &quot;ike:asciidoc: one or more backends failed (strict mode)&quot;);
+<span class="fc" id="L320">            boolean hadErrors = false;</span>
+<span class="fc bfc" id="L321" title="All 2 branches covered.">            for (DocOutput output : outputs) {</span>
+<span class="pc bpc" id="L322" title="1 of 2 branches missed.">                hadErrors |= !tryConvert(asciidoctor, output, logHandler);</span>
+<span class="fc" id="L323">            }</span>
+<span class="pc bpc" id="L324" title="3 of 4 branches missed.">            if (hadErrors &amp;&amp; strict) {</span>
+<span class="nc" id="L325">                throw new MojoException(</span>
+                        &quot;ike:asciidoc: one or more outputs failed (strict mode)&quot;);
             }
         }
 
-        // Validate outputs
-<span class="nc bnc" id="L289" title="All 2 branches missed.">        if (validate) {</span>
-<span class="nc" id="L290">            validateOutputs();</span>
+<span class="pc bpc" id="L330" title="1 of 2 branches missed.">        if (validate) {</span>
+<span class="fc" id="L331">            validateOutputs(outputs);</span>
         }
-<span class="nc" id="L292">    }</span>
+<span class="fc" id="L333">    }</span>
 
     /**
-     * Attempt a backend conversion, logging errors instead of failing.
+     * The outputs whose switch is on, in the order the profile ran them.
      *
-     * @return true if conversion succeeded, false on error
+     * @return the outputs to write
      */
-    private boolean tryConvert(Asciidoctor asciidoctor, Backend backend, boolean singleFile) {
+    Set&lt;DocOutput&gt; enabledOutputs() {
+<span class="fc" id="L341">        Set&lt;DocOutput&gt; outputs = EnumSet.noneOf(DocOutput.class);</span>
+<span class="fc bfc" id="L342" title="All 2 branches covered.">        for (DocOutput output : DocOutput.values()) {</span>
+<span class="fc bfc" id="L343" title="All 9 branches covered.">            boolean skipped = switch (output) {</span>
+<span class="fc" id="L344">                case HTML -&gt; skipHtml;</span>
+<span class="fc" id="L345">                case HTML_SINGLE -&gt; skipHtmlSingle;</span>
+<span class="fc" id="L346">                case PRAWN -&gt; skipPrawn;</span>
+<span class="fc" id="L347">                case PRINT_HTML_PRINCE -&gt; skipPrince;</span>
+<span class="fc" id="L348">                case PRINT_HTML_AH -&gt; skipAh;</span>
+<span class="fc" id="L349">                case PRINT_HTML_WEASYPRINT -&gt; skipWeasyprint;</span>
+<span class="fc" id="L350">                case DOCBOOK_XEP -&gt; skipXep;</span>
+<span class="fc" id="L351">                case DOCBOOK_FOP -&gt; skipFop;</span>
+<span class="fc" id="L352">                case TYPST -&gt; skipTypst;</span>
+            };
+<span class="fc bfc" id="L354" title="All 2 branches covered.">            if (!skipped) {</span>
+<span class="fc" id="L355">                outputs.add(output);</span>
+            }
+        }
+<span class="fc" id="L358">        return outputs;</span>
+    }
+
+    /**
+     * Attempt one output, logging a failure instead of throwing it. The
+     * failure is a warning unless strict mode fails the build for it, so a
+     * build that passes shows no errors.
+     *
+     * @return true if the conversion succeeded, false on error
+     */
+    private boolean tryConvert(Asciidoctor asciidoctor, DocOutput output,
+                               MavenLogHandler logHandler) {
         try {
-<span class="nc" id="L301">            convertBackend(asciidoctor, backend, singleFile);</span>
-<span class="nc" id="L302">            return true;</span>
-<span class="nc" id="L303">        } catch (MojoException e) {</span>
-<span class="nc bnc" id="L304" title="All 2 branches missed.">            Throwable cause = e.getCause() != null ? e.getCause() : e;</span>
-<span class="nc" id="L305">            getLog().error(&quot;ike:asciidoc: &quot; + backend + &quot; conversion failed — &quot;</span>
-<span class="nc bnc" id="L306" title="All 2 branches missed.">                    + e.getMessage() + (cause != e ? &quot; (&quot; + cause + &quot;)&quot; : &quot;&quot;));</span>
-<span class="nc" id="L307">            getLog().debug(&quot;ike:asciidoc: &quot; + backend + &quot; conversion failure&quot;, cause);</span>
-<span class="nc" id="L308">            return false;</span>
+<span class="fc" id="L371">            convert(asciidoctor, output, logHandler);</span>
+<span class="fc" id="L372">            return true;</span>
+<span class="nc" id="L373">        } catch (MojoException e) {</span>
+<span class="nc bnc" id="L374" title="All 2 branches missed.">            Throwable cause = e.getCause() != null ? e.getCause() : e;</span>
+<span class="nc" id="L375">            String message = &quot;ike:asciidoc: &quot; + output.folder() + &quot; conversion failed — &quot;</span>
+<span class="nc bnc" id="L376" title="All 2 branches missed.">                    + e.getMessage() + (cause != e ? &quot; (&quot; + cause + &quot;)&quot; : &quot;&quot;);</span>
+<span class="nc bnc" id="L377" title="All 2 branches missed.">            if (strict) {</span>
+<span class="nc" id="L378">                getLog().error(message);</span>
+            } else {
+<span class="nc" id="L380">                getLog().warn(message);</span>
+            }
+<span class="nc" id="L382">            getLog().debug(&quot;ike:asciidoc: &quot; + output.folder() + &quot; conversion failure&quot;, cause);</span>
+<span class="nc" id="L383">            return false;</span>
         }
     }
 
     /**
-     * Convert AsciiDoc sources for a single backend.
+     * Write one output: copy the resources, then convert its documents with
+     * its postprocessors registered for this output alone.
      *
      * @param asciidoctor the AsciidoctorJ instance
-     * @param backend     target backend
-     * @param singleFile  if true, generate single-file HTML (data-uri)
+     * @param output      the output
+     * @param logHandler  told which document is being converted
      */
-    private void convertBackend(Asciidoctor asciidoctor, Backend backend, boolean singleFile)
+    private void convert(Asciidoctor asciidoctor, DocOutput output, MavenLogHandler logHandler)
             throws MojoException {
+<span class="fc" id="L397">        File outDir = outputFolder(output);</span>
+<span class="fc" id="L398">        outDir.mkdirs();</span>
 
-        File outDir;
-<span class="nc bnc" id="L323" title="All 6 branches missed.">        if (!standalone &amp;&amp; backend == Backend.HTML &amp;&amp; !singleFile) {</span>
-            // Embedded mode: write directly to outputDirectory for Doxia integration
-<span class="nc" id="L325">            outDir = outputDirectory;</span>
-        } else {
-<span class="nc bnc" id="L327" title="All 2 branches missed.">            String subdir = singleFile ? &quot;html-single&quot; : backend.outputSubdir();</span>
-<span class="nc" id="L328">            outDir = new File(outputDirectory, subdir);</span>
-        }
-<span class="nc" id="L330">        outDir.mkdirs();</span>
+<span class="fc" id="L400">        getLog().info(&quot;  output: &quot; + output.folder() + &quot; (&quot; + output.backend().asciidoctorName()</span>
+                + &quot;) → &quot; + outDir);
 
-<span class="nc" id="L332">        getLog().info(&quot;  backend: &quot; + backend.asciidoctorName()</span>
-<span class="nc bnc" id="L333" title="All 2 branches missed.">                + (singleFile ? &quot; (single-file)&quot; : &quot;&quot;)</span>
-                + &quot; → &quot; + outDir);
-
-        // Register/unregister postprocessor per backend
-<span class="nc bnc" id="L337" title="All 2 branches missed.">        if (backend.supportsPostprocessor()) {</span>
-<span class="nc" id="L338">            asciidoctor.javaExtensionRegistry()</span>
-<span class="nc" id="L339">                    .postprocessor(KonceptGlossaryProcessor.class);</span>
+<span class="fc" id="L403">        ExtensionGroup postprocessors = null;</span>
+<span class="pc bpc" id="L404" title="1 of 2 branches missed.">        if (!output.postprocessors().isEmpty()) {</span>
+<span class="fc" id="L405">            postprocessors = asciidoctor.createGroup();</span>
+<span class="fc bfc" id="L406" title="All 2 branches covered.">            for (Class&lt;? extends Postprocessor&gt; postprocessor : output.postprocessors()) {</span>
+<span class="fc" id="L407">                postprocessors.postprocessor(postprocessor);</span>
+<span class="fc" id="L408">            }</span>
+<span class="fc" id="L409">            postprocessors.register();</span>
         }
 
         try {
-<span class="nc" id="L343">            Attributes attrs = buildAttributes(backend, singleFile);</span>
-<span class="nc" id="L344">            Options options = buildOptions(backend, outDir, attrs, singleFile);</span>
-
-<span class="nc bnc" id="L346" title="All 6 branches missed.">            if (sourceDocumentName != null &amp;&amp; (singleFile || backend == Backend.PDF)) {</span>
-                // Single document conversion
-<span class="nc" id="L348">                File sourceFile = new File(sourceDirectory, sourceDocumentName);</span>
-<span class="nc bnc" id="L349" title="All 2 branches missed.">                if (!sourceFile.isFile()) {</span>
-<span class="nc" id="L350">                    throw new MojoException(</span>
-                            &quot;Source document not found: &quot; + sourceFile);
-                }
-<span class="nc" id="L353">                asciidoctor.convertFile(sourceFile, options);</span>
-<span class="nc" id="L354">            } else {</span>
-                // Convert all .adoc files in source directory
-<span class="nc" id="L356">                List&lt;File&gt; sourceFiles = scanAsciiDocFiles(sourceDirectory.toPath());</span>
-<span class="nc bnc" id="L357" title="All 2 branches missed.">                for (File src : sourceFiles) {</span>
-<span class="nc" id="L358">                    asciidoctor.convertFile(src, options);</span>
-<span class="nc" id="L359">                }</span>
-            }
+<span class="fc" id="L413">            AsciidocSources.copyResources(sourceDirectory.toPath(), outDir.toPath());</span>
+<span class="fc" id="L414">            Options options = buildOptions(output, outDir, buildAttributes(output));</span>
+<span class="fc" id="L415">            List&lt;File&gt; sources = sourcesOf(output);</span>
+<span class="fc" id="L416">            warnOfOverwrites(output, sources);</span>
+<span class="fc bfc" id="L417" title="All 2 branches covered.">            for (File source : sources) {</span>
+<span class="fc" id="L418">                logHandler.converting(documentName(source.toPath()));</span>
+<span class="fc" id="L419">                asciidoctor.convertFile(source, options);</span>
+<span class="fc" id="L420">            }</span>
             // Embedded mode: rename .html → .xhtml for Doxia XHTML parser
-<span class="nc bnc" id="L362" title="All 6 branches missed.">            if (!standalone &amp;&amp; backend == Backend.HTML &amp;&amp; !singleFile) {</span>
-<span class="nc" id="L363">                renameHtmlToXhtml(outDir);</span>
+<span class="pc bpc" id="L422" title="3 of 4 branches missed.">            if (!standalone &amp;&amp; output == DocOutput.HTML) {</span>
+<span class="nc" id="L423">                renameHtmlToXhtml(outDir);</span>
             }
-<span class="nc" id="L365">        } catch (MojoException e) {</span>
-<span class="nc" id="L366">            throw e;</span>
-<span class="nc" id="L367">        } catch (Exception e) {</span>
-<span class="nc" id="L368">            throw new MojoException(</span>
-                    &quot;AsciidoctorJ conversion failed for backend &quot; + backend, e);
+<span class="nc" id="L425">        } catch (MojoException e) {</span>
+<span class="nc" id="L426">            throw e;</span>
+<span class="nc" id="L427">        } catch (UncheckedIOException e) {</span>
+<span class="nc" id="L428">            throw new MojoException(&quot;Resources not copied for &quot; + output.folder(), e);</span>
+<span class="nc" id="L429">        } catch (Exception e) {</span>
+<span class="nc" id="L430">            throw new MojoException(</span>
+<span class="nc" id="L431">                    &quot;AsciidoctorJ conversion failed for &quot; + output.folder(), e);</span>
         } finally {
-            // Unregister postprocessor to prevent it from running on next backend
-<span class="nc bnc" id="L372" title="All 2 branches missed.">            if (backend.supportsPostprocessor()) {</span>
-<span class="nc" id="L373">                asciidoctor.unregisterAllExtensions();</span>
-                // Re-register the inline macro (unregisterAll removes everything)
-<span class="nc" id="L375">                asciidoctor.javaExtensionRegistry()</span>
-<span class="nc" id="L376">                        .inlineMacro(KonceptInlineMacro.class);</span>
+<span class="fc" id="L433">            logHandler.converting(null);</span>
+<span class="pc bpc" id="L434" title="1 of 2 branches missed.">            if (postprocessors != null) {</span>
+<span class="fc" id="L435">                postprocessors.unregister();</span>
             }
         }
-<span class="nc" id="L379">    }</span>
+<span class="fc" id="L438">    }</span>
 
     /**
-     * Build the AsciiDoc attributes for a given backend.
+     * Warn of each document written over an earlier one of the same name in
+     * this output's flat folder, as {@code asciidoctor-maven-plugin} did.
      */
-    private Attributes buildAttributes(Backend backend, boolean singleFile) {
-<span class="nc" id="L385">        AttributesBuilder ab = Attributes.builder();</span>
+    private void warnOfOverwrites(DocOutput output, List&lt;File&gt; sources) {
+<span class="fc" id="L445">        List&lt;Path&gt; documents = sources.stream().map(File::toPath).toList();</span>
+<span class="fc bfc" id="L446" title="All 2 branches covered.">        for (AsciidocSources.Overwrite overwrite : AsciidocSources.overwrites(documents)) {</span>
+<span class="fc" id="L447">            getLog().warn(output.folder() + &quot;: &quot; + documentName(overwrite.later())</span>
+<span class="fc" id="L448">                    + &quot; is written over &quot; + documentName(overwrite.earlier())</span>
+                    + &quot;, which has the same name&quot;);
+<span class="fc" id="L450">        }</span>
+<span class="fc" id="L451">    }</span>
 
-        // Common attributes
-<span class="nc" id="L388">        ab.attribute(&quot;project-version&quot;, projectVersion);</span>
-<span class="nc" id="L389">        ab.attribute(&quot;project-name&quot;, projectName);</span>
-<span class="nc" id="L390">        ab.attribute(&quot;source-highlighter&quot;, &quot;coderay&quot;);</span>
-<span class="nc" id="L391">        ab.attribute(&quot;coderay-linenums-mode&quot;, &quot;table&quot;);</span>
-<span class="nc" id="L392">        ab.attribute(&quot;icons&quot;, &quot;font&quot;);</span>
-<span class="nc" id="L393">        ab.attribute(&quot;sectanchors&quot;, &quot;true&quot;);</span>
-<span class="nc" id="L394">        ab.attribute(&quot;idprefix&quot;, &quot;&quot;);</span>
-<span class="nc" id="L395">        ab.attribute(&quot;idseparator&quot;, &quot;-&quot;);</span>
-<span class="nc" id="L396">        ab.attribute(&quot;allow-uri-read&quot;, &quot;true&quot;);</span>
-
-        // Diagram attributes
-<span class="nc" id="L399">        ab.attribute(&quot;diagram-server-url&quot;, diagramServerUrl);</span>
-<span class="nc" id="L400">        ab.attribute(&quot;diagram-server-type&quot;, &quot;kroki_io&quot;);</span>
-<span class="nc" id="L401">        ab.attribute(&quot;diagram-format&quot;, &quot;svg&quot;);</span>
-<span class="nc" id="L402">        ab.attribute(&quot;diagram-svg-type&quot;, &quot;inline&quot;);</span>
-        // Disable PlantUML preprocessing — requires a companion service
-        // (/plantumlpreprocessor) that self-hosted Kroki typically lacks.
-        // Preprocessing is only needed for !include directives; standard
-        // PlantUML renders fine without it.
-<span class="nc" id="L407">        ab.attribute(&quot;plantuml-preprocess&quot;, &quot;false&quot;);</span>
-        // Also set the non-prefixed form (block-level attribute override)
-<span class="nc" id="L409">        ab.attribute(&quot;preprocess&quot;, &quot;false&quot;);</span>
-
-        // Generated sources directory
-<span class="nc" id="L412">        ab.attribute(&quot;generated&quot;,</span>
-<span class="nc" id="L413">                new File(outputDirectory.getParentFile(), &quot;generated-sources/asciidoc&quot;)</span>
-<span class="nc" id="L414">                        .getAbsolutePath());</span>
-<span class="nc" id="L415">        ab.attribute(&quot;resources&quot;,</span>
-<span class="nc" id="L416">                new File(sourceDirectory.getParentFile(), &quot;resources&quot;).getAbsolutePath());</span>
-
-        // Backend-specific attributes
-<span class="nc bnc" id="L419" title="All 5 branches missed.">        switch (backend) {</span>
-            case HTML -&gt; {
-<span class="nc" id="L421">                ab.attribute(&quot;toc&quot;, htmlToc);</span>
-<span class="nc" id="L422">                ab.attribute(&quot;toclevels&quot;, String.valueOf(htmlTocLevels));</span>
-<span class="nc" id="L423">                ab.linkCss(false);</span>
-<span class="nc bnc" id="L424" title="All 2 branches missed.">                if (sharedAsciidocDir.isDirectory()) {</span>
-<span class="nc" id="L425">                    ab.attribute(&quot;docinfodir&quot;, sharedAsciidocDir.getAbsolutePath());</span>
-<span class="nc" id="L426">                    ab.attribute(&quot;docinfo&quot;, &quot;shared&quot;);</span>
-                }
-<span class="nc" id="L428">                ab.attribute(&quot;ike-pdf-renderer&quot;, &quot;html5&quot;);</span>
-<span class="nc bnc" id="L429" title="All 2 branches missed.">                if (singleFile) {</span>
-<span class="nc" id="L430">                    ab.dataUri(true);</span>
-                }
-            }
-            case PDF -&gt; {
-<span class="nc" id="L434">                ab.attribute(&quot;pdf-themesdir&quot;, pdfThemeDir.getAbsolutePath());</span>
-<span class="nc" id="L435">                ab.attribute(&quot;pdf-theme&quot;, pdfTheme);</span>
-<span class="nc" id="L436">                ab.attribute(&quot;pdf-fontsdir&quot;, pdfFontsDir.getAbsolutePath());</span>
-<span class="nc" id="L437">                ab.attribute(&quot;media&quot;, &quot;prepress&quot;);</span>
-<span class="nc" id="L438">                ab.attribute(&quot;optimize&quot;, &quot;true&quot;);</span>
-<span class="nc" id="L439">                ab.attribute(&quot;ike-pdf-renderer&quot;, &quot;prawn&quot;);</span>
-<span class="nc" id="L440">            }</span>
-            case DOCBOOK -&gt; {
-<span class="nc" id="L442">                ab.attribute(&quot;doctype&quot;, &quot;book&quot;);</span>
-<span class="nc" id="L443">                ab.attribute(&quot;ike-pdf-renderer&quot;, &quot;docbook&quot;);</span>
-<span class="nc" id="L444">            }</span>
-            case TYPST -&gt; {
-<span class="nc" id="L446">                ab.attribute(&quot;ike-pdf-renderer&quot;, &quot;typst&quot;);</span>
-<span class="nc bnc" id="L447" title="All 2 branches missed.">                File root = typstRoot != null ? typstRoot : sourceDirectory.getAbsoluteFile();</span>
-<span class="nc" id="L448">                ab.attribute(&quot;typst-root&quot;, root.getAbsolutePath());</span>
-            }
-        }
-
-        // Merge user-provided attributes (override defaults)
-<span class="nc bnc" id="L453" title="All 2 branches missed.">        if (attributes != null) {</span>
-<span class="nc" id="L454">            attributes.forEach(ab::attribute);</span>
-        }
-
-<span class="nc" id="L457">        return ab.build();</span>
+    /** A document's path below the source directory, as messages name it. */
+    private String documentName(Path document) {
+<span class="fc" id="L455">        Path root = sourceDirectory.toPath().toAbsolutePath().normalize();</span>
+<span class="fc" id="L456">        Path path = document.toAbsolutePath().normalize();</span>
+<span class="pc bpc" id="L457" title="1 of 2 branches missed.">        return path.startsWith(root)</span>
+<span class="fc" id="L458">                ? root.relativize(path).toString().replace(File.separatorChar, '/')</span>
+<span class="nc" id="L459">                : path.toString();</span>
     }
 
     /**
-     * Build AsciidoctorJ Options for a given backend and output directory.
+     * The folder an output is written to. In embedded mode the browser HTML
+     * goes straight into the output directory, for the Doxia site.
      */
-    private Options buildOptions(Backend backend, File outDir,
-                                 Attributes attrs, boolean singleFile) {
-<span class="nc" id="L465">        OptionsBuilder builder = Options.builder()</span>
-<span class="nc" id="L466">                .backend(backend.asciidoctorName())</span>
-<span class="nc" id="L467">                .toDir(outDir)</span>
-<span class="nc" id="L468">                .safe(SafeMode.UNSAFE)</span>
-<span class="nc" id="L469">                .mkDirs(true)</span>
-<span class="nc" id="L470">                .standalone(standalone)</span>
-<span class="nc" id="L471">                .baseDir(baseDir)</span>
-<span class="nc" id="L472">                .attributes(attrs);</span>
-
-        // For single-document modes, name the output using documentName
-        // (e.g., &quot;example-project.html&quot; instead of &quot;index.html&quot;)
-<span class="nc bnc" id="L476" title="All 6 branches missed.">        if (sourceDocumentName != null &amp;&amp; (singleFile || backend == Backend.PDF)) {</span>
-<span class="nc" id="L477">            builder.toFile(new File(outDir,</span>
-<span class="nc" id="L478">                    documentName + &quot;.&quot; + outputExtension(backend)));</span>
+    private File outputFolder(DocOutput output) {
+<span class="pc bpc" id="L467" title="3 of 4 branches missed.">        if (!standalone &amp;&amp; output == DocOutput.HTML) {</span>
+<span class="nc" id="L468">            return outputDirectory;</span>
         }
+<span class="fc" id="L470">        return new File(outputDirectory, output.folder());</span>
+    }
 
-<span class="nc" id="L481">        return builder.build();</span>
+    /** The documents an output converts. */
+    private List&lt;File&gt; sourcesOf(DocOutput output) throws MojoException {
+<span class="pc bpc" id="L475" title="1 of 4 branches missed.">        if (sourceDocumentName != null &amp;&amp; output.sourceDocumentOnly()) {</span>
+<span class="fc" id="L476">            File sourceFile = new File(sourceDirectory, sourceDocumentName);</span>
+<span class="pc bpc" id="L477" title="1 of 2 branches missed.">            if (!sourceFile.isFile()) {</span>
+<span class="nc" id="L478">                throw new MojoException(&quot;Source document not found: &quot; + sourceFile);</span>
+            }
+<span class="fc" id="L480">            return List.of(sourceFile);</span>
+        }
+        try {
+<span class="fc" id="L483">            return AsciidocSources.documents(sourceDirectory.toPath()).stream()</span>
+<span class="fc" id="L484">                    .map(Path::toFile)</span>
+<span class="fc" id="L485">                    .toList();</span>
+<span class="nc" id="L486">        } catch (UncheckedIOException e) {</span>
+<span class="nc" id="L487">            throw new MojoException(&quot;Could not read &quot; + sourceDirectory, e);</span>
+        }
+    }
+
+    /** The attributes of one output; see {@link AsciidocAttributeSet}. */
+    private Attributes buildAttributes(DocOutput output) {
+<span class="fc" id="L493">        AsciidocAttributeSet.Settings settings = new AsciidocAttributeSet.Settings(</span>
+                projectVersion, projectName, sourceDirectory, outputDirectory,
+                sharedAsciidocDir, diagramServerUrl, htmlToc, htmlTocLevels,
+                pdfThemeDir, pdfTheme, pdfFontsDir,
+<span class="pc bpc" id="L497" title="1 of 2 branches missed.">                typstRoot != null ? typstRoot : sourceDirectory.getAbsoluteFile(),</span>
+<span class="fc" id="L498">                projectProperties(),</span>
+                attributes);
+<span class="fc" id="L500">        AttributesBuilder builder = Attributes.builder();</span>
+<span class="fc" id="L501">        AsciidocAttributeSet.forOutput(output, settings).forEach(builder::attribute);</span>
+<span class="fc" id="L502">        return builder.build();</span>
+    }
+
+    /**
+     * The project's properties as they stand now, with those set during the
+     * build, as {@code asciidoctor-maven-plugin} read them.
+     */
+    private Map&lt;String, String&gt; projectProperties() {
+<span class="pc bpc" id="L510" title="1 of 2 branches missed.">        if (project == null) {</span>
+<span class="fc" id="L511">            return Map.of();</span>
+        }
+<span class="nc bnc" id="L513" title="All 2 branches missed.">        if (session == null) {</span>
+<span class="nc" id="L514">            return project.getModel().getProperties();</span>
+        }
+<span class="nc" id="L516">        return session.getService(org.apache.maven.api.services.ProjectManager.class)</span>
+<span class="nc" id="L517">                .getProperties(project);</span>
+    }
+
+    /** The options of one output: each document is written under its own name. */
+    private Options buildOptions(DocOutput output, File outDir, Attributes attrs) {
+<span class="fc" id="L522">        return Options.builder()</span>
+<span class="fc" id="L523">                .backend(output.backend().asciidoctorName())</span>
+<span class="fc" id="L524">                .toDir(outDir)</span>
+<span class="fc" id="L525">                .safe(SafeMode.UNSAFE)</span>
+<span class="fc" id="L526">                .mkDirs(true)</span>
+<span class="fc" id="L527">                .standalone(standalone)</span>
+<span class="fc" id="L528">                .baseDir(baseDir)</span>
+<span class="fc" id="L529">                .attributes(attrs)</span>
+<span class="fc" id="L530">                .build();</span>
     }
 
     /** HTML void elements that must be self-closed for XHTML compliance. */
-<span class="nc" id="L485">    private static final java.util.regex.Pattern VOID_ELEMENT =</span>
-<span class="nc" id="L486">            java.util.regex.Pattern.compile(</span>
+<span class="fc" id="L534">    private static final java.util.regex.Pattern VOID_ELEMENT =</span>
+<span class="fc" id="L535">            java.util.regex.Pattern.compile(</span>
                     &quot;&lt;(area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)&quot;
                     + &quot;(\\s[^&gt;]*)?&gt;&quot;,
                     java.util.regex.Pattern.CASE_INSENSITIVE);
@@ -495,37 +544,37 @@ public class AsciidocMojo implements org.apache.maven.api.plugin.Mojo {
      * discovers them in {@code generatedSiteDirectory/xhtml/}.
      */
     private void renameHtmlToXhtml(File dir) throws MojoException {
-<span class="nc" id="L498">        File[] htmlFiles = dir.listFiles((d, name) -&gt; name.endsWith(&quot;.html&quot;));</span>
-<span class="nc bnc" id="L499" title="All 2 branches missed.">        if (htmlFiles == null) return;</span>
-<span class="nc bnc" id="L500" title="All 2 branches missed.">        for (File html : htmlFiles) {</span>
+<span class="nc" id="L547">        File[] htmlFiles = dir.listFiles((d, name) -&gt; name.endsWith(&quot;.html&quot;));</span>
+<span class="nc bnc" id="L548" title="All 2 branches missed.">        if (htmlFiles == null) return;</span>
+<span class="nc bnc" id="L549" title="All 2 branches missed.">        for (File html : htmlFiles) {</span>
             try {
-<span class="nc" id="L502">                String content = Files.readString(html.toPath());</span>
+<span class="nc" id="L551">                String content = Files.readString(html.toPath());</span>
                 // Self-close void elements: &lt;br&gt; → &lt;br/&gt;, &lt;col ...&gt; → &lt;col .../&gt;
-<span class="nc" id="L504">                content = VOID_ELEMENT.matcher(content).replaceAll(mr -&gt; {</span>
-<span class="nc" id="L505">                    String tag = mr.group(1);</span>
-<span class="nc" id="L506">                    String attrs = mr.group(2);</span>
-<span class="nc bnc" id="L507" title="All 4 branches missed.">                    if (attrs == null || attrs.isEmpty()) return &quot;&lt;&quot; + tag + &quot;/&gt;&quot;;</span>
+<span class="nc" id="L553">                content = VOID_ELEMENT.matcher(content).replaceAll(mr -&gt; {</span>
+<span class="nc" id="L554">                    String tag = mr.group(1);</span>
+<span class="nc" id="L555">                    String attrs = mr.group(2);</span>
+<span class="nc bnc" id="L556" title="All 4 branches missed.">                    if (attrs == null || attrs.isEmpty()) return &quot;&lt;&quot; + tag + &quot;/&gt;&quot;;</span>
                     // Strip trailing space before closing
-<span class="nc" id="L509">                    return &quot;&lt;&quot; + tag + attrs.stripTrailing() + &quot;/&gt;&quot;;</span>
+<span class="nc" id="L558">                    return &quot;&lt;&quot; + tag + attrs.stripTrailing() + &quot;/&gt;&quot;;</span>
                 });
                 // Wrap in root &lt;div&gt; with an &lt;h1&gt; title (Sentry skin
                 // expects h1 for navigation). Extract title from first
                 // &lt;h2&gt; if present, or use the filename.
-<span class="nc" id="L514">                String title = extractTitle(content, html.getName());</span>
-<span class="nc" id="L515">                String wrapped = &quot;&lt;div class=\&quot;ike-asciidoc\&quot;&gt;\n&quot;</span>
+<span class="nc" id="L563">                String title = extractTitle(content, html.getName());</span>
+<span class="nc" id="L564">                String wrapped = &quot;&lt;div class=\&quot;ike-asciidoc\&quot;&gt;\n&quot;</span>
                         + &quot;&lt;h1 id=\&quot;doc-title\&quot;&gt;&quot; + title + &quot;&lt;/h1&gt;\n&quot;
                         + content + &quot;\n&lt;/div&gt;\n&quot;;
-<span class="nc" id="L518">                String xhtmlName = html.getName().replaceFirst(&quot;\\.html$&quot;, &quot;.xhtml&quot;);</span>
-<span class="nc" id="L519">                Path xhtml = html.toPath().resolveSibling(xhtmlName);</span>
-<span class="nc" id="L520">                Files.writeString(xhtml, wrapped);</span>
-<span class="nc" id="L521">                Files.delete(html.toPath());</span>
-<span class="nc" id="L522">                getLog().debug(&quot;Wrapped and renamed &quot; + html.getName() + &quot; → &quot; + xhtmlName);</span>
-<span class="nc" id="L523">            } catch (IOException e) {</span>
-<span class="nc" id="L524">                throw new MojoException(</span>
+<span class="nc" id="L567">                String xhtmlName = html.getName().replaceFirst(&quot;\\.html$&quot;, &quot;.xhtml&quot;);</span>
+<span class="nc" id="L568">                Path xhtml = html.toPath().resolveSibling(xhtmlName);</span>
+<span class="nc" id="L569">                Files.writeString(xhtml, wrapped);</span>
+<span class="nc" id="L570">                Files.delete(html.toPath());</span>
+<span class="nc" id="L571">                getLog().debug(&quot;Wrapped and renamed &quot; + html.getName() + &quot; → &quot; + xhtmlName);</span>
+<span class="nc" id="L572">            } catch (IOException e) {</span>
+<span class="nc" id="L573">                throw new MojoException(</span>
                         &quot;Failed to convert &quot; + html + &quot; to XHTML&quot;, e);
-<span class="nc" id="L526">            }</span>
+<span class="nc" id="L575">            }</span>
         }
-<span class="nc" id="L528">    }</span>
+<span class="nc" id="L577">    }</span>
 
     /** Extract a title from embedded HTML content for use as the page h1. */
     private String extractTitle(String html, String fallbackFilename) {
@@ -536,147 +585,117 @@ public class AsciidocMojo implements org.apache.maven.api.plugin.Mojo {
         // Asciidoctor puts in a &lt;h1&gt; with id=&quot;document-title&quot; even in
         // embedded mode if showtitle is set. Failing that, derive from
         // the source filename.
-<span class="nc" id="L539">        java.util.regex.Matcher h1 = java.util.regex.Pattern.compile(&quot;&lt;h1[^&gt;]*&gt;([^&lt;]+)&lt;/h1&gt;&quot;)</span>
-<span class="nc" id="L540">                .matcher(html);</span>
-<span class="nc bnc" id="L541" title="All 2 branches missed.">        if (h1.find()) return h1.group(1);</span>
+<span class="nc" id="L588">        java.util.regex.Matcher h1 = java.util.regex.Pattern.compile(&quot;&lt;h1[^&gt;]*&gt;([^&lt;]+)&lt;/h1&gt;&quot;)</span>
+<span class="nc" id="L589">                .matcher(html);</span>
+<span class="nc bnc" id="L590" title="All 2 branches missed.">        if (h1.find()) return h1.group(1);</span>
         // Fall back to filename without extension
-<span class="nc" id="L543">        return fallbackFilename.replaceFirst(&quot;\\.[^.]+$&quot;, &quot;&quot;)</span>
-<span class="nc" id="L544">                .replace('-', ' ').replace('_', ' ');</span>
-    }
-
-    private String outputExtension(Backend backend) {
-<span class="nc bnc" id="L548" title="All 4 branches missed.">        return switch (backend) {</span>
-<span class="nc" id="L549">            case HTML -&gt; &quot;html&quot;;</span>
-<span class="nc" id="L550">            case PDF -&gt; &quot;pdf&quot;;</span>
-<span class="nc" id="L551">            case DOCBOOK -&gt; &quot;xml&quot;;</span>
-<span class="nc" id="L552">            case TYPST -&gt; &quot;typ&quot;;</span>
-        };
+<span class="nc" id="L592">        return fallbackFilename.replaceFirst(&quot;\\.[^.]+$&quot;, &quot;&quot;)</span>
+<span class="nc" id="L593">                .replace('-', ' ').replace('_', ' ');</span>
     }
 
     /**
-     * Run output validation on all generated directories.
+     * Check the written outputs and report what the checks find, as
+     * warnings. The findings fail the build only in strict mode, and only
+     * then are those that fail it logged as errors, so a build that passes
+     * shows no errors (KEC, IKE-Network/ike-issues#1440).
      */
-    private void validateOutputs() throws MojoException {
-<span class="nc" id="L560">        OutputValidator validator = new OutputValidator();</span>
-<span class="nc" id="L561">        List&lt;OutputValidator.Issue&gt; allIssues = new java.util.ArrayList&lt;&gt;();</span>
+    private void validateOutputs(Set&lt;DocOutput&gt; outputs) throws MojoException {
+<span class="fc" id="L603">        OutputValidator validator = new OutputValidator();</span>
+<span class="fc" id="L604">        List&lt;OutputValidator.Issue&gt; allIssues = new ArrayList&lt;&gt;();</span>
 
-<span class="nc bnc" id="L563" title="All 2 branches missed.">        for (Backend backend : Backend.values()) {</span>
-<span class="nc bnc" id="L564" title="All 4 branches missed.">            boolean shouldCheck = switch (backend) {</span>
-<span class="nc bnc" id="L565" title="All 2 branches missed.">                case HTML -&gt; !skipHtml;</span>
-<span class="nc bnc" id="L566" title="All 2 branches missed.">                case PDF -&gt; !skipPrawn;</span>
-<span class="nc bnc" id="L567" title="All 2 branches missed.">                case DOCBOOK -&gt; !skipDocbook;</span>
-<span class="nc bnc" id="L568" title="All 2 branches missed.">                case TYPST -&gt; !skipTypst;</span>
-            };
-<span class="nc bnc" id="L570" title="All 2 branches missed.">            if (!shouldCheck) continue;</span>
-
-<span class="nc" id="L572">            Path dir = outputDirectory.toPath().resolve(backend.outputSubdir());</span>
+<span class="fc bfc" id="L606" title="All 2 branches covered.">        for (DocOutput output : outputs) {</span>
+<span class="fc" id="L607">            Path dir = outputFolder(output).toPath();</span>
             try {
-<span class="nc" id="L574">                List&lt;OutputValidator.Issue&gt; issues = validator.validate(dir, backend);</span>
-<span class="nc" id="L575">                allIssues.addAll(issues);</span>
-<span class="nc" id="L576">            } catch (IOException e) {</span>
-<span class="nc" id="L577">                getLog().warn(&quot;Validation failed for &quot; + dir + &quot;: &quot; + e.getMessage());</span>
-<span class="nc" id="L578">            }</span>
-        }
+<span class="fc" id="L609">                allIssues.addAll(validator.validate(dir, output.backend()));</span>
+<span class="nc" id="L610">            } catch (IOException e) {</span>
+<span class="nc" id="L611">                getLog().warn(&quot;Validation failed for &quot; + dir + &quot;: &quot; + e.getMessage());</span>
+<span class="fc" id="L612">            }</span>
+<span class="fc" id="L613">        }</span>
 
-<span class="nc bnc" id="L581" title="All 2 branches missed.">        if (!allIssues.isEmpty()) {</span>
-<span class="nc" id="L582">            long errors = allIssues.stream()</span>
-<span class="nc bnc" id="L583" title="All 2 branches missed.">                    .filter(i -&gt; i.severity() == OutputValidator.Severity.ERROR)</span>
-<span class="nc" id="L584">                    .count();</span>
-<span class="nc" id="L585">            long warnings = allIssues.stream()</span>
-<span class="nc bnc" id="L586" title="All 2 branches missed.">                    .filter(i -&gt; i.severity() == OutputValidator.Severity.WARNING)</span>
-<span class="nc" id="L587">                    .count();</span>
+<span class="pc bpc" id="L615" title="1 of 2 branches missed.">        if (!allIssues.isEmpty()) {</span>
+<span class="fc" id="L616">            long errors = allIssues.stream()</span>
+<span class="pc bpc" id="L617" title="1 of 2 branches missed.">                    .filter(i -&gt; i.severity() == OutputValidator.Severity.ERROR)</span>
+<span class="fc" id="L618">                    .count();</span>
 
-<span class="nc bnc" id="L589" title="All 2 branches missed.">            for (OutputValidator.Issue issue : allIssues) {</span>
-<span class="nc bnc" id="L590" title="All 2 branches missed.">                if (issue.severity() == OutputValidator.Severity.ERROR) {</span>
-<span class="nc" id="L591">                    getLog().error(issue.toString());</span>
+<span class="fc bfc" id="L620" title="All 2 branches covered.">            for (OutputValidator.Issue issue : allIssues) {</span>
+<span class="pc bpc" id="L621" title="3 of 4 branches missed.">                if (strict &amp;&amp; issue.severity() == OutputValidator.Severity.ERROR) {</span>
+<span class="nc" id="L622">                    getLog().error(issue.toString());</span>
                 } else {
-<span class="nc" id="L593">                    getLog().warn(issue.toString());</span>
+<span class="fc" id="L624">                    getLog().warn(issue.toString());</span>
                 }
-<span class="nc" id="L595">            }</span>
+<span class="fc" id="L626">            }</span>
 
-<span class="nc" id="L597">            getLog().info(&quot;Validation: &quot; + errors + &quot; error(s), &quot; + warnings + &quot; warning(s)&quot;);</span>
+<span class="fc" id="L628">            getLog().info(&quot;Validation: &quot; + allIssues.size() + &quot; finding(s), &quot;</span>
+                    + errors + &quot; of them would fail a strict build&quot;);
 
-<span class="nc bnc" id="L599" title="All 4 branches missed.">            if (strict &amp;&amp; errors &gt; 0) {</span>
-<span class="nc" id="L600">                throw new MojoException(</span>
+<span class="pc bpc" id="L631" title="3 of 4 branches missed.">            if (strict &amp;&amp; errors &gt; 0) {</span>
+<span class="nc" id="L632">                throw new MojoException(</span>
                         &quot;ike:asciidoc validation failed with &quot; + errors + &quot; error(s)&quot;);
             }
-<span class="nc" id="L603">        } else {</span>
-<span class="nc" id="L604">            getLog().info(&quot;Validation: clean&quot;);</span>
+<span class="fc" id="L635">        } else {</span>
+<span class="nc" id="L636">            getLog().info(&quot;Validation: clean&quot;);</span>
         }
-<span class="nc" id="L606">    }</span>
+<span class="fc" id="L638">    }</span>
 
     // ── Log handler ────────────────────────────────────────────────
 
     /**
-     * Routes AsciidoctorJ log messages through Maven's logger with
-     * proper severity mapping. Eliminates the raw
-     * {@code [WARNING] [stderr] SEVERE:} output from JRuby.
+     * Routes AsciidoctorJ log messages through Maven's logger. Eliminates the
+     * raw {@code [WARNING] [stderr] SEVERE:} output from JRuby.
+     *
+     * &lt;p&gt;Asciidoctor's warnings and errors are Maven warnings: they never
+     * fail the build, so a build that passes shows no errors (KEC,
+     * IKE-Network/ike-issues#1440). {@code asciidoctor-maven-plugin} logged
+     * them at INFO. A message Asciidoctor gives no place in a source file
+     * names the document being converted.
      */
     static class MavenLogHandler implements LogHandler {
 
         private final Log log;
-<span class="nc" id="L618">        private final java.util.Set&lt;String&gt; seen = new java.util.HashSet&lt;&gt;();</span>
+<span class="fc" id="L655">        private final java.util.Set&lt;String&gt; seen = new java.util.HashSet&lt;&gt;();</span>
+        private volatile String document;
 
-<span class="nc" id="L620">        MavenLogHandler(Log log) {</span>
-<span class="nc" id="L621">            this.log = log;</span>
-<span class="nc" id="L622">        }</span>
+<span class="fc" id="L658">        MavenLogHandler(Log log) {</span>
+<span class="fc" id="L659">            this.log = log;</span>
+<span class="fc" id="L660">        }</span>
+
+        /**
+         * The document being converted, named in a message that has no place.
+         *
+         * @param document the document's name, or null between documents
+         */
+        void converting(String document) {
+<span class="fc" id="L668">            this.document = document;</span>
+<span class="fc" id="L669">        }</span>
 
         @Override
         public void log(LogRecord record) {
-<span class="nc" id="L626">            String source = &quot;&quot;;</span>
-<span class="nc bnc" id="L627" title="All 4 branches missed.">            if (record.getCursor() != null &amp;&amp; record.getCursor().getFile() != null) {</span>
-<span class="nc" id="L628">                source = record.getCursor().getFile();</span>
-<span class="nc bnc" id="L629" title="All 2 branches missed.">                if (record.getCursor().getLineNumber() &gt; 0) {</span>
-<span class="nc" id="L630">                    source += &quot;:&quot; + record.getCursor().getLineNumber();</span>
+<span class="fc" id="L673">            String source = &quot;&quot;;</span>
+<span class="pc bpc" id="L674" title="1 of 4 branches missed.">            if (record.getCursor() != null &amp;&amp; record.getCursor().getFile() != null) {</span>
+<span class="fc" id="L675">                source = record.getCursor().getFile();</span>
+<span class="pc bpc" id="L676" title="1 of 2 branches missed.">                if (record.getCursor().getLineNumber() &gt; 0) {</span>
+<span class="fc" id="L677">                    source += &quot;:&quot; + record.getCursor().getLineNumber();</span>
                 }
-<span class="nc" id="L632">                source += &quot; — &quot;;</span>
+<span class="fc" id="L679">                source += &quot; — &quot;;</span>
+<span class="fc bfc" id="L680" title="All 2 branches covered.">            } else if (document != null) {</span>
+<span class="fc" id="L681">                source = document + &quot; — &quot;;</span>
             }
-<span class="nc" id="L634">            String msg = source + record.getMessage();</span>
+<span class="fc" id="L683">            String msg = source + record.getMessage();</span>
 
             // Deduplicate: AsciidoctorJ logs the same error from parser and converter
-<span class="nc" id="L637">            String key = record.getSeverity() + &quot;|&quot; + msg;</span>
-<span class="nc bnc" id="L638" title="All 2 branches missed.">            if (!seen.add(key)) return;</span>
+<span class="fc" id="L686">            String key = record.getSeverity() + &quot;|&quot; + msg;</span>
+<span class="fc bfc" id="L687" title="All 2 branches covered.">            if (!seen.add(key)) return;</span>
 
-<span class="nc" id="L640">            Severity severity = record.getSeverity();</span>
-<span class="nc bnc" id="L641" title="All 4 branches missed.">            if (severity == Severity.ERROR || severity == Severity.FATAL) {</span>
-<span class="nc" id="L642">                log.error(msg);</span>
-<span class="nc bnc" id="L643" title="All 2 branches missed.">            } else if (severity == Severity.WARN) {</span>
-<span class="nc" id="L644">                log.warn(msg);</span>
-<span class="nc bnc" id="L645" title="All 2 branches missed.">            } else if (severity == Severity.INFO) {</span>
-<span class="nc" id="L646">                log.info(msg);</span>
+<span class="fc" id="L689">            Severity severity = record.getSeverity();</span>
+<span class="pc bpc" id="L690" title="1 of 6 branches missed.">            if (severity == Severity.ERROR || severity == Severity.FATAL</span>
+                    || severity == Severity.WARN) {
+<span class="fc" id="L692">                log.warn(msg);</span>
+<span class="nc bnc" id="L693" title="All 2 branches missed.">            } else if (severity == Severity.INFO) {</span>
+<span class="nc" id="L694">                log.info(msg);</span>
             } else {
-<span class="nc" id="L648">                log.debug(msg);</span>
+<span class="nc" id="L696">                log.debug(msg);</span>
             }
-<span class="nc" id="L650">        }</span>
-    }
-
-    // ── File scanning ───────────────────────────────────────────────
-
-    /**
-     * Scan a directory for .adoc files, excluding partials (files whose
-     * name starts with underscore) and files in underscore-prefixed
-     * directories.
-     *
-     * @param root the directory to scan
-     * @return list of .adoc files
-     */
-    static List&lt;File&gt; scanAsciiDocFiles(Path root) {
-<span class="nc" id="L664">        try (Stream&lt;Path&gt; stream = Files.walk(root)) {</span>
-<span class="nc" id="L665">            return stream</span>
-<span class="nc" id="L666">                    .filter(p -&gt; p.toString().endsWith(&quot;.adoc&quot;))</span>
-<span class="nc bnc" id="L667" title="All 2 branches missed.">                    .filter(p -&gt; !p.getFileName().toString().startsWith(&quot;_&quot;))</span>
-<span class="nc" id="L668">                    .filter(p -&gt; {</span>
-                        // Exclude files in _partial directories
-<span class="nc bnc" id="L670" title="All 2 branches missed.">                        for (Path part : root.relativize(p)) {</span>
-<span class="nc bnc" id="L671" title="All 2 branches missed.">                            if (part.toString().startsWith(&quot;_&quot;)) return false;</span>
-<span class="nc" id="L672">                        }</span>
-<span class="nc" id="L673">                        return true;</span>
-                    })
-<span class="nc" id="L675">                    .map(Path::toFile)</span>
-<span class="nc" id="L676">                    .toList();</span>
-<span class="nc" id="L677">        } catch (IOException e) {</span>
-<span class="nc" id="L678">            throw new RuntimeException(&quot;Failed to scan &quot; + root, e);</span>
-        }
+<span class="fc" id="L698">        }</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

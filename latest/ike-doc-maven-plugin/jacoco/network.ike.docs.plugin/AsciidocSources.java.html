@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="stylesheet" href="jacoco-resources/ike-theme.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AsciidocSources.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><a href="../index.html" style="font-weight:bold;margin-right:8px">← Project Site</a> | <span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">IKE Doc Maven Plugin</a> &gt; <a href="index.source.html" class="el_package">network.ike.docs.plugin</a> &gt; <span class="el_source">AsciidocSources.java</span></div><h1>AsciidocSources.java</h1><pre class="source lang-java linenums">package network.ike.docs.plugin;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.stream.Stream;
+
+/**
+ * Which files of an AsciiDoc source directory are documents and which are
+ * resources, by the rules {@code asciidoctor-maven-plugin} 3.2.0 applied for
+ * ike-platform's {@code doc-pipeline} profile (IKE-Network/ike-issues#1440).
+ *
+ * &lt;ul&gt;
+ *   &lt;li&gt;A document has the extension {@code .adoc}, {@code .ad}, {@code .asc}
+ *       or {@code .asciidoc}.&lt;/li&gt;
+ *   &lt;li&gt;A file or folder whose name begins with an underscore is internal:
+ *       neither converted nor copied, nor is anything below it.&lt;/li&gt;
+ *   &lt;li&gt;A file or folder whose name begins with a dot is hidden, and is
+ *       skipped the same way.&lt;/li&gt;
+ *   &lt;li&gt;Every other file is a resource, copied into each output folder at
+ *       its relative path, except the docinfo files, which Asciidoctor reads
+ *       in place.&lt;/li&gt;
+ * &lt;/ul&gt;
+ */
+final class AsciidocSources {
+
+<span class="fc" id="L34">    private static final List&lt;String&gt; DOCUMENT_EXTENSIONS =</span>
+<span class="fc" id="L35">            List.of(&quot;.adoc&quot;, &quot;.ad&quot;, &quot;.asc&quot;, &quot;.asciidoc&quot;);</span>
+
+    private AsciidocSources() {
+    }
+
+    /**
+     * The documents of a source directory, in path order.
+     *
+     * @param root the source directory
+     * @return the documents to convert
+     */
+    static List&lt;Path&gt; documents(Path root) {
+<span class="fc" id="L47">        return walk(root).filter(AsciidocSources::isDocument).toList();</span>
+    }
+
+    /**
+     * The resources of a source directory, in path order.
+     *
+     * @param root the source directory
+     * @return the files to copy into each output folder
+     */
+    static List&lt;Path&gt; resources(Path root) {
+<span class="fc" id="L57">        return walk(root)</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">                .filter(p -&gt; !isDocument(p))</span>
+<span class="fc bfc" id="L59" title="All 2 branches covered.">                .filter(p -&gt; !isDocinfo(p.getFileName().toString()))</span>
+<span class="fc" id="L60">                .toList();</span>
+    }
+
+    /**
+     * Copy the resources of a source directory into an output folder,
+     * keeping their relative paths and replacing what is there.
+     *
+     * @param root   the source directory
+     * @param target the output folder
+     * @return the number of files copied
+     */
+    static int copyResources(Path root, Path target) {
+<span class="fc" id="L72">        List&lt;Path&gt; resources = resources(root);</span>
+        try {
+<span class="fc bfc" id="L74" title="All 2 branches covered.">            for (Path source : resources) {</span>
+<span class="fc" id="L75">                Path to = target.resolve(root.relativize(source).toString());</span>
+<span class="fc" id="L76">                Files.createDirectories(to.getParent());</span>
+<span class="fc" id="L77">                Files.copy(source, to, StandardCopyOption.REPLACE_EXISTING);</span>
+<span class="fc" id="L78">            }</span>
+<span class="nc" id="L79">        } catch (IOException e) {</span>
+<span class="nc" id="L80">            throw new UncheckedIOException(&quot;Could not copy resources from &quot; + root, e);</span>
+<span class="fc" id="L81">        }</span>
+<span class="fc" id="L82">        return resources.size();</span>
+    }
+
+    /**
+     * A document written over an earlier one of the same name.
+     *
+     * @param earlier the document whose output is replaced
+     * @param later   the document whose output replaces it
+     */
+<span class="fc" id="L91">    record Overwrite(Path earlier, Path later) {</span>
+    }
+
+    /**
+     * The documents of one output that are written over an earlier one. An
+     * output folder is flat: each document is written under its own name,
+     * without its folders, so of two documents with the same name the one
+     * converted later replaces the other. {@code asciidoctor-maven-plugin}
+     * warned of each, and the goal warns of them too.
+     *
+     * @param documents the documents of one output, in conversion order
+     * @return each document written over an earlier one, in conversion order
+     */
+    static List&lt;Overwrite&gt; overwrites(List&lt;Path&gt; documents) {
+<span class="fc" id="L105">        Map&lt;String, Path&gt; written = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L106">        List&lt;Overwrite&gt; overwrites = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L107" title="All 2 branches covered.">        for (Path document : documents) {</span>
+<span class="fc" id="L108">            Path earlier = written.put(outputName(document), document);</span>
+<span class="fc bfc" id="L109" title="All 2 branches covered.">            if (earlier != null) {</span>
+<span class="fc" id="L110">                overwrites.add(new Overwrite(earlier, document));</span>
+            }
+<span class="fc" id="L112">        }</span>
+<span class="fc" id="L113">        return overwrites;</span>
+    }
+
+    /** A document's name without its AsciiDoc extension: the name of its output. */
+    private static String outputName(Path document) {
+<span class="fc" id="L118">        String name = document.getFileName().toString();</span>
+<span class="fc" id="L119">        int dot = name.lastIndexOf('.');</span>
+<span class="pc bpc" id="L120" title="1 of 2 branches missed.">        return dot &gt; 0 ? name.substring(0, dot) : name;</span>
+    }
+
+    /**
+     * Whether a path names an AsciiDoc document.
+     *
+     * @param path the path
+     * @return true for the four AsciiDoc extensions
+     */
+    static boolean isDocument(Path path) {
+<span class="fc" id="L130">        String name = path.getFileName().toString().toLowerCase(Locale.ROOT);</span>
+<span class="fc" id="L131">        return DOCUMENT_EXTENSIONS.stream().anyMatch(name::endsWith);</span>
+    }
+
+    /**
+     * Whether a file name is a docinfo file, which stays in the source
+     * directory: {@code docinfo.html}, {@code docinfo-header.html},
+     * {@code docinfo-footer.html}, their {@code &lt;name&gt;-} forms, and the same
+     * with {@code .xml}.
+     *
+     * @param name the file name
+     * @return true for a docinfo file
+     */
+    static boolean isDocinfo(String name) {
+<span class="fc bfc" id="L144" title="All 2 branches covered.">        for (String extension : List.of(&quot;.html&quot;, &quot;.xml&quot;)) {</span>
+<span class="fc bfc" id="L145" title="All 2 branches covered.">            for (String kind : List.of(&quot;docinfo&quot;, &quot;docinfo-header&quot;, &quot;docinfo-footer&quot;)) {</span>
+<span class="fc" id="L146">                String file = kind + extension;</span>
+<span class="fc bfc" id="L147" title="All 4 branches covered.">                if (name.equals(file) || name.endsWith(&quot;-&quot; + file)) {</span>
+<span class="fc" id="L148">                    return true;</span>
+                }
+<span class="fc" id="L150">            }</span>
+<span class="fc" id="L151">        }</span>
+<span class="fc" id="L152">        return false;</span>
+    }
+
+    /** Every regular file below the root that is neither internal nor hidden. */
+    private static Stream&lt;Path&gt; walk(Path root) {
+<span class="fc bfc" id="L157" title="All 2 branches covered.">        if (!Files.isDirectory(root)) {</span>
+<span class="fc" id="L158">            return Stream.empty();</span>
+        }
+<span class="fc" id="L160">        try (Stream&lt;Path&gt; files = Files.walk(root)) {</span>
+<span class="fc" id="L161">            return files</span>
+<span class="fc" id="L162">                    .filter(Files::isRegularFile)</span>
+<span class="fc" id="L163">                    .filter(p -&gt; isVisible(root.relativize(p)))</span>
+<span class="fc" id="L164">                    .sorted()</span>
+<span class="fc" id="L165">                    .toList()</span>
+<span class="fc" id="L166">                    .stream();</span>
+<span class="nc" id="L167">        } catch (IOException e) {</span>
+<span class="nc" id="L168">            throw new UncheckedIOException(&quot;Could not read &quot; + root, e);</span>
+        }
+    }
+
+    /** No part of the relative path begins with an underscore or a dot. */
+    private static boolean isVisible(Path relative) {
+<span class="fc bfc" id="L174" title="All 2 branches covered.">        for (Path part : relative) {</span>
+<span class="fc" id="L175">            String name = part.toString();</span>
+<span class="fc bfc" id="L176" title="All 4 branches covered.">            if (name.startsWith(&quot;_&quot;) || name.startsWith(&quot;.&quot;)) {</span>
+<span class="fc" id="L177">                return false;</span>
+            }
+<span class="fc" id="L179">        }</span>
+<span class="fc" id="L180">        return true;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

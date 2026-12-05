@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<bom serialNumber="urn:uuid:1b49d561-1d1b-36f2-8d1f-f06feebf3469" version="1" xmlns="http://cyclonedx.org/schema/bom/1.6">
+<bom serialNumber="urn:uuid:5034fd99-6803-3657-88ac-4c2d9a2f6575" version="1" xmlns="http://cyclonedx.org/schema/bom/1.6">
   <metadata>
     <lifecycles>
       <lifecycle>
@@ -27,18 +27,18 @@
         </component>
       </components>
     </tools>
-    <component type="library" bom-ref="pkg:maven/network.ike.docs/semantic-linebreak@148?type=maven-plugin">
+    <component type="library" bom-ref="pkg:maven/network.ike.docs/semantic-linebreak@149?type=maven-plugin">
       <publisher>IKE Network</publisher>
       <group>network.ike.docs</group>
       <name>semantic-linebreak</name>
-      <version>148</version>
+      <version>149</version>
       <description>Maven plugin that puts AsciiDoc prose in the one form of semantic line breaks, with Asciidoctor deciding what is prose</description>
       <licenses>
         <license>
           <id>Apache-2.0</id>
         </license>
       </licenses>
-      <purl>pkg:maven/network.ike.docs/semantic-linebreak@148?type=maven-plugin</purl>
+      <purl>pkg:maven/network.ike.docs/semantic-linebreak@149?type=maven-plugin</purl>
       <externalReferences>
         <reference type="website">
           <url>https://github.com/IKE-Network/ike-docs</url>
@@ -507,32 +507,32 @@
         </reference>
       </externalReferences>
     </component>
-    <component type="library" bom-ref="pkg:maven/network.ike.docs/semantic-linebreak-core@148?type=jar">
+    <component type="library" bom-ref="pkg:maven/network.ike.docs/semantic-linebreak-core@149?type=jar">
       <publisher>IKE Network</publisher>
       <group>network.ike.docs</group>
       <name>semantic-linebreak-core</name>
-      <version>148</version>
+      <version>149</version>
       <description>The one engine for semantic line breaks in AsciiDoc prose (design-2026-12-04-semantic-line-breaks):
         the IKE dialect reader Komet uses to read an IKE Document, moved here from stamp-adoc-core as it was,
         and the rules of the one form. Plain Java with no dependencies, compiled for Java 21, so that the Maven
         tool, Komet and the IntelliJ plugin can all load it.</description>
       <scope>required</scope>
       <hashes>
-        <hash alg="MD5">e3aed839c91a77d8035a86de227b6f9e</hash>
-        <hash alg="SHA-1">1cbabfbb8246b425e8cc9d6414603ac36488a2d8</hash>
-        <hash alg="SHA-256">8ff72b5e3a8a6caaf88961954944f40f1b23f252cf5cd92f41017f4740999912</hash>
-        <hash alg="SHA-512">ddd7d8852a490ab15373999b141df563b6492df7d6e632cd6414af9ac28f8c9b5132b4deb9be912d5097b9162e707e6e3c19476058e779d9c0f97e4415945752</hash>
-        <hash alg="SHA-384">ca5c4e92b0e823f363d8ef3a2eb9ed4ac92b66c51b979e3ad51909401d7a583c378a07251e632487d664d11066be94bc</hash>
-        <hash alg="SHA3-384">ad6226566ca21eb901c50b70015e3cb4f237e186ab48c5dff1cf621795788a6c0b58e4e5e85ae99c235a41250b23ac12</hash>
-        <hash alg="SHA3-256">24135067c09da265bc71febb39166ebc223950115b821b56cb8afa03533bef6a</hash>
-        <hash alg="SHA3-512">cff4e6323399f0cdec915bf61e563ad5ff76482314eb4276579794567f3e2b88244e11ef934f98bad6519d74446f219ba2143338236bda27e26153ff1af302a3</hash>
+        <hash alg="MD5">ea12f036904b17894fd2044a6799a8c3</hash>
+        <hash alg="SHA-1">603ae421ab822a97faca62c7dfebd1a5a88b9c64</hash>
+        <hash alg="SHA-256">744e9060b8361f917b1ec8492d16ed330372cc94e459209f2591ed97feba93c5</hash>
+        <hash alg="SHA-512">627894c455d8b6adb0d30e8805ab0601e60b86558c01b56ccac99e62010f06b28d55b9f3c174853e09e05631991e2a210f78b212150c852451d98783d03f5cb7</hash>
+        <hash alg="SHA-384">ab5cefc17ebc3eff71ca7731fd876843e31241f79da7acb2f36db636df7ee71fa7a6e73f5c45eb826458c74472d3b0b4</hash>
+        <hash alg="SHA3-384">1e19205738ea22636559677b398b30ca88f1d76e824705aa51155f4d8cb9eefb6e219fba770f0a2187e3763775a59c3f</hash>
+        <hash alg="SHA3-256">d1895d8627b07800080da7146df50824521577a5e536edd2d02b339ca473942a</hash>
+        <hash alg="SHA3-512">cf7d72206540cfd19288e7b7f79cc1bcd9bf97964a4d5cc8183ed0beb1c838f767c947eca218d9c37462cc7b03960707c776e1e0d2b84e2a89d81ef51a8a12eb</hash>
       </hashes>
       <licenses>
         <license>
           <id>Apache-2.0</id>
         </license>
       </licenses>
-      <purl>pkg:maven/network.ike.docs/semantic-linebreak-core@148?type=jar</purl>
+      <purl>pkg:maven/network.ike.docs/semantic-linebreak-core@149?type=jar</purl>
       <externalReferences>
         <reference type="website">
           <url>https://github.com/IKE-Network/ike-docs</url>
@@ -1780,10 +1780,10 @@
     </component>
   </components>
   <dependencies>
-    <dependency ref="pkg:maven/network.ike.docs/semantic-linebreak@148?type=maven-plugin">
+    <dependency ref="pkg:maven/network.ike.docs/semantic-linebreak@149?type=maven-plugin">
       <dependency ref="pkg:maven/org.apache.maven/maven-plugin-api@3.9.9?type=jar"/>
       <dependency ref="pkg:maven/org.apache.maven.plugin-tools/maven-plugin-annotations@3.15.1?type=jar"/>
-      <dependency ref="pkg:maven/network.ike.docs/semantic-linebreak-core@148?type=jar"/>
+      <dependency ref="pkg:maven/network.ike.docs/semantic-linebreak-core@149?type=jar"/>
       <dependency ref="pkg:maven/org.asciidoctor/asciidoctorj@3.0.1?type=jar"/>
       <dependency ref="pkg:maven/org.jruby/jruby@10.0.3.0?type=jar"/>
       <dependency ref="pkg:maven/network.ike.tooling/ike-build-standards@284?classifier=claude&amp;type=zip"/>
@@ -1817,7 +1817,7 @@
     <dependency ref="pkg:maven/org.codehaus.plexus/plexus-classworlds@2.8.0?type=jar"/>
     <dependency ref="pkg:maven/org.codehaus.plexus/plexus-xml@3.0.1?type=jar"/>
     <dependency ref="pkg:maven/org.apache.maven.plugin-tools/maven-plugin-annotations@3.15.1?type=jar"/>
-    <dependency ref="pkg:maven/network.ike.docs/semantic-linebreak-core@148?type=jar"/>
+    <dependency ref="pkg:maven/network.ike.docs/semantic-linebreak-core@149?type=jar"/>
     <dependency ref="pkg:maven/org.asciidoctor/asciidoctorj@3.0.1?type=jar">
       <dependency ref="pkg:maven/org.asciidoctor/asciidoctorj-api@3.0.1?type=jar"/>
       <dependency ref="pkg:maven/org.jruby/jruby@10.0.3.0?type=jar"/>

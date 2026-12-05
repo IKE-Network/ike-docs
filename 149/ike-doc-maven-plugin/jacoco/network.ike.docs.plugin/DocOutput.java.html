@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="stylesheet" href="jacoco-resources/ike-theme.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DocOutput.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><a href="../index.html" style="font-weight:bold;margin-right:8px">← Project Site</a> | <span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">IKE Doc Maven Plugin</a> &gt; <a href="index.source.html" class="el_package">network.ike.docs.plugin</a> &gt; <span class="el_source">DocOutput.java</span></div><h1>DocOutput.java</h1><pre class="source lang-java linenums">package network.ike.docs.plugin;
+
+import network.ike.docs.koncept.EmptyParagraphPostprocessor;
+import network.ike.docs.koncept.KonceptGlossaryProcessor;
+import org.asciidoctor.extension.Postprocessor;
+
+import java.util.List;
+
+/**
+ * The outputs {@code idoc:asciidoc} writes, one AsciiDoc conversion each.
+ *
+ * &lt;p&gt;The first eight are the eight {@code asciidoctor-maven-plugin}
+ * executions of ike-platform's {@code doc-pipeline} profile, with the same
+ * folder names under the output directory, so every step after the
+ * conversion reads what it read before (IKE-Network/ike-issues#1440).
+ * {@link #TYPST} is this goal's own.
+ */
+<span class="fc" id="L18">enum DocOutput {</span>
+
+    /** HTML, every document. */
+<span class="fc" id="L21">    HTML(&quot;html&quot;, Backend.HTML, false, &quot;html5&quot;),</span>
+    /** HTML of the source document alone, with images inlined. */
+<span class="fc" id="L23">    HTML_SINGLE(&quot;html-single&quot;, Backend.HTML, true, &quot;html5&quot;),</span>
+    /** PDF by Prawn, the source document alone. */
+<span class="fc" id="L25">    PRAWN(&quot;pdf-prawn&quot;, Backend.PDF, true, &quot;prawn&quot;),</span>
+    /** HTML for Prince to print. */
+<span class="fc" id="L27">    PRINT_HTML_PRINCE(&quot;pdf-html-prince&quot;, Backend.HTML, false, &quot;prince&quot;),</span>
+    /** HTML for Antenna House to print. */
+<span class="fc" id="L29">    PRINT_HTML_AH(&quot;pdf-html-ah&quot;, Backend.HTML, false, &quot;ah&quot;),</span>
+    /** HTML for WeasyPrint to print. */
+<span class="fc" id="L31">    PRINT_HTML_WEASYPRINT(&quot;pdf-html-weasyprint&quot;, Backend.HTML, false, &quot;weasyprint&quot;),</span>
+    /** DocBook for the XSL-FO path to XEP. */
+<span class="fc" id="L33">    DOCBOOK_XEP(&quot;docbook-xep&quot;, Backend.DOCBOOK, false, &quot;xep&quot;),</span>
+    /** DocBook for the XSL-FO path to FOP. */
+<span class="fc" id="L35">    DOCBOOK_FOP(&quot;docbook-fop&quot;, Backend.DOCBOOK, false, &quot;fop&quot;),</span>
+    /** Typst source for {@code typst compile}. */
+<span class="fc" id="L37">    TYPST(&quot;typst&quot;, Backend.TYPST, false, &quot;typst&quot;);</span>
+
+    private final String folder;
+    private final Backend backend;
+    private final boolean sourceDocumentOnly;
+    private final String renderer;
+
+<span class="fc" id="L44">    DocOutput(String folder, Backend backend, boolean sourceDocumentOnly, String renderer) {</span>
+<span class="fc" id="L45">        this.folder = folder;</span>
+<span class="fc" id="L46">        this.backend = backend;</span>
+<span class="fc" id="L47">        this.sourceDocumentOnly = sourceDocumentOnly;</span>
+<span class="fc" id="L48">        this.renderer = renderer;</span>
+<span class="fc" id="L49">    }</span>
+
+    /**
+     * The folder under the output directory this output is written to.
+     *
+     * @return the folder name
+     */
+    String folder() {
+<span class="fc" id="L57">        return folder;</span>
+    }
+
+    /**
+     * The Asciidoctor backend that writes this output.
+     *
+     * @return the backend
+     */
+    Backend backend() {
+<span class="fc" id="L66">        return backend;</span>
+    }
+
+    /**
+     * Whether this output converts only the source document (when one is
+     * named) rather than every document of the source directory.
+     *
+     * @return true for the single-document outputs
+     */
+    boolean sourceDocumentOnly() {
+<span class="fc" id="L76">        return sourceDocumentOnly;</span>
+    }
+
+    /**
+     * The value of the {@code ike-pdf-renderer} attribute, which documents and
+     * stylesheets read to tell the outputs apart.
+     *
+     * @return the renderer name
+     */
+    String renderer() {
+<span class="fc" id="L86">        return renderer;</span>
+    }
+
+    /**
+     * Whether this output is HTML read by a print renderer rather than by a
+     * browser.
+     *
+     * @return true for the three print HTML outputs
+     */
+    boolean printHtml() {
+<span class="fc bfc" id="L96" title="All 6 branches covered.">        return this == PRINT_HTML_PRINCE || this == PRINT_HTML_AH || this == PRINT_HTML_WEASYPRINT;</span>
+    }
+
+    /**
+     * The postprocessors this output runs. Prawn runs none: a postprocessor
+     * on its backend fails in JRuby. Typst keeps the glossary alone, as
+     * before this goal took over the profile's outputs.
+     *
+     * @return the postprocessor classes, in registration order
+     */
+    List&lt;Class&lt;? extends Postprocessor&gt;&gt; postprocessors() {
+<span class="fc bfc" id="L107" title="All 3 branches covered.">        return switch (this) {</span>
+<span class="fc" id="L108">            case PRAWN -&gt; List.of();</span>
+<span class="fc" id="L109">            case TYPST -&gt; List.of(KonceptGlossaryProcessor.class);</span>
+<span class="fc" id="L110">            default -&gt; List.of(KonceptGlossaryProcessor.class, EmptyParagraphPostprocessor.class);</span>
+        };
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

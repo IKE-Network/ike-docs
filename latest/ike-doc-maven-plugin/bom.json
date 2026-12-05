@@ -1,7 +1,7 @@
 {
   "bomFormat" : "CycloneDX",
   "specVersion" : "1.6",
-  "serialNumber" : "urn:uuid:3b6c4467-707a-3863-8556-d630463757fc",
+  "serialNumber" : "urn:uuid:ac6c498f-a8b8-32e4-9a19-6ccdfa6dba8a",
   "version" : 1,
   "metadata" : {
     "lifecycles" : [
@@ -57,11 +57,11 @@
     },
     "component" : {
       "type" : "library",
-      "bom-ref" : "pkg:maven/network.ike.docs/ike-doc-maven-plugin@148?type=maven-plugin",
+      "bom-ref" : "pkg:maven/network.ike.docs/ike-doc-maven-plugin@149?type=maven-plugin",
       "publisher" : "IKE Network",
       "group" : "network.ike.docs",
       "name" : "ike-doc-maven-plugin",
-      "version" : "148",
+      "version" : "149",
       "description" : "Maven plugin (prefix idoc:) driving the IKE documentation pipeline: AsciiDoctorJ rendering, 6 PDF renderer dispatch, SVG/DocBook post-processing, breadcrumb injection, and ike-doc packaging.",
       "licenses" : [
         {
@@ -70,7 +70,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/network.ike.docs/ike-doc-maven-plugin@148?type=maven-plugin",
+      "purl" : "pkg:maven/network.ike.docs/ike-doc-maven-plugin@149?type=maven-plugin",
       "externalReferences" : [
         {
           "type" : "website",
@@ -1455,44 +1455,44 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/org.asciidoctor/asciidoctorj-pdf@2.3.23?type=jar",
+      "bom-ref" : "pkg:maven/org.asciidoctor/asciidoctorj-pdf@2.3.27?type=jar",
       "group" : "org.asciidoctor",
       "name" : "asciidoctorj-pdf",
-      "version" : "2.3.23",
+      "version" : "2.3.27",
       "description" : "AsciidoctorJ PDF bundles the Asciidoctor PDF RubyGem (asciidoctor-pdf) so it can be loaded into the JVM using JRuby.",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "b52b115f18c7a477a4fd4284292560b6"
+          "content" : "474678d586e4e1bda0d8e527f3190add"
         },
         {
           "alg" : "SHA-1",
-          "content" : "269b5e8cbffc8a70d05dace2a0e112dc745e65e8"
+          "content" : "a9074cead19d36761cb4d3164881a7711b539f30"
         },
         {
           "alg" : "SHA-256",
-          "content" : "6a0ca45ed24f2fe328dfd3481797d7ca2ef1d58b60651921fdae7c6b16bd2bb6"
+          "content" : "f7a3d702e7a4bc86d420c7b59a25d81a7e927dea1579a515c5a704341f3b5463"
         },
         {
           "alg" : "SHA-512",
-          "content" : "63760284da6431200a4252187fa030da051f2facc1647d011365aec14273e5c0643a4cf4838f76a9cc622d21fbf34dd53aa9048eec3730e472a5ee0b93d25658"
+          "content" : "54f3ed0f29762da426ac35926c412d29d008de093e339d1fd6c55bfb13744ed0575784c729f6fd183345693378d14955efa9283fcd6ac33a8c309af5d54467bf"
         },
         {
           "alg" : "SHA-384",
-          "content" : "3aabf6b757b6be16ff3dd298997a1504f61e313fa02f43f51bf8ce6a696838ba72aeee2e36d2200e1506abe09ebc21f1"
+          "content" : "fcd844dd1a25269c85f91e0999db86b08e77f270df8ac369bc874e049b7f9b0aec239204c3bc6ef2d85530868c600e28"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "b0cfe1857f7a7c90d9ccdf6c499a20e8ac029c087c1b63a8b9ad82b7f37f9694b6cdd942cfd1490cb40d1d6756a41eaf"
+          "content" : "fd3db37d917e3515ca32e3401d159ce4ead0b5d668bea68121df80991ac62b7aacad49392b01a7d33e9d8cae2f45fbd4"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "04affbd36af08aa921342f1fe77ffb3653a055f435f2a358c285031ddbfed6fc"
+          "content" : "029b34add5360f693cb743ed722233285cf416b73e66dac89d8c8c49069885f2"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "1bc60f4ff06347440e4e9bf1c43edf7b8033d802f0c9d8a1dc882100ca9da1f4e413cbc7c40ec1219aa8c1f1cdf26e39a7701d3b6d961a9ddd85d183b6035380"
+          "content" : "0d27fd02ec378c640bb69e01184af6f714973bde921d355d72209f0126f4e0a9cc860bdff0b6e3c25468b1bfda6935a62efb69ddf2a8af42dd4cbb142a0e00cb"
         }
       ],
       "licenses" : [
@@ -1502,7 +1502,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/org.asciidoctor/asciidoctorj-pdf@2.3.23?type=jar",
+      "purl" : "pkg:maven/org.asciidoctor/asciidoctorj-pdf@2.3.27?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -1520,44 +1520,44 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/org.asciidoctor/asciidoctorj-diagram@2.3.1?type=jar",
+      "bom-ref" : "pkg:maven/org.asciidoctor/asciidoctorj-diagram@3.2.1?type=jar",
       "group" : "org.asciidoctor",
       "name" : "asciidoctorj-diagram",
-      "version" : "2.3.1",
+      "version" : "3.2.1",
       "description" : "AsciidoctorJ Diagram bundles the Asciidoctor Diagram RubyGem (asciidoctor-diagram) so it can be loaded into the JVM using JRuby.",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "84bb4144e4e88dc146999353f21732a2"
+          "content" : "8c0d84c2b7fdeb799dba4d222ffa1544"
         },
         {
           "alg" : "SHA-1",
-          "content" : "8f1cfc6ff2f2118abf0c8e2ae6d2c8d17356667d"
+          "content" : "5cfb6ccc778b321be4a693aaaaae75d494f1245f"
         },
         {
           "alg" : "SHA-256",
-          "content" : "0a333766c28e76fd56612d41a15886b20985644d6618296178ee23ee36315804"
+          "content" : "1e573218d5a4edb8af402af4b634be5e32b50bdd3878bcbcf92bc3ce9ee351ea"
         },
         {
           "alg" : "SHA-512",
-          "content" : "1bba32564997b42f9fa9beb7900ed1990944af4d0bf2a3aaa8ada402ed7245b3be19af9a1e2a79e58eae5509ae338056f8ca23b2a77cc0bef162472ac99e5831"
+          "content" : "76dea5189290d1d4c0908eb80928ab48e7596eaabd5795989d277c6eeb493ecd8055c97860e7973c0dfa2ab6ab75ed6315d73af11ee52c9e8b040a15ae0f4256"
         },
         {
           "alg" : "SHA-384",
-          "content" : "91618804e6aa4b5eed59285d5a6ceb6a77a393d0d41801b5d5b7d36d32c28e1406d355a13a51d270940bca9fd5d2bf73"
+          "content" : "e9de238635360508e8a85801521b60fba92ec5b8a673c16ed4d15a0716f6cea9a80d41bcd2ccd618e4be8242c5ae5ca3"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "b58fc211a3b20179968155d9f9906f872c4f8202e685ca5df24cb9c55de8c8e1eb1adb1f55bcf21abaaf45feef720057"
+          "content" : "af20f94d9d8fac77b7ce7d208e72da1f913011af290903bf95468a958dc4bcda1e76b0a5a869ed4634fbcfc28aad7302"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "3c1a04e51c45f9e74e477df223739d07bc91395b23df2035c94fff4e092305a6"
+          "content" : "112ac3e08a94330c3c738ab75742c4582367355038821c1f7ecdc164cdcf871c"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "6e432d0f4347fee81d7a8e7a565f3e3595305c90b86749ee0e8070314e5485ba708c93d7befe6d48fbbe3e8cb57d45687497289d25599954f777e46345953c87"
+          "content" : "2afa9731b79a9f9725da02b184e9317cb4dc7cd1c93fff0ec9937e833a228c9d4a4362d37f7b4503d9e4cd33cb020a4cbe192cea0434dc889a23a548d5dbfb90"
         }
       ],
       "licenses" : [
@@ -1567,7 +1567,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/org.asciidoctor/asciidoctorj-diagram@2.3.1?type=jar",
+      "purl" : "pkg:maven/org.asciidoctor/asciidoctorj-diagram@3.2.1?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -1585,44 +1585,44 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/org.asciidoctor/asciidoctorj-diagram-plantuml@1.2024.5?type=jar",
+      "bom-ref" : "pkg:maven/org.asciidoctor/asciidoctorj-diagram-plantuml@1.2026.2?type=jar",
       "group" : "org.asciidoctor",
       "name" : "asciidoctorj-diagram-plantuml",
-      "version" : "1.2024.5",
+      "version" : "1.2026.2",
       "description" : "AsciidoctorJ Diagram Plantuml bundles the Asciidoctor Diagram Plantuml RubyGem (asciidoctor-diagram-plantuml) so it can be loaded into the JVM using JRuby.",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "a5cc97c8e022b9f00450fa035c1090cb"
+          "content" : "72d86eb0492805f115ac67420889b038"
         },
         {
           "alg" : "SHA-1",
-          "content" : "3320577772c33e423b7e8798d96c1f6c7b48222a"
+          "content" : "59004e8bdaaedff0d0d71a1d4f2049f0f3e149cf"
         },
         {
           "alg" : "SHA-256",
-          "content" : "3b08ee5fe5565e4fb61c6b8675ee2c4463ff06d77d6416afef0e528e14e97116"
+          "content" : "802abcac3ad7e4a07135346af7950e913831acf3bdc17c83b73a9b75f5e364ad"
         },
         {
           "alg" : "SHA-512",
-          "content" : "a0e9cc29b9a01b103fa6fff9a647b40d0fca14d7b30f931133a9da224b37945a756d1dbdb110a848cf2cca3c54173081411fd80b8232ef0c8d201e31ac8f6eb9"
+          "content" : "8a7f7294078e5979767c14f9569c6f18d9118ce4d1ce01af504976eb736ff53d5f44b839e0873fa36358b90ec769c0578933f87ef12621f89905683c25231b86"
         },
         {
           "alg" : "SHA-384",
-          "content" : "eb751d082634690ae1709b4b8519e7733e141e55efc43966e3aae0b0f229bb66c6852b1e00193c952481b195739cd339"
+          "content" : "d96fdf53c743bec8a112d64c5d74c6f5148c1fbbe70555b014242be7cccff536f0228e283ea0ba5470c58972c3795f74"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "d51812336ffcca0ba6d0eee15c528c39062a41f4d5934869c374d89a6cd3bbc92a19d0ab1d82c68cc55b8ccb426b083a"
+          "content" : "6edc88cde1ac052db36266c6d86b44096589b3566307e3df3e193f3b663c7af6cc576b00746ba1c75447b29c35b0a9cc"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "398503d4321d1954e2432f46db5ed4c9f825d8d940bc496f47a1bed9cef62a91"
+          "content" : "917622667009b392f2a914d5f3b15128ef51eac625f95f0c961f1844cc4aaa13"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "1481939d9edfd60f4320289fc1708c2bff95a24523a6a82fa7098df739543b3530e2210820bffe5064cc20e8a58eaaf804d761d454edb9673226f7ee9fa40b81"
+          "content" : "dfd5804eff02811f89e04de8633b23bc6f5e56a6ea432d382351c2da10046446e75cf54648026a717b1763d4a23a974fe83378dbf78c8ff71b96042d5b14498b"
         }
       ],
       "licenses" : [
@@ -1632,7 +1632,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/org.asciidoctor/asciidoctorj-diagram-plantuml@1.2024.5?type=jar",
+      "purl" : "pkg:maven/org.asciidoctor/asciidoctorj-diagram-plantuml@1.2026.2?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -1650,44 +1650,44 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/org.asciidoctor/asciidoctorj-diagram-batik@1.17?type=jar",
+      "bom-ref" : "pkg:maven/org.asciidoctor/asciidoctorj-diagram-batik@1.19?type=jar",
       "group" : "org.asciidoctor",
       "name" : "asciidoctorj-diagram-batik",
-      "version" : "1.17",
+      "version" : "1.19",
       "description" : "AsciidoctorJ Diagram Batik bundles the Asciidoctor Diagram Batik RubyGem (asciidoctor-diagram-batik) so it can be loaded into the JVM using JRuby.",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "ae4dad7b02af48e91e3f9db3bb03d315"
+          "content" : "2867dc0b93b730b198a186fdbf48033e"
         },
         {
           "alg" : "SHA-1",
-          "content" : "40337f6f02968136fa46bde058a52ec81ba23be0"
+          "content" : "86fe9f7a255ac2dda15885c0b70ae927ff3ae3ba"
         },
         {
           "alg" : "SHA-256",
-          "content" : "2109a77121c9d62af0b4687b0a7eb219c015c574bbd7f4ebec7cce5cd769e026"
+          "content" : "e12c99b9d14e02c6c9cc3f9af7adfa5102c255e341f9aa9c34ab7537e7a38cc5"
         },
         {
           "alg" : "SHA-512",
-          "content" : "22d8106893b87304f8a040c2fac3d14be4f7e641b27e27993dbb50b6e44ffcb8955b81fbf5e235eea43cd519aeb3504171490edb23ceead99a914f135fb6d98b"
+          "content" : "647f3a026bc4a8d1ac37787549bfb67cb626114a7efbd91644e1c44a700bb700e042dd6e4e4de89873af7b3fa0fb77277c58ef4784c8b99c45b4b59310121454"
         },
         {
           "alg" : "SHA-384",
-          "content" : "eb9138b8751a7df9fed527a8967d18ab3429df8cbd052b296408157f5a52dc372d7798e8064a6f014d5f4f46a690dda8"
+          "content" : "cd493de29ae3926ed56b88fd319d2d36ef6fb952464231895e1d296735c937187bbabba33e772e9331d743450c383439"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "c450c536e9496fafe1b80f7214ecb2f5e96eacf93ad99b5863de0a20a953a79a946356b16bb14a60550cf600b58d79c3"
+          "content" : "b5de70105de6558c46a3ebc9b6ca1419cdfa43ef65cb785637f981f1174d8d0f04b79bf2519242cb7361b174833e96df"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "63ddd48af0e2e9f55dee9c764c85f8d1fe1e973b3d488c40619a11579fec40c8"
+          "content" : "aa44be644c8d4bc5a0c4d29a88153a678183e12c27a80b3566fdc47e373fc800"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "4c15f85951676c57a0d183cc6740f82710efc15eb418850530f66c8a7c58b4a8cefaa41b4541a9beb73801b9f25f4b80c4bb20946f089bea3fcc12a638079828"
+          "content" : "2c66a774b6d490931e0a0a095ae573329c85d69abefd2a9fd5b233958d1066353275392e3e27e74fc3b502b4210f468b29377422c976a5053016e9d9c5759ed2"
         }
       ],
       "licenses" : [
@@ -1697,7 +1697,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/org.asciidoctor/asciidoctorj-diagram-batik@1.17?type=jar",
+      "purl" : "pkg:maven/org.asciidoctor/asciidoctorj-diagram-batik@1.19?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -3691,45 +3691,45 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/network.ike.docs/koncept-asciidoc-extension@148?type=jar",
+      "bom-ref" : "pkg:maven/network.ike.docs/koncept-asciidoc-extension@149?type=jar",
       "publisher" : "IKE Network",
       "group" : "network.ike.docs",
       "name" : "koncept-asciidoc-extension",
-      "version" : "148",
+      "version" : "149",
       "description" : "AsciidoctorJ extension providing inline Koncept markup (k:ConceptName[]) with SVG badge rendering and auto-generated Referenced Koncepts glossary with description logic axiom display.",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "1c1e2b94f8786e693333730d1f590f8c"
+          "content" : "80358319376bb0fa98281ced53ee0c07"
         },
         {
           "alg" : "SHA-1",
-          "content" : "faf97ebed9f28557b92a1ff912bed2bbe0d215c8"
+          "content" : "817820a24b5c6e297986e864467b5d0d1c961778"
         },
         {
           "alg" : "SHA-256",
-          "content" : "4621c1f26c079d42db93cbce79668e201378eeaf8b6f912ab67d505260bd3a8c"
+          "content" : "037365df753950719e7e2d09971a9148ec5df78b76d1c44b8d6d710eae963630"
         },
         {
           "alg" : "SHA-512",
-          "content" : "9b27f7b074d9894916b17d5dad8b39406d022dd5ec343a61a0a3ef1d84a4487beb7f5617c5503ac2d7d66ab58b4ccfa1b8e1307d587d02af0a76016b827ff7a3"
+          "content" : "48d6eab8f810c7d2092f0f7daee659980624f4b4461bcb6aff2936b2128fb41acd42ceb12ebb19300d776b6562dd489a7da46481d606c68e5c919edc86b3057f"
         },
         {
           "alg" : "SHA-384",
-          "content" : "9f47b354d8de92557ef2a6be8175731baf26e0a79f2471cfa68db6cda38c8df44bfe7ae711bfb0cdafef90c92d25f041"
+          "content" : "0d314c0b5e7128bb14fec655d538d117e5d7ee2f45ae93dc8585d7356795b4973bfe447d9743cc6e80e6fe22e10a9d02"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "1cf2610ea6edade6230078060d1ea19e3167560ed17fe369c879595c07f1eff760231e7f1e1623a5325489f498669f03"
+          "content" : "5d1652251dffee06cff8b154b1c15e15f48166266ebd37cf8f894a49ba9804ca3816b2fdc11062beabaac84f936c31d9"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "3eb0122ab3f94a0d8c9ab2e5e962a34cff9c8dc109278cdf3a32948e8d8e11ce"
+          "content" : "f80ca3e2616cfb72d3622675b9ba57732c14247b78f758dbf2599938bec5c649"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "df1ea47881816a23313f58c9c4279a5d1e061d9468b26ffa2797b67e85519ee2c53ffd9be9e54996baceb8176977ecb8fbce68052105b64febc347662f5496a9"
+          "content" : "c9a8c77fadf88643c09a7402f0d32d2f4a390bda8c38b702b35679f6f1d153ad26f66a4afeaa80f53ea17d91ee2b83735875b3373fe0ff9b274d5b9d37a4dde3"
         }
       ],
       "licenses" : [
@@ -3739,7 +3739,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/network.ike.docs/koncept-asciidoc-extension@148?type=jar",
+      "purl" : "pkg:maven/network.ike.docs/koncept-asciidoc-extension@149?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -3757,45 +3757,45 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/network.ike.docs/koncept-core@148?type=jar",
+      "bom-ref" : "pkg:maven/network.ike.docs/koncept-core@149?type=jar",
       "publisher" : "IKE Network",
       "group" : "network.ike.docs",
       "name" : "koncept-core",
-      "version" : "148",
+      "version" : "149",
       "description" : "Rendering-agnostic Koncept core (ike-issues#623): the shared, JavaFX-free component-kind scheme (KonceptKind) and the locked stamp-sigil pentagon geometry (StampSigilGeometry), consumed by the koncept AsciiDoc extension and — downstream in the release cascade — by Komet.",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "90fee69c058b401412ba04f4b545e510"
+          "content" : "bc7c5893884f2954f51cccec917e94c3"
         },
         {
           "alg" : "SHA-1",
-          "content" : "0fc055f0e10a1cfb607c0a7e4e5e2bd1b04816f1"
+          "content" : "4995c62dae908dee8aea5c0540f692b336b2b8ab"
         },
         {
           "alg" : "SHA-256",
-          "content" : "eb24c845fc514045a805b72bd895f1fd0e51935e593af98e2bfabd25662e4f28"
+          "content" : "86338f3eb7b5ba773e4075ba475a8b88e77ab82335d91c997f9cf41baca92f8d"
         },
         {
           "alg" : "SHA-512",
-          "content" : "1c14a387f9b08ab42391102d63633c46f77210c81b06578e967c42fdfd162cca4906c250103ff75664be373960170b0872397d185aa577d1b313b4fc77c1d8d3"
+          "content" : "a874b14941d9567a97a111147ca53856ea02e2abe89ffe635f0317b0d0544cf5fbbf5bac130b9185da097df1693d645064b52c8117a4b880e47ac6506b8a5363"
         },
         {
           "alg" : "SHA-384",
-          "content" : "1ab206f20dc57692e4668a7ca20814c5f1ee05c5b06717b1b0e6eb3028ceb961d1219e4ceca696a336469bcb8f267769"
+          "content" : "bf70edd65e982b9c9597dd7af75cb538b6538474918d3ec4fd631ad8a56fc70884b2375a93d7c22c65c2045034efb28d"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "c0163478a37256f6d6bd5f3af1cbf2e4d6c814e8cf3bc64c736776b29d359ad6f98d61bb53b155e3013cad87ebf8737d"
+          "content" : "9574c7762fb7df8eefeed679ef2517237a830f5abc82bf6ceb14efbe89a2bdcd913c9f8799baa02d00231e9dc2c953e2"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "e46fd26a7efad2bc889bcd23bf9a19a60c5a752102c344a77f3f5cc58c1a0b9c"
+          "content" : "a600777189bec12f1d6c2287ae0e64745ddb75a76f0a3572fb0c45414eda4f64"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "9bd4d14eabefc09515583800b88daf15b199a871b2b3bae018025068861bdcf2967cf9546f2205c7ee4ba2acb7aaf8cef3c4391d1362766ad2236a28bc6031a5"
+          "content" : "219db67490dbd74fe3e7132bce7094262ff8c3fbcfa42bad251eb99b2e61fae02b8151f1ae24537bdc32c47c23dfda828652f4f1b75f6bb5f970c56f6d2a587e"
         }
       ],
       "licenses" : [
@@ -3805,7 +3805,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/network.ike.docs/koncept-core@148?type=jar",
+      "purl" : "pkg:maven/network.ike.docs/koncept-core@149?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -3884,45 +3884,45 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/network.ike.docs/typst-asciidoc-converter@148?type=jar",
+      "bom-ref" : "pkg:maven/network.ike.docs/typst-asciidoc-converter@149?type=jar",
       "publisher" : "IKE Network",
       "group" : "network.ike.docs",
       "name" : "typst-asciidoc-converter",
-      "version" : "148",
+      "version" : "149",
       "description" : "AsciidoctorJ converter for the `typst` backend: walks the Asciidoctor AST and emits Typst source (.typ) for the Typst print target (IKE-Network/ike-issues#1307, design topic dev-document-surface-pages). The network.ike.docs.typst package is the seed of the shared Typst writer library (document setup, text escaping) that Komet's block-model writer will consume as well.",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "bae1b82be064d1b7a2d5855188d7c008"
+          "content" : "f00fc81cdb6fef59dded904dd68c3920"
         },
         {
           "alg" : "SHA-1",
-          "content" : "f384233836a6bbeda0e6d35f863a75639f1d0381"
+          "content" : "c094dbb05e575f1d6e68d9458e1219b271f2590c"
         },
         {
           "alg" : "SHA-256",
-          "content" : "60e271cba7abd83bbc3361039e320cf7a0c497d76236475b7d2d8586c236eb2c"
+          "content" : "917e53460f7f40f98fd8b8e0759e3943423bec8bfbda8349593023ee8afd5ddb"
         },
         {
           "alg" : "SHA-512",
-          "content" : "bc3ffc793bd9c8801e7ab7bf496fffc0d71a9d86b52d347dda1b4b5bfbd7925e3bfea127b1bd72bcbf99754094c685a90766a2026b21191132c7c5a82a936827"
+          "content" : "0f7546c9289281020b9dea732e243e20ce4b2d40f9fb5aa0a276e94e97e628449dfe019b587aaaa41989396dfc651bdcdbeff0040c3784f4a00b78a68a1a064a"
         },
         {
           "alg" : "SHA-384",
-          "content" : "8fca824e3b9940c542df8d5aaf17e4fee889f8ffb274189e605ede0036301c8320f709f761def19f34f2ea8d6ef4e2b2"
+          "content" : "d9fb16c0a7418127763cc69e9bdd1d4060f58d4b806dc6ba6c04a3e0624fac8875efba40c4d7ba6f91e5b0a70b126fd0"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "ec769982e47b880f8a92a40acf53d4e81b593716c5745fc350b1a06fafc263cf55c00fe34f9746473c4d65f205bf52a7"
+          "content" : "f53bd6e9014f073a502aade95f634758c64bac9090f1ceda7a34e5c97f00e1eb4291249bc4bc233bff349ee83903ab91"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "e2b3d7e51daf1a6cbd1c4e257a947005539abd927a2bacf399b1ebdb32f8a9a1"
+          "content" : "2b12487500813dd92787c9ab2105f7d11be179edb065f95cdba39427a9e9cafa"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "5be523bc7c9ac28d6cf34feb3aaf406632469c541c76efb946a5e23f04dc64cfd8637eca3a36f73f87f26330aa8251615e085b94fa6860ee2e5d9f79b3bf70d4"
+          "content" : "b81b27595d1b496f25ff5106fa64d2b0a5d0ffcf9beb5a37ae133c9e39415b963e2c895c35289730f08714c23b37964c5194212b277863bd6d559840e2ead396"
         }
       ],
       "licenses" : [
@@ -3932,7 +3932,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/network.ike.docs/typst-asciidoc-converter@148?type=jar",
+      "purl" : "pkg:maven/network.ike.docs/typst-asciidoc-converter@149?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -3950,45 +3950,45 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/network.ike.docs/ike-doc-resources@148?type=jar",
+      "bom-ref" : "pkg:maven/network.ike.docs/ike-doc-resources@149?type=jar",
       "publisher" : "IKE Network",
       "group" : "network.ike.docs",
       "name" : "ike-doc-resources",
-      "version" : "148",
+      "version" : "149",
       "description" : "Shared build resources for the IKE documentation pipeline: assembly descriptors, PDF themes, renderer configurations, SVGO configs, and AsciiDoc shared docinfo.",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "345c1d6b4f0a12ee0929d33dda69c528"
+          "content" : "648d1ab994d3a574750bb115353c7461"
         },
         {
           "alg" : "SHA-1",
-          "content" : "706cf59d3583dd34858a237b9cb4294372c117d5"
+          "content" : "73617a59098bdff1cee3aae16c1384c631055a8f"
         },
         {
           "alg" : "SHA-256",
-          "content" : "a160c2550227061f10c79e5754ca4052482bda27835eff417dff4ccc57d7533b"
+          "content" : "3f08a2aa59b33d9fb9af4ebdf763181868b6280f2830814d9824748ab0456944"
         },
         {
           "alg" : "SHA-512",
-          "content" : "5fce3167b346dd49f6a9ee73a69687ca7e1f056153fa9405fe0e982ae5ab614ee94ec0a1b71e7baee17e4addce65c379668126623fae3c6ee5545cf145282b49"
+          "content" : "540b76f4047d8684d230cd879e0c5d11a862c8d13ae1b128972b2237c85a618a07a19216d5fe4ee03482c4bcdda3c1cdbb0e7805d4b6af14459397f85607f51d"
         },
         {
           "alg" : "SHA-384",
-          "content" : "476301f2bcb4bb01d3a41e87b13c0fa27d0d2da57ab5f4dbd5b7be60416c7f28e793ee4bbc45c716f697b885af27adbd"
+          "content" : "51ab9fb4c0c0cd0a4bee511d98399e250880d103b1b5a90b3e63430f038a0892b1340a9964ab1b0e1e022b8d893634ea"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "78984f59e4c77e63c4f6b957809a30ee5d9821b9ef492d89a75aacf95a768a1ec4af40749d5febe463c10c8d9dc4f473"
+          "content" : "2db8ea9c89c9ecb9cb0782d8e3fe921e06e9305c407fec5bde6a37bf0edd209e40bd8d3d4b5e164c352eea06a9999001"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "693bccf6d19bfac784dcce525d6e3ef33bea1b790de2e070b0c0c1aa863509f1"
+          "content" : "cdd0af51a2a39cb64155c80d991eb8934cdd61bba66824193e66037f0b1ed031"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "f9939d10539de19fd9a049bb146ab5f2c94ef5c2fa881ed2f218be62c56ecd35b5446a20b93d61d59dc123adf60c95cc857c7db0f05680cdc8409ed684c451a5"
+          "content" : "b38e3fb72fbef56a44bef11333c7a38d41deced8f17be0dcd0396674329b14335cb381b3aac0935f6a8cca6cccde41e736e371270eb0a625e639d8f31e25b333"
         }
       ],
       "licenses" : [
@@ -3998,7 +3998,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/network.ike.docs/ike-doc-resources@148?type=jar",
+      "purl" : "pkg:maven/network.ike.docs/ike-doc-resources@149?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -4215,7 +4215,7 @@
   ],
   "dependencies" : [
     {
-      "ref" : "pkg:maven/network.ike.docs/ike-doc-maven-plugin@148?type=maven-plugin",
+      "ref" : "pkg:maven/network.ike.docs/ike-doc-maven-plugin@149?type=maven-plugin",
       "dependsOn" : [
         "pkg:maven/network.ike.tooling/ike-maven-plugin-support@284?type=jar",
         "pkg:maven/network.ike.tooling/ike-build-standards@284?classifier=claude&type=zip",
@@ -4226,12 +4226,14 @@
         "pkg:maven/io.github.java-diff-utils/java-diff-utils@4.12?type=jar",
         "pkg:maven/org.yaml/snakeyaml@2.3?type=jar",
         "pkg:maven/org.asciidoctor/asciidoctorj@3.0.1?type=jar",
-        "pkg:maven/org.asciidoctor/asciidoctorj-pdf@2.3.23?type=jar",
-        "pkg:maven/org.asciidoctor/asciidoctorj-diagram@2.3.1?type=jar",
+        "pkg:maven/org.asciidoctor/asciidoctorj-pdf@2.3.27?type=jar",
+        "pkg:maven/org.asciidoctor/asciidoctorj-diagram@3.2.1?type=jar",
+        "pkg:maven/org.asciidoctor/asciidoctorj-diagram-plantuml@1.2026.2?type=jar",
+        "pkg:maven/org.asciidoctor/asciidoctorj-diagram-ditaamini@1.0.3?type=jar",
         "pkg:maven/org.jruby/jruby@10.0.3.0?type=jar",
-        "pkg:maven/network.ike.docs/koncept-asciidoc-extension@148?type=jar",
-        "pkg:maven/network.ike.docs/typst-asciidoc-converter@148?type=jar",
-        "pkg:maven/network.ike.docs/ike-doc-resources@148?type=jar",
+        "pkg:maven/network.ike.docs/koncept-asciidoc-extension@149?type=jar",
+        "pkg:maven/network.ike.docs/typst-asciidoc-converter@149?type=jar",
+        "pkg:maven/network.ike.docs/ike-doc-resources@149?type=jar",
         "pkg:maven/network.ike/ike-base-parent@15?classifier=site-theme&type=zip",
         "pkg:maven/network.ike.tooling/ike-build-standards@284?classifier=site-theme&type=zip",
         "pkg:maven/network.ike.tooling/ike-build-standards@284?classifier=built-with&type=zip"
@@ -4507,24 +4509,22 @@
       "dependsOn" : [ ]
     },
     {
-      "ref" : "pkg:maven/org.asciidoctor/asciidoctorj-pdf@2.3.23?type=jar",
+      "ref" : "pkg:maven/org.asciidoctor/asciidoctorj-pdf@2.3.27?type=jar",
       "dependsOn" : [ ]
     },
     {
-      "ref" : "pkg:maven/org.asciidoctor/asciidoctorj-diagram@2.3.1?type=jar",
+      "ref" : "pkg:maven/org.asciidoctor/asciidoctorj-diagram@3.2.1?type=jar",
+      "dependsOn" : [ ]
+    },
+    {
+      "ref" : "pkg:maven/org.asciidoctor/asciidoctorj-diagram-plantuml@1.2026.2?type=jar",
       "dependsOn" : [
-        "pkg:maven/org.asciidoctor/asciidoctorj-diagram-plantuml@1.2024.5?type=jar",
-        "pkg:maven/org.asciidoctor/asciidoctorj-diagram-ditaamini@1.0.3?type=jar"
+        "pkg:maven/org.asciidoctor/asciidoctorj-diagram@3.2.1?type=jar",
+        "pkg:maven/org.asciidoctor/asciidoctorj-diagram-batik@1.19?type=jar"
       ]
     },
     {
-      "ref" : "pkg:maven/org.asciidoctor/asciidoctorj-diagram-plantuml@1.2024.5?type=jar",
-      "dependsOn" : [
-        "pkg:maven/org.asciidoctor/asciidoctorj-diagram-batik@1.17?type=jar"
-      ]
-    },
-    {
-      "ref" : "pkg:maven/org.asciidoctor/asciidoctorj-diagram-batik@1.17?type=jar",
+      "ref" : "pkg:maven/org.asciidoctor/asciidoctorj-diagram-batik@1.19?type=jar",
       "dependsOn" : [ ]
     },
     {
@@ -4532,15 +4532,15 @@
       "dependsOn" : [ ]
     },
     {
-      "ref" : "pkg:maven/network.ike.docs/koncept-asciidoc-extension@148?type=jar",
+      "ref" : "pkg:maven/network.ike.docs/koncept-asciidoc-extension@149?type=jar",
       "dependsOn" : [
-        "pkg:maven/network.ike.docs/koncept-core@148?type=jar",
+        "pkg:maven/network.ike.docs/koncept-core@149?type=jar",
         "pkg:maven/org.yaml/snakeyaml@2.3?type=jar",
         "pkg:maven/com.sparrowwallet/toucan@0.9.0?type=jar"
       ]
     },
     {
-      "ref" : "pkg:maven/network.ike.docs/koncept-core@148?type=jar",
+      "ref" : "pkg:maven/network.ike.docs/koncept-core@149?type=jar",
       "dependsOn" : [ ]
     },
     {
@@ -4548,11 +4548,11 @@
       "dependsOn" : [ ]
     },
     {
-      "ref" : "pkg:maven/network.ike.docs/typst-asciidoc-converter@148?type=jar",
+      "ref" : "pkg:maven/network.ike.docs/typst-asciidoc-converter@149?type=jar",
       "dependsOn" : [ ]
     },
     {
-      "ref" : "pkg:maven/network.ike.docs/ike-doc-resources@148?type=jar",
+      "ref" : "pkg:maven/network.ike.docs/ike-doc-resources@149?type=jar",
       "dependsOn" : [ ]
     },
     {
