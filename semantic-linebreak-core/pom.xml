@@ -45,4 +45,22 @@
             <scope>test</scope>
         </dependency>
     </dependencies>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <!-- ike-docs gives javadoc enable-preview for its Java 25 modules. Javadoc accepts preview
+                     features only at the JDK's own release, so for this Java 21 module it stops with "invalid
+                     source release 21 with enable-preview", in the javadoc jar and in the site's javadoc report
+                     alike; the release of ike-docs 148 stopped there. This module uses no preview features. -->
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-javadoc-plugin</artifactId>
+                    <configuration>
+                        <additionalOptions combine.self="override"/>
+                    </configuration>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
 </project>
