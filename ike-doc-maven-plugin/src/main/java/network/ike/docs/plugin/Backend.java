@@ -3,19 +3,19 @@ package network.ike.docs.plugin;
 /**
  * AsciiDoc output backends supported by the {@link AsciidocMojo}.
  *
- * <p>Each backend maps to an AsciidoctorJ backend name and a default
- * output subdirectory under the goal's {@code outputDirectory}.
+ * <p>Each backend maps to an AsciidoctorJ backend name. Which folder an
+ * output is written to is {@link DocOutput}'s.
  */
 public enum Backend {
 
     /** HTML5 — website and CSS-to-PDF renderer input. */
-    HTML("html5", "html"),
+    HTML("html5"),
 
     /** Prawn PDF — direct AsciiDoc-to-PDF via JRuby. */
-    PDF("pdf", "pdf-prawn"),
+    PDF("pdf"),
 
     /** DocBook 5 — intermediate XML for XEP/FOP XSL-FO pipelines. */
-    DOCBOOK("docbook5", "docbook"),
+    DOCBOOK("docbook5"),
 
     /**
      * Typst — {@code .typ} source for the Typst print target, compiled by
@@ -23,14 +23,12 @@ public enum Backend {
      * Converter: {@code network.ike.docs.typst.asciidoc.TypstConverter}
      * (IKE-Network/ike-issues#1307).
      */
-    TYPST("typst", "typst");
+    TYPST("typst");
 
     private final String asciidoctorName;
-    private final String outputSubdir;
 
-    Backend(String asciidoctorName, String outputSubdir) {
+    Backend(String asciidoctorName) {
         this.asciidoctorName = asciidoctorName;
-        this.outputSubdir = outputSubdir;
     }
 
     /**
@@ -40,26 +38,6 @@ public enum Backend {
      */
     public String asciidoctorName() {
         return asciidoctorName;
-    }
-
-    /**
-     * Default output subdirectory under the goal's output root.
-     *
-     * @return subdirectory name (e.g., "html", "pdf-prawn", "docbook")
-     */
-    public String outputSubdir() {
-        return outputSubdir;
-    }
-
-    /**
-     * Whether this backend supports AsciidoctorJ Postprocessor extensions.
-     * The Prawn PDF backend crashes when a Java Postprocessor is registered
-     * (JRuby type conversion error in PostprocessorProxy).
-     *
-     * @return true if postprocessors can be safely registered
-     */
-    public boolean supportsPostprocessor() {
-        return this != PDF;
     }
 
     /**

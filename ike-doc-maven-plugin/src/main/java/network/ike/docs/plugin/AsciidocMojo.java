@@ -1,6 +1,5 @@
 package network.ike.docs.plugin;
 
-import network.ike.docs.koncept.KonceptGlossaryProcessor;
 import network.ike.docs.koncept.KonceptInlineMacro;
 import network.ike.docs.koncept.KonceptTreeBlockProcessor;
 import network.ike.docs.typst.asciidoc.TypstConverter;
@@ -12,44 +11,64 @@ import org.asciidoctor.Asciidoctor;
 import org.asciidoctor.Attributes;
 import org.asciidoctor.AttributesBuilder;
 import org.asciidoctor.Options;
-import org.asciidoctor.OptionsBuilder;
 import org.asciidoctor.SafeMode;
+import org.asciidoctor.extension.ExtensionGroup;
+import org.asciidoctor.extension.Postprocessor;
 import org.asciidoctor.log.LogHandler;
 import org.asciidoctor.log.LogRecord;
 import org.asciidoctor.log.Severity;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.*;
+import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.logging.Handler;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import java.util.Map;
-import java.util.stream.Stream;
 
 /**
  * Generate documentation from AsciiDoc sources using AsciidoctorJ.
  *
- * <p>Replaces asciidoctor-maven-plugin with a single goal that handles
- * multiple backends in one execution. Extensions (Koncept inline macro,
- * glossary postprocessor) are registered programmatically with
- * backend-aware safety — the Prawn PDF backend does not receive
- * postprocessor extensions that would crash JRuby.
+ * <p>Writes the outputs of ike-platform's {@code doc-pipeline} profile, one
+ * conversion each, into the folders the profile's
+ * {@code asciidoctor-maven-plugin} executions wrote, so every step after the
+ * conversion reads what it read before (IKE-Network/ike-issues#1440):
+ * {@code html}, {@code html-single}, {@code pdf-prawn},
+ * {@code pdf-html-prince}, {@code pdf-html-ah}, {@code pdf-html-weasyprint},
+ * {@code docbook-xep} and {@code docbook-fop}, each switched by the same
+ * {@code ike.skip.*} property with the same default. A ninth output,
+ * {@code typst}, is this goal's own.
  *
- * <p>Output validation is built in: unresolved attributes, missing
- * includes, broken cross-references, and missing images are detected
- * and optionally fail the build.
+ * <p>Each output converts the documents of the source directory (or the
+ * source document alone, for {@code html-single} and {@code pdf-prawn}),
+ * copies the source directory's other files beside them, and gets the
+ * attributes {@link AsciidocAttributeSet} builds. The Koncept extensions
+ * register through their service file, once for the whole run; the two
+ * postprocessors, {@code KonceptGlossaryProcessor} and
+ * {@code EmptyParagraphPostprocessor}, register in an extension group for
+ * each output that runs them and leave with it, so no later output loses a
+ * block extension.
+ *
+ * <p>The outputs are checked for unresolved attributes, missing includes,
+ * broken cross-references and missing images; the findings are reported, and
+ * fail the build only in strict mode.
  *
  * <p>Usage:
  * <pre>{@code
  * <execution>
  *     <id>generate-docs</id>
+ *     <phase>prepare-package</phase>
  *     <goals><goal>asciidoc</goal></goals>
  *     <configuration>
- *         <skipHtml>false</skipHtml>
- *         <skipPrawn>false</skipPrawn>
- *         <validate>true</validate>
+ *         <sourceDocumentName>index.adoc</sourceDocumentName>
+ *         <attributes>
+ *             <icons>font</icons>
+ *         </attributes>
  *     </configuration>
  * </execution>
  * }</pre>
@@ -60,12 +79,24 @@ public class AsciidocMojo implements org.apache.maven.api.plugin.Mojo {
 
     @org.apache.maven.api.di.Inject
     private org.apache.maven.api.plugin.Log log;
+
     /**
      * Access the Maven logger.
-     *
      * @return the logger
      */
     protected org.apache.maven.api.plugin.Log getLog() { return log; }
+
+    /** The project, for its properties: each becomes an attribute. */
+    @org.apache.maven.api.di.Inject
+    private org.apache.maven.api.Project project;
+
+    /**
+     * The session, for the project's live properties, which include those a
+     * goal earlier in the build set, such as {@code adoc} and {@code topics}
+     * from {@code ike:adoc-union}.
+     */
+    @org.apache.maven.api.di.Inject
+    private org.apache.maven.api.Session session;
 
     // ── Source / output ───────────────────────────────────────────────
 
@@ -74,15 +105,19 @@ public class AsciidocMojo implements org.apache.maven.api.plugin.Mojo {
                defaultValue = "${project.basedir}/src/docs/asciidoc")
     File sourceDirectory;
 
-    /** Root output directory. Backends write to subdirectories. */
+    /**
+     * Root output directory. Each output writes to its own folder below it,
+     * as ike-platform's {@code asciidoc.output.directory} did.
+     */
     @Parameter(property = "ike.asciidoc.outputDirectory",
-               defaultValue = "${project.build.directory}/ike-doc")
+               defaultValue = "${project.build.directory}/generated-docs")
     File outputDirectory;
 
     /**
-     * Source document name (e.g., {@code index.adoc}).
-     * When set, only this file is converted. When null, all .adoc files
-     * in the source directory are converted.
+     * Source document name (e.g., {@code index.adoc}). When set,
+     * {@code html-single} and {@code pdf-prawn} convert this document alone,
+     * and the other outputs every document. When not set, every output
+     * converts every document.
      */
     @Parameter(property = "ike.asciidoc.sourceDocumentName")
     String sourceDocumentName;
@@ -92,27 +127,43 @@ public class AsciidocMojo implements org.apache.maven.api.plugin.Mojo {
                defaultValue = "${project.basedir}/src/docs/asciidoc")
     File baseDir;
 
-    // ── Backend skip flags ────────────────────────────────────────────
+    // ── Output switches (ike-platform's properties and defaults) ──────
 
     /** Skip all execution. */
     @Parameter(property = "ike.asciidoc.skip", defaultValue = "false")
     boolean skip;
 
-    /** Skip HTML5 backend. */
+    /** Skip the browser HTML, {@code html}. */
     @Parameter(property = "ike.skip.html", defaultValue = "false")
     boolean skipHtml;
 
-    /** Skip single-file HTML generation. */
-    @Parameter(property = "ike.skip.html-single", defaultValue = "true")
+    /** Skip the single-file HTML, {@code html-single}. */
+    @Parameter(property = "ike.skip.html-single", defaultValue = "false")
     boolean skipHtmlSingle;
 
-    /** Skip Prawn PDF backend. */
+    /** Skip the PDF by Prawn, {@code pdf-prawn}. */
     @Parameter(property = "ike.skip.prawn", defaultValue = "true")
     boolean skipPrawn;
 
-    /** Skip DocBook 5 backend. */
-    @Parameter(property = "ike.skip.docbook", defaultValue = "true")
-    boolean skipDocbook;
+    /** Skip the print HTML for Prince, {@code pdf-html-prince}. */
+    @Parameter(property = "ike.skip.prince", defaultValue = "false")
+    boolean skipPrince;
+
+    /** Skip the print HTML for Antenna House, {@code pdf-html-ah}. */
+    @Parameter(property = "ike.skip.ah", defaultValue = "true")
+    boolean skipAh;
+
+    /** Skip the print HTML for WeasyPrint, {@code pdf-html-weasyprint}. */
+    @Parameter(property = "ike.skip.weasyprint", defaultValue = "true")
+    boolean skipWeasyprint;
+
+    /** Skip the DocBook for XEP, {@code docbook-xep}. */
+    @Parameter(property = "ike.skip.xep", defaultValue = "true")
+    boolean skipXep;
+
+    /** Skip the DocBook for FOP, {@code docbook-fop}. */
+    @Parameter(property = "ike.skip.fop", defaultValue = "true")
+    boolean skipFop;
 
     /**
      * Skip the Typst backend ({@code .typ} source for {@code typst compile}).
@@ -132,11 +183,11 @@ public class AsciidocMojo implements org.apache.maven.api.plugin.Mojo {
 
     // ── HTML options ──────────────────────────────────────────────────
 
-    /** TOC placement for HTML output. */
-    @Parameter(property = "ike.asciidoc.htmlToc", defaultValue = "auto")
+    /** Table of contents placement of {@code html} and {@code html-single}. */
+    @Parameter(property = "ike.asciidoc.htmlToc", defaultValue = "left")
     String htmlToc;
 
-    /** TOC depth for HTML output. */
+    /** Table of contents depth of every HTML output. */
     @Parameter(property = "ike.asciidoc.htmlTocLevels", defaultValue = "3")
     int htmlTocLevels;
 
@@ -172,13 +223,6 @@ public class AsciidocMojo implements org.apache.maven.api.plugin.Mojo {
     @Parameter
     List<String> requires = List.of("asciidoctor-diagram");
 
-    // ── Document naming ───────────────────────────────────────────────
-
-    /** Output document base name. */
-    @Parameter(property = "ike.document.name",
-               defaultValue = "${project.artifactId}")
-    String documentName;
-
     // ── Project attributes (injected by Maven) ────────────────────────
 
     @Parameter(defaultValue = "${project.version}", readonly = true)
@@ -189,7 +233,7 @@ public class AsciidocMojo implements org.apache.maven.api.plugin.Mojo {
 
     // ── Validation ────────────────────────────────────────────────────
 
-    /** Validate output for unresolved attributes, broken xrefs, etc. */
+    /** Check the outputs for unresolved includes, broken cross references and missing images. */
     @Parameter(property = "ike.asciidoc.validate", defaultValue = "true")
     boolean validate;
 
@@ -209,7 +253,11 @@ public class AsciidocMojo implements org.apache.maven.api.plugin.Mojo {
 
     // ── Additional attributes from POM ────────────────────────────────
 
-    /** Additional AsciiDoc attributes merged with defaults. */
+    /**
+     * AsciiDoc attributes, over the shared ones and the project properties.
+     * An empty value or {@code true} sets an attribute, {@code false} unsets
+     * it, as {@code asciidoctor-maven-plugin} read them.
+     */
     @Parameter
     Map<String, String> attributes;
 
@@ -219,12 +267,19 @@ public class AsciidocMojo implements org.apache.maven.api.plugin.Mojo {
     @Override
     public void execute() throws MojoException {
         if (skip) {
-            getLog().info("ike:asciidoc skipped");
+            getLog().info("ike:asciidoc: skipped");
             return;
         }
+
         if (!sourceDirectory.isDirectory()) {
             getLog().info("ike:asciidoc: source directory does not exist, skipping — "
                     + sourceDirectory);
+            return;
+        }
+
+        Set<DocOutput> outputs = enabledOutputs();
+        if (outputs.isEmpty()) {
+            getLog().info("ike:asciidoc: every output is switched off");
             return;
         }
 
@@ -241,244 +296,238 @@ public class AsciidocMojo implements org.apache.maven.api.plugin.Mojo {
 
         try (Asciidoctor asciidoctor = Asciidoctor.Factory.create()) {
             // Route AsciidoctorJ log messages through Maven's logger
-            asciidoctor.registerLogHandler(new MavenLogHandler(getLog()));
+            MavenLogHandler logHandler = new MavenLogHandler(getLog());
+            asciidoctor.registerLogHandler(logHandler);
 
             // Require Ruby libraries (e.g., asciidoctor-diagram)
             if (requires != null && !requires.isEmpty()) {
                 asciidoctor.requireLibrary(requires.toArray(new String[0]));
             }
 
-            // Register Koncept inline macro (safe for all backends)
+            // The Koncept extensions register through their service file when
+            // Asciidoctor is created. These three are registered here as well,
+            // so the goal does not depend on ServiceLoader visibility inside
+            // the plugin realm. They stay for the whole run.
             asciidoctor.javaExtensionRegistry()
                     .inlineMacro(KonceptInlineMacro.class);
-
-            // The typst backend's converter (also discoverable through its SPI
-            // registration; registered here so the goal does not depend on
-            // ServiceLoader visibility inside the plugin realm).
             asciidoctor.javaConverterRegistry().register(TypstConverter.class);
-
-            // Register the [koncept-tree] block (indented Koncept chips; IKE-Network/ike-issues#827).
-            // Safe for all backends — declines to a literal block outside the html5 family.
+            // The [koncept-tree] block (indented Koncept chips;
+            // IKE-Network/ike-issues#827). Declines to a literal block outside
+            // the html5 family.
             asciidoctor.javaExtensionRegistry()
                     .block(KonceptTreeBlockProcessor.class);
 
-            // Convert each enabled backend
             boolean hadErrors = false;
-            if (!skipHtml) {
-                hadErrors |= !tryConvert(asciidoctor, Backend.HTML, false);
-            }
-            if (!skipHtmlSingle) {
-                hadErrors |= !tryConvert(asciidoctor, Backend.HTML, true);
-            }
-            if (!skipPrawn) {
-                hadErrors |= !tryConvert(asciidoctor, Backend.PDF, false);
-            }
-            if (!skipDocbook) {
-                hadErrors |= !tryConvert(asciidoctor, Backend.DOCBOOK, false);
-            }
-            if (!skipTypst) {
-                hadErrors |= !tryConvert(asciidoctor, Backend.TYPST, false);
+            for (DocOutput output : outputs) {
+                hadErrors |= !tryConvert(asciidoctor, output, logHandler);
             }
             if (hadErrors && strict) {
                 throw new MojoException(
-                        "ike:asciidoc: one or more backends failed (strict mode)");
+                        "ike:asciidoc: one or more outputs failed (strict mode)");
             }
         }
 
-        // Validate outputs
         if (validate) {
-            validateOutputs();
+            validateOutputs(outputs);
         }
     }
 
     /**
-     * Attempt a backend conversion, logging errors instead of failing.
+     * The outputs whose switch is on, in the order the profile ran them.
      *
-     * @return true if conversion succeeded, false on error
+     * @return the outputs to write
      */
-    private boolean tryConvert(Asciidoctor asciidoctor, Backend backend, boolean singleFile) {
+    Set<DocOutput> enabledOutputs() {
+        Set<DocOutput> outputs = EnumSet.noneOf(DocOutput.class);
+        for (DocOutput output : DocOutput.values()) {
+            boolean skipped = switch (output) {
+                case HTML -> skipHtml;
+                case HTML_SINGLE -> skipHtmlSingle;
+                case PRAWN -> skipPrawn;
+                case PRINT_HTML_PRINCE -> skipPrince;
+                case PRINT_HTML_AH -> skipAh;
+                case PRINT_HTML_WEASYPRINT -> skipWeasyprint;
+                case DOCBOOK_XEP -> skipXep;
+                case DOCBOOK_FOP -> skipFop;
+                case TYPST -> skipTypst;
+            };
+            if (!skipped) {
+                outputs.add(output);
+            }
+        }
+        return outputs;
+    }
+
+    /**
+     * Attempt one output, logging a failure instead of throwing it. The
+     * failure is a warning unless strict mode fails the build for it, so a
+     * build that passes shows no errors.
+     *
+     * @return true if the conversion succeeded, false on error
+     */
+    private boolean tryConvert(Asciidoctor asciidoctor, DocOutput output,
+                               MavenLogHandler logHandler) {
         try {
-            convertBackend(asciidoctor, backend, singleFile);
+            convert(asciidoctor, output, logHandler);
             return true;
         } catch (MojoException e) {
             Throwable cause = e.getCause() != null ? e.getCause() : e;
-            getLog().error("ike:asciidoc: " + backend + " conversion failed — "
-                    + e.getMessage() + (cause != e ? " (" + cause + ")" : ""));
-            getLog().debug("ike:asciidoc: " + backend + " conversion failure", cause);
+            String message = "ike:asciidoc: " + output.folder() + " conversion failed — "
+                    + e.getMessage() + (cause != e ? " (" + cause + ")" : "");
+            if (strict) {
+                getLog().error(message);
+            } else {
+                getLog().warn(message);
+            }
+            getLog().debug("ike:asciidoc: " + output.folder() + " conversion failure", cause);
             return false;
         }
     }
 
     /**
-     * Convert AsciiDoc sources for a single backend.
+     * Write one output: copy the resources, then convert its documents with
+     * its postprocessors registered for this output alone.
      *
      * @param asciidoctor the AsciidoctorJ instance
-     * @param backend     target backend
-     * @param singleFile  if true, generate single-file HTML (data-uri)
+     * @param output      the output
+     * @param logHandler  told which document is being converted
      */
-    private void convertBackend(Asciidoctor asciidoctor, Backend backend, boolean singleFile)
+    private void convert(Asciidoctor asciidoctor, DocOutput output, MavenLogHandler logHandler)
             throws MojoException {
-
-        File outDir;
-        if (!standalone && backend == Backend.HTML && !singleFile) {
-            // Embedded mode: write directly to outputDirectory for Doxia integration
-            outDir = outputDirectory;
-        } else {
-            String subdir = singleFile ? "html-single" : backend.outputSubdir();
-            outDir = new File(outputDirectory, subdir);
-        }
+        File outDir = outputFolder(output);
         outDir.mkdirs();
 
-        getLog().info("  backend: " + backend.asciidoctorName()
-                + (singleFile ? " (single-file)" : "")
-                + " → " + outDir);
+        getLog().info("  output: " + output.folder() + " (" + output.backend().asciidoctorName()
+                + ") → " + outDir);
 
-        // Register/unregister postprocessor per backend
-        if (backend.supportsPostprocessor()) {
-            asciidoctor.javaExtensionRegistry()
-                    .postprocessor(KonceptGlossaryProcessor.class);
+        ExtensionGroup postprocessors = null;
+        if (!output.postprocessors().isEmpty()) {
+            postprocessors = asciidoctor.createGroup();
+            for (Class<? extends Postprocessor> postprocessor : output.postprocessors()) {
+                postprocessors.postprocessor(postprocessor);
+            }
+            postprocessors.register();
         }
 
         try {
-            Attributes attrs = buildAttributes(backend, singleFile);
-            Options options = buildOptions(backend, outDir, attrs, singleFile);
-
-            if (sourceDocumentName != null && (singleFile || backend == Backend.PDF)) {
-                // Single document conversion
-                File sourceFile = new File(sourceDirectory, sourceDocumentName);
-                if (!sourceFile.isFile()) {
-                    throw new MojoException(
-                            "Source document not found: " + sourceFile);
-                }
-                asciidoctor.convertFile(sourceFile, options);
-            } else {
-                // Convert all .adoc files in source directory
-                List<File> sourceFiles = scanAsciiDocFiles(sourceDirectory.toPath());
-                for (File src : sourceFiles) {
-                    asciidoctor.convertFile(src, options);
-                }
+            AsciidocSources.copyResources(sourceDirectory.toPath(), outDir.toPath());
+            Options options = buildOptions(output, outDir, buildAttributes(output));
+            List<File> sources = sourcesOf(output);
+            warnOfOverwrites(output, sources);
+            for (File source : sources) {
+                logHandler.converting(documentName(source.toPath()));
+                asciidoctor.convertFile(source, options);
             }
             // Embedded mode: rename .html → .xhtml for Doxia XHTML parser
-            if (!standalone && backend == Backend.HTML && !singleFile) {
+            if (!standalone && output == DocOutput.HTML) {
                 renameHtmlToXhtml(outDir);
             }
         } catch (MojoException e) {
             throw e;
+        } catch (UncheckedIOException e) {
+            throw new MojoException("Resources not copied for " + output.folder(), e);
         } catch (Exception e) {
             throw new MojoException(
-                    "AsciidoctorJ conversion failed for backend " + backend, e);
+                    "AsciidoctorJ conversion failed for " + output.folder(), e);
         } finally {
-            // Unregister postprocessor to prevent it from running on next backend
-            if (backend.supportsPostprocessor()) {
-                asciidoctor.unregisterAllExtensions();
-                // Re-register the inline macro (unregisterAll removes everything)
-                asciidoctor.javaExtensionRegistry()
-                        .inlineMacro(KonceptInlineMacro.class);
+            logHandler.converting(null);
+            if (postprocessors != null) {
+                postprocessors.unregister();
             }
         }
     }
 
     /**
-     * Build the AsciiDoc attributes for a given backend.
+     * Warn of each document written over an earlier one of the same name in
+     * this output's flat folder, as {@code asciidoctor-maven-plugin} did.
      */
-    private Attributes buildAttributes(Backend backend, boolean singleFile) {
-        AttributesBuilder ab = Attributes.builder();
-
-        // Common attributes
-        ab.attribute("project-version", projectVersion);
-        ab.attribute("project-name", projectName);
-        ab.attribute("source-highlighter", "coderay");
-        ab.attribute("coderay-linenums-mode", "table");
-        ab.attribute("icons", "font");
-        ab.attribute("sectanchors", "true");
-        ab.attribute("idprefix", "");
-        ab.attribute("idseparator", "-");
-        ab.attribute("allow-uri-read", "true");
-
-        // Diagram attributes
-        ab.attribute("diagram-server-url", diagramServerUrl);
-        ab.attribute("diagram-server-type", "kroki_io");
-        ab.attribute("diagram-format", "svg");
-        ab.attribute("diagram-svg-type", "inline");
-        // Disable PlantUML preprocessing — requires a companion service
-        // (/plantumlpreprocessor) that self-hosted Kroki typically lacks.
-        // Preprocessing is only needed for !include directives; standard
-        // PlantUML renders fine without it.
-        ab.attribute("plantuml-preprocess", "false");
-        // Also set the non-prefixed form (block-level attribute override)
-        ab.attribute("preprocess", "false");
-
-        // Generated sources directory
-        ab.attribute("generated",
-                new File(outputDirectory.getParentFile(), "generated-sources/asciidoc")
-                        .getAbsolutePath());
-        ab.attribute("resources",
-                new File(sourceDirectory.getParentFile(), "resources").getAbsolutePath());
-
-        // Backend-specific attributes
-        switch (backend) {
-            case HTML -> {
-                ab.attribute("toc", htmlToc);
-                ab.attribute("toclevels", String.valueOf(htmlTocLevels));
-                ab.linkCss(false);
-                if (sharedAsciidocDir.isDirectory()) {
-                    ab.attribute("docinfodir", sharedAsciidocDir.getAbsolutePath());
-                    ab.attribute("docinfo", "shared");
-                }
-                ab.attribute("ike-pdf-renderer", "html5");
-                if (singleFile) {
-                    ab.dataUri(true);
-                }
-            }
-            case PDF -> {
-                ab.attribute("pdf-themesdir", pdfThemeDir.getAbsolutePath());
-                ab.attribute("pdf-theme", pdfTheme);
-                ab.attribute("pdf-fontsdir", pdfFontsDir.getAbsolutePath());
-                ab.attribute("media", "prepress");
-                ab.attribute("optimize", "true");
-                ab.attribute("ike-pdf-renderer", "prawn");
-            }
-            case DOCBOOK -> {
-                ab.attribute("doctype", "book");
-                ab.attribute("ike-pdf-renderer", "docbook");
-            }
-            case TYPST -> {
-                ab.attribute("ike-pdf-renderer", "typst");
-                File root = typstRoot != null ? typstRoot : sourceDirectory.getAbsoluteFile();
-                ab.attribute("typst-root", root.getAbsolutePath());
-            }
+    private void warnOfOverwrites(DocOutput output, List<File> sources) {
+        List<Path> documents = sources.stream().map(File::toPath).toList();
+        for (AsciidocSources.Overwrite overwrite : AsciidocSources.overwrites(documents)) {
+            getLog().warn(output.folder() + ": " + documentName(overwrite.later())
+                    + " is written over " + documentName(overwrite.earlier())
+                    + ", which has the same name");
         }
+    }
 
-        // Merge user-provided attributes (override defaults)
-        if (attributes != null) {
-            attributes.forEach(ab::attribute);
-        }
-
-        return ab.build();
+    /** A document's path below the source directory, as messages name it. */
+    private String documentName(Path document) {
+        Path root = sourceDirectory.toPath().toAbsolutePath().normalize();
+        Path path = document.toAbsolutePath().normalize();
+        return path.startsWith(root)
+                ? root.relativize(path).toString().replace(File.separatorChar, '/')
+                : path.toString();
     }
 
     /**
-     * Build AsciidoctorJ Options for a given backend and output directory.
+     * The folder an output is written to. In embedded mode the browser HTML
+     * goes straight into the output directory, for the Doxia site.
      */
-    private Options buildOptions(Backend backend, File outDir,
-                                 Attributes attrs, boolean singleFile) {
-        OptionsBuilder builder = Options.builder()
-                .backend(backend.asciidoctorName())
+    private File outputFolder(DocOutput output) {
+        if (!standalone && output == DocOutput.HTML) {
+            return outputDirectory;
+        }
+        return new File(outputDirectory, output.folder());
+    }
+
+    /** The documents an output converts. */
+    private List<File> sourcesOf(DocOutput output) throws MojoException {
+        if (sourceDocumentName != null && output.sourceDocumentOnly()) {
+            File sourceFile = new File(sourceDirectory, sourceDocumentName);
+            if (!sourceFile.isFile()) {
+                throw new MojoException("Source document not found: " + sourceFile);
+            }
+            return List.of(sourceFile);
+        }
+        try {
+            return AsciidocSources.documents(sourceDirectory.toPath()).stream()
+                    .map(Path::toFile)
+                    .toList();
+        } catch (UncheckedIOException e) {
+            throw new MojoException("Could not read " + sourceDirectory, e);
+        }
+    }
+
+    /** The attributes of one output; see {@link AsciidocAttributeSet}. */
+    private Attributes buildAttributes(DocOutput output) {
+        AsciidocAttributeSet.Settings settings = new AsciidocAttributeSet.Settings(
+                projectVersion, projectName, sourceDirectory, outputDirectory,
+                sharedAsciidocDir, diagramServerUrl, htmlToc, htmlTocLevels,
+                pdfThemeDir, pdfTheme, pdfFontsDir,
+                typstRoot != null ? typstRoot : sourceDirectory.getAbsoluteFile(),
+                projectProperties(),
+                attributes);
+        AttributesBuilder builder = Attributes.builder();
+        AsciidocAttributeSet.forOutput(output, settings).forEach(builder::attribute);
+        return builder.build();
+    }
+
+    /**
+     * The project's properties as they stand now, with those set during the
+     * build, as {@code asciidoctor-maven-plugin} read them.
+     */
+    private Map<String, String> projectProperties() {
+        if (project == null) {
+            return Map.of();
+        }
+        if (session == null) {
+            return project.getModel().getProperties();
+        }
+        return session.getService(org.apache.maven.api.services.ProjectManager.class)
+                .getProperties(project);
+    }
+
+    /** The options of one output: each document is written under its own name. */
+    private Options buildOptions(DocOutput output, File outDir, Attributes attrs) {
+        return Options.builder()
+                .backend(output.backend().asciidoctorName())
                 .toDir(outDir)
                 .safe(SafeMode.UNSAFE)
                 .mkDirs(true)
                 .standalone(standalone)
                 .baseDir(baseDir)
-                .attributes(attrs);
-
-        // For single-document modes, name the output using documentName
-        // (e.g., "example-project.html" instead of "index.html")
-        if (sourceDocumentName != null && (singleFile || backend == Backend.PDF)) {
-            builder.toFile(new File(outDir,
-                    documentName + "." + outputExtension(backend)));
-        }
-
-        return builder.build();
+                .attributes(attrs)
+                .build();
     }
 
     /** HTML void elements that must be self-closed for XHTML compliance. */
@@ -544,35 +593,20 @@ public class AsciidocMojo implements org.apache.maven.api.plugin.Mojo {
                 .replace('-', ' ').replace('_', ' ');
     }
 
-    private String outputExtension(Backend backend) {
-        return switch (backend) {
-            case HTML -> "html";
-            case PDF -> "pdf";
-            case DOCBOOK -> "xml";
-            case TYPST -> "typ";
-        };
-    }
-
     /**
-     * Run output validation on all generated directories.
+     * Check the written outputs and report what the checks find, as
+     * warnings. The findings fail the build only in strict mode, and only
+     * then are those that fail it logged as errors, so a build that passes
+     * shows no errors (KEC, IKE-Network/ike-issues#1440).
      */
-    private void validateOutputs() throws MojoException {
+    private void validateOutputs(Set<DocOutput> outputs) throws MojoException {
         OutputValidator validator = new OutputValidator();
-        List<OutputValidator.Issue> allIssues = new java.util.ArrayList<>();
+        List<OutputValidator.Issue> allIssues = new ArrayList<>();
 
-        for (Backend backend : Backend.values()) {
-            boolean shouldCheck = switch (backend) {
-                case HTML -> !skipHtml;
-                case PDF -> !skipPrawn;
-                case DOCBOOK -> !skipDocbook;
-                case TYPST -> !skipTypst;
-            };
-            if (!shouldCheck) continue;
-
-            Path dir = outputDirectory.toPath().resolve(backend.outputSubdir());
+        for (DocOutput output : outputs) {
+            Path dir = outputFolder(output).toPath();
             try {
-                List<OutputValidator.Issue> issues = validator.validate(dir, backend);
-                allIssues.addAll(issues);
+                allIssues.addAll(validator.validate(dir, output.backend()));
             } catch (IOException e) {
                 getLog().warn("Validation failed for " + dir + ": " + e.getMessage());
             }
@@ -582,19 +616,17 @@ public class AsciidocMojo implements org.apache.maven.api.plugin.Mojo {
             long errors = allIssues.stream()
                     .filter(i -> i.severity() == OutputValidator.Severity.ERROR)
                     .count();
-            long warnings = allIssues.stream()
-                    .filter(i -> i.severity() == OutputValidator.Severity.WARNING)
-                    .count();
 
             for (OutputValidator.Issue issue : allIssues) {
-                if (issue.severity() == OutputValidator.Severity.ERROR) {
+                if (strict && issue.severity() == OutputValidator.Severity.ERROR) {
                     getLog().error(issue.toString());
                 } else {
                     getLog().warn(issue.toString());
                 }
             }
 
-            getLog().info("Validation: " + errors + " error(s), " + warnings + " warning(s)");
+            getLog().info("Validation: " + allIssues.size() + " finding(s), "
+                    + errors + " of them would fail a strict build");
 
             if (strict && errors > 0) {
                 throw new MojoException(
@@ -608,17 +640,32 @@ public class AsciidocMojo implements org.apache.maven.api.plugin.Mojo {
     // ── Log handler ────────────────────────────────────────────────
 
     /**
-     * Routes AsciidoctorJ log messages through Maven's logger with
-     * proper severity mapping. Eliminates the raw
-     * {@code [WARNING] [stderr] SEVERE:} output from JRuby.
+     * Routes AsciidoctorJ log messages through Maven's logger. Eliminates the
+     * raw {@code [WARNING] [stderr] SEVERE:} output from JRuby.
+     *
+     * <p>Asciidoctor's warnings and errors are Maven warnings: they never
+     * fail the build, so a build that passes shows no errors (KEC,
+     * IKE-Network/ike-issues#1440). {@code asciidoctor-maven-plugin} logged
+     * them at INFO. A message Asciidoctor gives no place in a source file
+     * names the document being converted.
      */
     static class MavenLogHandler implements LogHandler {
 
         private final Log log;
         private final java.util.Set<String> seen = new java.util.HashSet<>();
+        private volatile String document;
 
         MavenLogHandler(Log log) {
             this.log = log;
+        }
+
+        /**
+         * The document being converted, named in a message that has no place.
+         *
+         * @param document the document's name, or null between documents
+         */
+        void converting(String document) {
+            this.document = document;
         }
 
         @Override
@@ -630,6 +677,8 @@ public class AsciidocMojo implements org.apache.maven.api.plugin.Mojo {
                     source += ":" + record.getCursor().getLineNumber();
                 }
                 source += " — ";
+            } else if (document != null) {
+                source = document + " — ";
             }
             String msg = source + record.getMessage();
 
@@ -638,44 +687,14 @@ public class AsciidocMojo implements org.apache.maven.api.plugin.Mojo {
             if (!seen.add(key)) return;
 
             Severity severity = record.getSeverity();
-            if (severity == Severity.ERROR || severity == Severity.FATAL) {
-                log.error(msg);
-            } else if (severity == Severity.WARN) {
+            if (severity == Severity.ERROR || severity == Severity.FATAL
+                    || severity == Severity.WARN) {
                 log.warn(msg);
             } else if (severity == Severity.INFO) {
                 log.info(msg);
             } else {
                 log.debug(msg);
             }
-        }
-    }
-
-    // ── File scanning ───────────────────────────────────────────────
-
-    /**
-     * Scan a directory for .adoc files, excluding partials (files whose
-     * name starts with underscore) and files in underscore-prefixed
-     * directories.
-     *
-     * @param root the directory to scan
-     * @return list of .adoc files
-     */
-    static List<File> scanAsciiDocFiles(Path root) {
-        try (Stream<Path> stream = Files.walk(root)) {
-            return stream
-                    .filter(p -> p.toString().endsWith(".adoc"))
-                    .filter(p -> !p.getFileName().toString().startsWith("_"))
-                    .filter(p -> {
-                        // Exclude files in _partial directories
-                        for (Path part : root.relativize(p)) {
-                            if (part.toString().startsWith("_")) return false;
-                        }
-                        return true;
-                    })
-                    .map(Path::toFile)
-                    .toList();
-        } catch (IOException e) {
-            throw new RuntimeException("Failed to scan " + root, e);
         }
     }
 }

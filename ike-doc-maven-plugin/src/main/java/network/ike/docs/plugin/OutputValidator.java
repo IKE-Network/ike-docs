@@ -11,18 +11,21 @@ import java.util.regex.Pattern;
 /**
  * Scans generated AsciiDoc output for common conversion problems.
  *
- * <p>Detects unresolved attributes, missing includes, broken cross-references,
- * and missing images. Results are returned as a list of {@link Issue} records
- * for the caller to log or fail the build.
+ * <p>Detects missing includes, broken cross-references and missing images.
+ * Results are returned as a list of {@link Issue} records for the caller to
+ * log or fail the build.
+ *
+ * <p>It does not look for unresolved attribute references. Read from the
+ * finished output, {@code {name}} cannot be told from an example of the
+ * syntax in a listing or in prose, and on five IKE documents 38 of 56 such
+ * findings were examples (IKE-Network/ike-issues#1440). Asciidoctor reports
+ * a reference to an attribute that has no value itself, under
+ * {@code attribute-missing=warn}, which {@link AsciidocAttributeSet} sets.
  */
 public class OutputValidator {
 
     /** Creates a new output validator. */
     public OutputValidator() {}
-
-    /** Unresolved attribute reference: {some-attribute} in output text. */
-    private static final Pattern UNRESOLVED_ATTR =
-            Pattern.compile("\\{[a-zA-Z][a-zA-Z0-9_-]*\\}");
 
     /** AsciidoctorJ's marker for a missing include directive. */
     private static final String UNRESOLVED_INCLUDE = "Unresolved directive in";
@@ -38,7 +41,7 @@ public class OutputValidator {
     public enum Severity {
         /** Non-fatal issue (e.g., missing image). */
         WARNING,
-        /** Fatal issue when strict mode is enabled (e.g., unresolved attribute). */
+        /** Fails the build in strict mode (e.g., an unresolved include). */
         ERROR
     }
 
@@ -54,7 +57,7 @@ public class OutputValidator {
 
         @Override
         public String toString() {
-            return "[%s] %s:%d — %s".formatted(severity, file.getFileName(), line, message);
+            return "%s:%d — %s".formatted(file.getFileName(), line, message);
         }
     }
 
@@ -117,17 +120,6 @@ public class OutputValidator {
                         "Broken cross-reference"));
             }
 
-            // Unresolved attribute references
-            Matcher attrMatcher = UNRESOLVED_ATTR.matcher(line);
-            while (attrMatcher.find()) {
-                String attr = attrMatcher.group();
-                // Skip common false positives (CSS, JS, URLs)
-                if (!isFalsePositive(attr, line)) {
-                    issues.add(new Issue(file, lineNum, Severity.ERROR,
-                            "Unresolved attribute: " + attr));
-                }
-            }
-
             // Missing images (HTML only)
             if (backend == Backend.HTML) {
                 Matcher imgMatcher = IMG_SRC.matcher(line);
@@ -143,45 +135,5 @@ public class OutputValidator {
                 }
             }
         }
-    }
-
-    /**
-     * Filter out common false positives for unresolved attributes.
-     * Code blocks, CSS, JavaScript, and URL templates all use curly
-     * braces legitimately.
-     */
-    private boolean isFalsePositive(String attr, String line) {
-        // Inside <code>, <pre>, or <listing> elements
-        if (line.contains("<code") || line.contains("</code>")
-                || line.contains("<pre") || line.contains("</pre>")
-                || line.contains("CodeRay") || line.contains("highlight")) return true;
-        // AsciiDoc source examples (include:: directives shown as text)
-        if (line.contains("include::")) return true;
-        // CSS: var(--foo) or content: "{bar}"
-        if (line.contains("var(--") || line.contains("content:")) return true;
-        // JavaScript object literals
-        if (line.trim().startsWith("//") || line.trim().startsWith("*")) return true;
-        // Inside <script> or <style> blocks (heuristic)
-        if (line.contains("<script") || line.contains("<style")) return true;
-        // URL templates
-        if (line.contains("://")) return true;
-        // Revision/metadata lines in AsciiDoc source listings
-        if (line.contains(":revnumber:") || line.contains(":revdate:")
-                || line.contains(":docdate")) return true;
-        // Known AsciiDoc/HTML entities that look like attributes
-        String inner = attr.substring(1, attr.length() - 1);
-        if (inner.contains(".") || inner.contains("/")) return true;
-        // Java/shell identifiers commonly seen in code samples
-        if (inner.equals("static") || inner.equals("return") || inner.equals("this")
-                || inner.equals("super") || inner.equals("new") || inner.equals("class")
-                || inner.equals("void") || inner.equals("null") || inner.equals("true")
-                || inner.equals("false")) return true;
-        // All-uppercase identifiers are likely shell variables or symbolic constants
-        if (inner.equals(inner.toUpperCase()) && inner.matches("[A-Z_]+")) return true;
-        // Greek/Unicode symbol names used in scientific text
-        if (inner.equals("micro") || inner.equals("mu") || inner.equals("alpha")
-                || inner.equals("beta") || inner.equals("gamma") || inner.equals("delta")
-                || inner.equals("XOR") || inner.equals("AND") || inner.equals("OR")) return true;
-        return false;
     }
 }

@@ -158,8 +158,13 @@
         <!-- ── AsciiDoc Toolchain Versions ────────────────────────────── -->
         <asciidoctor-maven-plugin.version>3.2.0</asciidoctor-maven-plugin.version>
         <asciidoctorj.version>3.0.1</asciidoctorj.version>
-        <asciidoctorj-pdf.version>2.3.23</asciidoctorj-pdf.version>
-        <asciidoctorj-diagram.version>2.3.1</asciidoctorj-diagram.version>
+        <!-- The versions ike-platform's doc-pipeline uses, so idoc:asciidoc
+             renders as asciidoctor-maven-plugin did there (ike-issues#1440).
+             asciidoctorj-diagram 3 no longer brings PlantUML and Ditaa. -->
+        <asciidoctorj-pdf.version>2.3.27</asciidoctorj-pdf.version>
+        <asciidoctorj-diagram.version>3.2.1</asciidoctorj-diagram.version>
+        <asciidoctorj-diagram-plantuml.version>1.2026.2</asciidoctorj-diagram-plantuml.version>
+        <asciidoctorj-diagram-ditaamini.version>1.0.3</asciidoctorj-diagram-ditaamini.version>
         <jruby.version>10.0.3.0</jruby.version>
 
         <!-- Diagram Tool Configuration — Kroki server -->
@@ -914,6 +919,16 @@ IKE projects require Java 21+ (JRuby 10 baseline).
                             <groupId>org.asciidoctor</groupId>
                             <artifactId>asciidoctorj-diagram</artifactId>
                             <version>${asciidoctorj-diagram.version}</version>
+                        </dependency>
+                        <dependency>
+                            <groupId>org.asciidoctor</groupId>
+                            <artifactId>asciidoctorj-diagram-plantuml</artifactId>
+                            <version>${asciidoctorj-diagram-plantuml.version}</version>
+                        </dependency>
+                        <dependency>
+                            <groupId>org.asciidoctor</groupId>
+                            <artifactId>asciidoctorj-diagram-ditaamini</artifactId>
+                            <version>${asciidoctorj-diagram-ditaamini.version}</version>
                         </dependency>
                         <!-- Koncept Java extension — auto-registered via SPI -->
                         <dependency>
