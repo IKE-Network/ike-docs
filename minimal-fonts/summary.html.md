@@ -1,6 +1,6 @@
 ---
-date_published: 2026-12-04
-date_modified: 2026-12-04
+date_published: 2026-12-06
+date_modified: 2026-12-06
 canonical_url: https://github.com/IKE-Network/ike-minimal-fonts/summary.html
 ---
 
@@ -27,5 +27,5 @@ canonical_url: https://github.com/IKE-Network/ike-minimal-fonts/summary.html
 | --- | --- |
 | GroupId | network.ike.docs |
 | ArtifactId | minimal-fonts |
-| Version | 149 |
+| Version | 150 |
 | Type | pom |

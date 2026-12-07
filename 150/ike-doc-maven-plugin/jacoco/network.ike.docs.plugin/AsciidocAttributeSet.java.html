@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="stylesheet" href="jacoco-resources/ike-theme.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AsciidocAttributeSet.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><a href="../index.html" style="font-weight:bold;margin-right:8px">← Project Site</a> | <span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">IKE Doc Maven Plugin</a> &gt; <a href="index.source.html" class="el_package">network.ike.docs.plugin</a> &gt; <span class="el_source">AsciidocAttributeSet.java</span></div><h1>AsciidocAttributeSet.java</h1><pre class="source lang-java linenums">package network.ike.docs.plugin;
+
+import java.io.File;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/**
+ * The AsciiDoc attributes of one {@code idoc:asciidoc} output, built the way
+ * {@code asciidoctor-maven-plugin} 3.2.0 built them for ike-platform's
+ * {@code doc-pipeline} profile, so a document renders the same through either
+ * (IKE-Network/ike-issues#1440).
+ *
+ * &lt;p&gt;Four layers, each overriding the one before:
+ * &lt;ol&gt;
+ *   &lt;li&gt;the shared attributes the profile set for every output;&lt;/li&gt;
+ *   &lt;li&gt;every project property, its dots turned into dashes;&lt;/li&gt;
+ *   &lt;li&gt;the attributes configured in the POM, where an empty value or
+ *       {@code true} sets an attribute and {@code false} unsets it;&lt;/li&gt;
+ *   &lt;li&gt;the output's own attributes.&lt;/li&gt;
+ * &lt;/ol&gt;
+ * A {@code null} value unsets the attribute in Asciidoctor.
+ */
+final class AsciidocAttributeSet {
+
+    private AsciidocAttributeSet() {
+    }
+
+    /**
+     * What the attributes are built from.
+     *
+     * @param projectVersion    the project's version
+     * @param projectName       the project's name
+     * @param sourceDirectory   the AsciiDoc source directory
+     * @param outputDirectory   the root of the outputs
+     * @param sharedDocinfoDir  the shared docinfo directory
+     * @param diagramServerUrl  the Kroki server
+     * @param htmlToc           the table of contents of the browser HTML outputs
+     * @param tocLevels         the table of contents depth of the HTML outputs
+     * @param pdfThemeDir       the Prawn theme directory
+     * @param pdfTheme          the Prawn theme name
+     * @param pdfFontsDir       the Prawn font directory
+     * @param typstRoot         the root {@code typst compile} is given
+     * @param projectProperties the project's properties
+     * @param configured        the attributes configured in the POM, or null
+     */
+<span class="fc" id="L46">    record Settings(String projectVersion,</span>
+                    String projectName,
+                    File sourceDirectory,
+                    File outputDirectory,
+                    File sharedDocinfoDir,
+                    String diagramServerUrl,
+                    String htmlToc,
+                    int tocLevels,
+                    File pdfThemeDir,
+                    String pdfTheme,
+                    File pdfFontsDir,
+                    File typstRoot,
+                    Map&lt;String, String&gt; projectProperties,
+                    Map&lt;String, String&gt; configured) {
+    }
+
+    /**
+     * The attributes of one output, in the order they were applied.
+     *
+     * @param output   the output
+     * @param settings what they are built from
+     * @return attribute name to value; a null value unsets the attribute
+     */
+    static Map&lt;String, Object&gt; forOutput(DocOutput output, Settings settings) {
+<span class="fc" id="L70">        Map&lt;String, Object&gt; attributes = new LinkedHashMap&lt;&gt;(shared(settings));</span>
+<span class="fc" id="L71">        attributes.putAll(fromProperties(settings.projectProperties()));</span>
+<span class="fc" id="L72">        attributes.putAll(fromConfiguration(settings.configured()));</span>
+<span class="fc" id="L73">        attributes.putAll(ofOutput(output, settings));</span>
+<span class="fc" id="L74">        return attributes;</span>
+    }
+
+    /**
+     * The attributes ike-platform's profile set for every output.
+     *
+     * @param s what they are built from
+     * @return attribute name to value
+     */
+    static Map&lt;String, Object&gt; shared(Settings s) {
+<span class="fc" id="L84">        Map&lt;String, Object&gt; a = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L85">        a.put(&quot;project-version&quot;, s.projectVersion());</span>
+<span class="fc" id="L86">        a.put(&quot;project-name&quot;, s.projectName());</span>
+<span class="fc" id="L87">        a.put(&quot;generated&quot;, new File(s.outputDirectory().getAbsoluteFile().getParentFile(),</span>
+<span class="fc" id="L88">                &quot;generated-sources/asciidoc&quot;).getPath());</span>
+<span class="fc" id="L89">        a.put(&quot;resources&quot;, new File(s.sourceDirectory().getAbsoluteFile().getParentFile(),</span>
+<span class="fc" id="L90">                &quot;resources&quot;).getPath());</span>
+<span class="fc" id="L91">        a.put(&quot;docinfodir&quot;, s.sharedDocinfoDir().getAbsolutePath());</span>
+<span class="fc" id="L92">        a.put(&quot;source-highlighter&quot;, &quot;coderay&quot;);</span>
+<span class="fc" id="L93">        a.put(&quot;coderay-linenums-mode&quot;, &quot;table&quot;);</span>
+<span class="fc" id="L94">        a.put(&quot;icons&quot;, &quot;font&quot;);</span>
+<span class="fc" id="L95">        a.put(&quot;sectanchors&quot;, &quot;&quot;);</span>
+<span class="fc" id="L96">        a.put(&quot;idprefix&quot;, &quot;&quot;);</span>
+<span class="fc" id="L97">        a.put(&quot;idseparator&quot;, &quot;-&quot;);</span>
+<span class="fc" id="L98">        a.put(&quot;docinfo&quot;, &quot;shared&quot;);</span>
+<span class="fc" id="L99">        a.put(&quot;diagram-server-url&quot;, s.diagramServerUrl());</span>
+<span class="fc" id="L100">        a.put(&quot;diagram-server-type&quot;, &quot;kroki_io&quot;);</span>
+<span class="fc" id="L101">        a.put(&quot;diagram-format&quot;, &quot;svg&quot;);</span>
+<span class="fc" id="L102">        a.put(&quot;diagram-svg-type&quot;, &quot;inline&quot;);</span>
+<span class="fc" id="L103">        a.put(&quot;allow-uri-read&quot;, &quot;&quot;);</span>
+        // Not the profile's: Asciidoctor names each reference to an attribute
+        // that has no value, which the output checks no longer look for. The
+        // reference is still written as it stands, as under the default,
+        // skip. Soft-set (the trailing @), so a document may choose its own.
+<span class="fc" id="L108">        a.put(&quot;attribute-missing&quot;, &quot;warn@&quot;);</span>
+<span class="fc" id="L109">        return a;</span>
+    }
+
+    /**
+     * Every project property as an attribute, named with its dots turned into
+     * dashes, its value unchanged: {@code pdf.source.document} is
+     * {@code {pdf-source-document}}.
+     *
+     * @param properties the project's properties, or null
+     * @return attribute name to value
+     */
+    static Map&lt;String, Object&gt; fromProperties(Map&lt;String, String&gt; properties) {
+<span class="fc" id="L121">        Map&lt;String, Object&gt; a = new LinkedHashMap&lt;&gt;();</span>
+<span class="pc bpc" id="L122" title="1 of 2 branches missed.">        if (properties != null) {</span>
+<span class="fc" id="L123">            properties.forEach((name, value) -&gt; a.put(name.replace('.', '-'), value));</span>
+        }
+<span class="fc" id="L125">        return a;</span>
+    }
+
+    /**
+     * The attributes configured in the POM. Maven reads an empty element as
+     * null; null and {@code true} set the attribute (an empty value),
+     * {@code false} unsets it, anything else is the value.
+     *
+     * @param configured the configured attributes, or null
+     * @return attribute name to value; a null value unsets the attribute
+     */
+    static Map&lt;String, Object&gt; fromConfiguration(Map&lt;String, String&gt; configured) {
+<span class="fc" id="L137">        Map&lt;String, Object&gt; a = new LinkedHashMap&lt;&gt;();</span>
+<span class="pc bpc" id="L138" title="1 of 2 branches missed.">        if (configured != null) {</span>
+<span class="fc" id="L139">            configured.forEach((name, value) -&gt; {</span>
+<span class="fc bfc" id="L140" title="All 4 branches covered.">                if (value == null || &quot;true&quot;.equals(value)) {</span>
+<span class="fc" id="L141">                    a.put(name, &quot;&quot;);</span>
+<span class="fc bfc" id="L142" title="All 2 branches covered.">                } else if (&quot;false&quot;.equals(value)) {</span>
+<span class="fc" id="L143">                    a.put(name, null);</span>
+                } else {
+<span class="fc" id="L145">                    a.put(name, value);</span>
+                }
+<span class="fc" id="L147">            });</span>
+        }
+<span class="fc" id="L149">        return a;</span>
+    }
+
+    /**
+     * The attributes of one output alone.
+     *
+     * @param output the output
+     * @param s      what they are built from
+     * @return attribute name to value; a null value unsets the attribute
+     */
+    static Map&lt;String, Object&gt; ofOutput(DocOutput output, Settings s) {
+<span class="fc" id="L160">        Map&lt;String, Object&gt; a = new LinkedHashMap&lt;&gt;();</span>
+<span class="pc bpc" id="L161" title="1 of 5 branches missed.">        switch (output.backend()) {</span>
+            case HTML -&gt; {
+<span class="fc bfc" id="L163" title="All 2 branches covered.">                a.put(&quot;toc&quot;, output.printHtml() ? &quot;auto&quot; : s.htmlToc());</span>
+<span class="fc" id="L164">                a.put(&quot;toclevels&quot;, String.valueOf(s.tocLevels()));</span>
+<span class="fc" id="L165">                a.put(&quot;linkcss&quot;, null);</span>
+<span class="fc bfc" id="L166" title="All 2 branches covered.">                if (output == DocOutput.HTML_SINGLE) {</span>
+<span class="fc" id="L167">                    a.put(&quot;data-uri&quot;, &quot;&quot;);</span>
+                }
+            }
+            case PDF -&gt; {
+<span class="fc" id="L171">                a.put(&quot;pdf-themesdir&quot;, s.pdfThemeDir().getAbsolutePath());</span>
+<span class="fc" id="L172">                a.put(&quot;pdf-theme&quot;, s.pdfTheme());</span>
+<span class="fc" id="L173">                a.put(&quot;pdf-fontsdir&quot;, s.pdfFontsDir().getAbsolutePath());</span>
+<span class="fc" id="L174">                a.put(&quot;allow-uri-read&quot;, &quot;&quot;);</span>
+<span class="fc" id="L175">                a.put(&quot;media&quot;, &quot;prepress&quot;);</span>
+<span class="fc" id="L176">                a.put(&quot;optimize&quot;, &quot;&quot;);</span>
+<span class="fc" id="L177">            }</span>
+            case DOCBOOK -&gt; {
+<span class="fc" id="L179">                a.put(&quot;doctype&quot;, &quot;book&quot;);</span>
+<span class="fc" id="L180">                a.put(&quot;allow-uri-read&quot;, &quot;&quot;);</span>
+<span class="fc" id="L181">            }</span>
+<span class="fc" id="L182">            case TYPST -&gt; a.put(&quot;typst-root&quot;, s.typstRoot().getAbsolutePath());</span>
+        }
+<span class="fc" id="L184">        a.put(&quot;ike-pdf-renderer&quot;, output.renderer());</span>
+<span class="fc" id="L185">        return a;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>
