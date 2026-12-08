@@ -78,13 +78,8 @@ public class OutputValidator {
         String extension = switch (backend) {
             case HTML -> "*.html";
             case DOCBOOK -> "*.xml";
-            case PDF -> null; // binary — skip
             case TYPST -> "*.typ";
         };
-
-        if (extension == null) {
-            return issues;
-        }
 
         PathMatcher matcher = outputDir.getFileSystem().getPathMatcher("glob:" + extension);
 

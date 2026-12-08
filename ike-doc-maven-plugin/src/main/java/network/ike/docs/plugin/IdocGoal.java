@@ -24,9 +24,9 @@ public enum IdocGoal implements GoalRef {
     /** {@code idoc:adocstudio} — generate Adoc Studio sidecar projects. */
     ADOCSTUDIO("adocstudio", AdocStudioMojo.class,
             "Generate Adoc Studio sidecar projects for assembly modules."),
-    /** {@code idoc:asciidoc} — render AsciiDoc to HTML, DocBook, and Prawn PDF. */
+    /** {@code idoc:asciidoc} — render AsciiDoc to HTML, print HTML, DocBook, and Typst. */
     ASCIIDOC("asciidoc", AsciidocMojo.class,
-            "Render AsciiDoc to HTML, DocBook, and Prawn PDF."),
+            "Render AsciiDoc to HTML, print HTML, DocBook, and Typst."),
     /** {@code idoc:copy-default-pdf} — copy the default-renderer PDF to the site. */
     COPY_DEFAULT_PDF("copy-default-pdf", CopyDefaultPdfMojo.class,
             "Copy the project's default-renderer PDF to the site."),

@@ -47,14 +47,7 @@ public class KonceptGlossaryProcessor extends Postprocessor {
 
     @Override
     public String process(Document document, String output) {
-        // The pdf backend (asciidoctorj-pdf/Prawn) produces binary PDF output,
-        // not HTML or DocBook text. The Postprocessor cannot modify it and
-        // attempting to do so causes a JRuby type conversion error.
         String backend = document.getAttribute("backend", "html5").toString();
-        if ("pdf".equals(backend)) {
-            LOG.debug("Skipping glossary/colophon generation for pdf backend (Prawn)");
-            return output;
-        }
 
         boolean glossaryAll = document.hasAttribute("koncept-glossary-all");
         boolean docbook = "docbook5".equals(backend) || "docbook".equals(backend);
@@ -237,7 +230,6 @@ public class KonceptGlossaryProcessor extends Postprocessor {
      */
     private static String describePipeline(String backend, String renderer) {
         return switch (renderer) {
-            case "prawn"      -> "AsciiDoc → PDF (asciidoctorj-pdf / Prawn)";
             case "prince"     -> "AsciiDoc → HTML5 → PDF (Prince XML)";
             case "ah"         -> "AsciiDoc → HTML5 → PDF (Antenna House)";
             case "weasyprint" -> "AsciiDoc → HTML5 → PDF (WeasyPrint)";

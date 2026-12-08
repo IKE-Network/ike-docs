@@ -14,8 +14,8 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * {@code idoc:asciidoc} run on a small document set with every output on but
- * Prawn, through real AsciidoctorJ and the Koncept extensions
+ * {@code idoc:asciidoc} run on a small document set with every output on,
+ * through real AsciidoctorJ and the Koncept extensions
  * (IKE-Network/ike-issues#1440).
  *
  * <p>The central check: the block extensions stay registered for every
@@ -118,7 +118,6 @@ class AsciidocMojoOutputsTest {
         mojo.sourceDocumentName = "index.adoc";
         mojo.skipHtml = false;
         mojo.skipHtmlSingle = false;
-        mojo.skipPrawn = true;
         mojo.skipPrince = false;
         mojo.skipAh = false;
         mojo.skipWeasyprint = false;
@@ -128,9 +127,6 @@ class AsciidocMojoOutputsTest {
         mojo.typstRoot = project.toFile();
         mojo.htmlToc = "left";
         mojo.htmlTocLevels = 3;
-        mojo.pdfThemeDir = project.resolve("target/ike-doc-resources/theme").toFile();
-        mojo.pdfTheme = "ike-default";
-        mojo.pdfFontsDir = project.resolve("target/fonts").toFile();
         mojo.diagramServerUrl = "https://kroki.komet.sh";
         mojo.sharedAsciidocDir = project.resolve("target/ike-doc-resources/shared-asciidoc").toFile();
         mojo.requires = List.of();
@@ -202,7 +198,7 @@ class AsciidocMojoOutputsTest {
             assertThat(out(folder + "/chapter.xml")).as(folder).exists();
         }
         assertThat(out("typst/index.typ")).exists();
-        assertThat(out("pdf-prawn")).as("switched off").doesNotExist();
+        assertThat(out("pdf-prawn")).as("PDF by Prawn is retired").doesNotExist();
         assertThat(out("html/_partial.html")).as("a partial is not converted").doesNotExist();
     }
 

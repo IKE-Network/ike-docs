@@ -25,14 +25,14 @@ import java.util.regex.Pattern;
  * <p>
  * This processor strips those empty paragraphs so the heading binds to its
  * real first block. It is intentionally scoped to {@code html5}: the
- * DocBook&rarr;FO and Prawn PDF paths render index terms into a real index
- * (nothing to strip there) and use native keep-with-next on titles, so they
- * neither exhibit the orphan nor should lose their index entries.
+ * DocBook&rarr;FO path renders index terms into a real index
+ * (nothing to strip there) and uses native keep-with-next on titles, so it
+ * neither exhibits the orphan nor should lose its index entries.
  * <p>
- * Registered per-execution in the {@code asciidoctor-maven-plugin}
- * configuration (like {@link KonceptGlossaryProcessor}), never via SPI: an
- * SPI-registered Postprocessor crashes the Prawn backend in PostprocessorProxy
- * before any backend guard could run.
+ * Registered for each output that runs it by {@code idoc:asciidoc} (like
+ * {@link KonceptGlossaryProcessor}), never via SPI, so each output chooses its
+ * postprocessors. An SPI-registered Postprocessor once crashed the Prawn
+ * backend, which is retired (IKE-Network/ike-issues#1442).
  */
 public class EmptyParagraphPostprocessor extends Postprocessor {
 

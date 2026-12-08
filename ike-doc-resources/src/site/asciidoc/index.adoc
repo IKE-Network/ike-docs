@@ -6,13 +6,6 @@ consuming project's `target/ike-doc-resources/` directory.
 
 == Contents
 
-PDF themes::
-`ike-default-theme.yml` -- Asciidoctor PDF (Prawn) theme
-defining IKE brand colors,
-fonts,
-margins,
-and heading styles.
-
 Print CSS::
 `ike-print.css` -- stylesheet for CSS-based PDF renderers
 (Prince, Antenna House, WeasyPrint).

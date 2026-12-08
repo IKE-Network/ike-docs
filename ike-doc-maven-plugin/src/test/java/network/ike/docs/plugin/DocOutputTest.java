@@ -18,7 +18,7 @@ class DocOutputTest {
     @Test
     void the_folders_are_the_profiles_in_its_order() {
         assertThat(Arrays.stream(DocOutput.values()).map(DocOutput::folder))
-                .containsExactly("html", "html-single", "pdf-prawn",
+                .containsExactly("html", "html-single",
                         "pdf-html-prince", "pdf-html-ah", "pdf-html-weasyprint",
                         "docbook-xep", "docbook-fop", "typst");
     }
@@ -26,22 +26,21 @@ class DocOutputTest {
     @Test
     void each_output_names_its_renderer() {
         assertThat(Arrays.stream(DocOutput.values()).map(DocOutput::renderer))
-                .containsExactly("html5", "html5", "prawn", "prince", "ah", "weasyprint",
+                .containsExactly("html5", "html5", "prince", "ah", "weasyprint",
                         "xep", "fop", "typst");
     }
 
     @Test
-    void only_html_single_and_prawn_convert_the_source_document_alone() {
+    void only_html_single_converts_the_source_document_alone() {
         assertThat(Arrays.stream(DocOutput.values()).filter(DocOutput::sourceDocumentOnly))
-                .containsExactly(DocOutput.HTML_SINGLE, DocOutput.PRAWN);
+                .containsExactly(DocOutput.HTML_SINGLE);
     }
 
     @Test
-    void prawn_runs_no_postprocessor_and_typst_the_glossary_alone() {
-        assertThat(DocOutput.PRAWN.postprocessors()).isEmpty();
+    void typst_runs_the_glossary_alone_and_every_other_output_both_postprocessors() {
         assertThat(DocOutput.TYPST.postprocessors()).containsExactly(KonceptGlossaryProcessor.class);
         for (DocOutput output : DocOutput.values()) {
-            if (output != DocOutput.PRAWN && output != DocOutput.TYPST) {
+            if (output != DocOutput.TYPST) {
                 assertThat(output.postprocessors())
                         .as(output.folder())
                         .containsExactly(KonceptGlossaryProcessor.class,

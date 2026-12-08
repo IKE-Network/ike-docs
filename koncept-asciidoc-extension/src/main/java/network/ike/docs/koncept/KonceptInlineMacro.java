@@ -10,7 +10,6 @@ import org.slf4j.LoggerFactory;
 
 import network.ike.docs.konceptcore.KonceptKind;
 import network.ike.docs.konceptcore.KonceptStatus;
-import network.ike.docs.konceptcore.StampSigilGeometry;
 
 import java.io.File;
 import java.util.Map;
@@ -36,7 +35,6 @@ import java.util.concurrent.ConcurrentHashMap;
  *       {@code <img>} with a base64 {@code data:} URI.</li>
  *   <li>{@code docbook5} &rarr; FO (FOP/XEP): an {@code <inlinemediaobject>}
  *       referencing a generated PNG file.</li>
- *   <li>{@code pdf} (Prawn): a native inline image node referencing the PNG.</li>
  * </ul>
  * When no identicon can be computed — the koncept has no resolvable PublicId,
  * or {@code :koncept-identicon:} is {@code false} — each backend falls back to
@@ -93,7 +91,7 @@ public class KonceptInlineMacro extends InlineMacroProcessor {
 
         // The rendered #koncept-… anchor is slugged: a curated identifier is already safe (no-op),
         // but an uncurated typed value (a comma in a multi-UUID id, a stray bracket) would otherwise
-        // break the link attribute of the re-parsed Prawn image macro (the #836 class of bug).
+        // break the link it is put in (the #836 class of bug).
         String renderLink = KonceptResolver.anchorSlug(linkTarget);
         String backend = doc.getAttribute("backend", "html5").toString();
 
@@ -117,10 +115,6 @@ public class KonceptInlineMacro extends InlineMacroProcessor {
         // BEFORE the generic dispatch so a stamp never renders as a small-caps name-pill.
         if (kind.isStamp()) {
             if (idString.isPresent()) {
-                if ("pdf".equals(backend)) {
-                    return createIdenticonChipNode(parent, renderLink, label, idString.get(), kind,
-                            KonceptStatus.NONE, false);
-                }
                 String rendered = ("docbook5".equals(backend) || "docbook".equals(backend))
                         ? renderDocbookIdenticon(renderLink, label, idString.get(), kind,
                                 KonceptStatus.NONE, false)
@@ -131,24 +125,12 @@ public class KonceptInlineMacro extends InlineMacroProcessor {
                     Map.of("subs", ":none"));
         }
 
-        // Prawn PDF: a passthrough <img> is not rendered by the Prawn converter, so return
-        // re-processable AsciiDoc — a native inline image macro (the identicon) followed by the
-        // visible name (ike-issues#836). Fall through to the text badge below when no identicon.
-        if ("pdf".equals(backend) && idString.isPresent()) {
-            return createIdenticonChipNode(parent, renderLink, label, idString.get(), kind,
-                    resolved.status(), resolved.multiParent());
-        }
-
         String rendered;
         if ("docbook5".equals(backend) || "docbook".equals(backend)) {
             rendered = idString.isPresent()
                     ? renderDocbookIdenticon(renderLink, label, idString.get(), kind,
                             resolved.status(), resolved.multiParent())
                     : renderDocbookBadge(renderLink, label);
-        } else if ("pdf".equals(backend)) {
-            // Prawn PDF without an identicon: only basic HTML is supported.
-            rendered = "<strong><font color=\"#2a5a8a\">K</font></strong>"
-                    + "<code>" + escapeXml(label) + "</code>";
         } else {
             // html5 and CSS-based PDF backends (Prince, AH, WeasyPrint).
             rendered = idString.isPresent()
@@ -199,7 +181,7 @@ public class KonceptInlineMacro extends InlineMacroProcessor {
         String uri = new File(IdenticonRenderer.pngFile(idString)).toURI().toString();
         // One leading mark (ike-issues#638/#742): the mark stays as text before the identicon so it
         // is not silently dropped in FO — the letter for letter kinds, ⬠ for a stamp, the
-        // logical-status copula cluster for a Koncept. FO/Prawn carry the glyph (the data channel),
+        // logical-status copula cluster for a Koncept. FO carries the glyph (the data channel),
         // not necessarily its colour.
         String statusCluster = status.cluster(multiParent);
         String glyphPrefix = kind.isStamp()
@@ -248,8 +230,8 @@ public class KonceptInlineMacro extends InlineMacroProcessor {
 
     /**
      * A stamp's per-backend rendering when no identicon can be computed: on html5 (and CSS-PDF) the
-     * locked gray pentagon plus the compact provenance text; on docbook5/FO a gray phrase; on Prawn
-     * gray inline text. With a computable identity a stamp renders identicon-bearing instead — see
+     * locked gray pentagon plus the compact provenance text; on docbook5/FO a gray phrase. With a
+     * computable identity a stamp renders identicon-bearing instead — see
      * {@link #renderHtmlStampChip(String, String, String)} and the stamp-aware identicon paths.
      *
      * @param backend the asciidoctor backend
@@ -262,10 +244,6 @@ public class KonceptInlineMacro extends InlineMacroProcessor {
             return "<link linkend=\"koncept-" + escapeXml(target) + "\">"
                     + "<phrase role=\"koncept-stamp\">⬠ " + escapeXml(label) + "</phrase></link>";
         }
-        if ("pdf".equals(backend)) {
-            return "<font color=\"" + escapeXml(StampSigilGeometry.COLOR) + "\">⬠</font> "
-                    + "<code>" + escapeXml(label) + "</code>";
-        }
         return KonceptSvgRenderer.renderStampSigil(target, label);
     }
 
@@ -274,43 +252,6 @@ public class KonceptInlineMacro extends InlineMacroProcessor {
         return "<link linkend=\"koncept-" + escapeXml(target) + "\">"
                 + "<phrase role=\"koncept\">K[" + escapeXml(label) + "]</phrase>"
                 + "</link>";
-    }
-
-    /**
-     * Prawn PDF: the identicon chip as re-processable AsciiDoc — a native inline {@code image:}
-     * macro (which Prawn renders from the generated PNG; a passthrough {@code <img>} would not
-     * render) followed by the visible concept name (ike-issues#836). The image carries the
-     * glossary link; a non-concept kind's letter glyph precedes it. Returned as a {@code quoted}
-     * node whose {@code specialcharacters,macros} substitutions render the image and escape the
-     * label without letting a stray {@code *} or {@code _} in a name turn into formatting.
-     */
-    private PhraseNode createIdenticonChipNode(StructuralNode parent, String target,
-                                               String label, String idString, KonceptKind kind,
-                                               KonceptStatus status, boolean multiParent) {
-        String absPath = IdenticonRenderer.pngFile(idString);
-        String statusCluster = status.cluster(multiParent);
-        String glyph = kind.isStamp() ? "⬠ "
-                : kind.hasLetterGlyph() ? kind.glyph() + " "
-                : !statusCluster.isEmpty() ? statusCluster + " " : "";
-        // Content is RAW, not pre-escaped: the specialcharacters substitution escapes the glyph and
-        // label, and the macros substitution renders the inline image — pre-escaping here would
-        // double-escape. A literal non-breaking space (U+00A0, not an &#160; entity, which the
-        // substitution would mangle) keeps the identicon and name on one line.
-        String content = glyph + "image:" + absPath + "[" + attrValue(label)
-                + ",18,18,link=#koncept-" + target + "]\u00A0" + label;
-        return createPhraseNode(parent, "quoted", content,
-                Map.of("subs", "specialcharacters,macros"));
-    }
-
-    /**
-     * Renders a value safe to embed as an inline-macro attribute: quoted so a comma cannot split
-     * the attribute list, and with {@code ]} backslash-escaped so it cannot prematurely close the
-     * macro — Asciidoctor's macro-boundary regex terminates the attrlist at the first unescaped
-     * {@code ]} <em>before</em> quotes are parsed, so quoting alone does not protect it. (SNOMED CT
-     * carries bracketed descriptions like {@code [D]Chest pain}.)
-     */
-    static String attrValue(String value) {
-        return "\"" + value.replace("\"", "\\\"").replace("]", "\\]") + "\"";
     }
 
     private String escapeXml(String s) {

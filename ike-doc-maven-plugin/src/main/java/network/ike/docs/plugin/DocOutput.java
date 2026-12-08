@@ -9,10 +9,11 @@ import java.util.List;
 /**
  * The outputs {@code idoc:asciidoc} writes, one AsciiDoc conversion each.
  *
- * <p>The first eight are the eight {@code asciidoctor-maven-plugin}
+ * <p>The first seven are seven of the eight {@code asciidoctor-maven-plugin}
  * executions of ike-platform's {@code doc-pipeline} profile, with the same
  * folder names under the output directory, so every step after the
  * conversion reads what it read before (IKE-Network/ike-issues#1440).
+ * The eighth, PDF by Prawn, is retired (IKE-Network/ike-issues#1442).
  * {@link #TYPST} is this goal's own.
  */
 enum DocOutput {
@@ -21,8 +22,6 @@ enum DocOutput {
     HTML("html", Backend.HTML, false, "html5"),
     /** HTML of the source document alone, with images inlined. */
     HTML_SINGLE("html-single", Backend.HTML, true, "html5"),
-    /** PDF by Prawn, the source document alone. */
-    PRAWN("pdf-prawn", Backend.PDF, true, "prawn"),
     /** HTML for Prince to print. */
     PRINT_HTML_PRINCE("pdf-html-prince", Backend.HTML, false, "prince"),
     /** HTML for Antenna House to print. */
@@ -97,15 +96,13 @@ enum DocOutput {
     }
 
     /**
-     * The postprocessors this output runs. Prawn runs none: a postprocessor
-     * on its backend fails in JRuby. Typst keeps the glossary alone, as
-     * before this goal took over the profile's outputs.
+     * The postprocessors this output runs. Typst keeps the glossary alone,
+     * as before this goal took over the profile's outputs.
      *
      * @return the postprocessor classes, in registration order
      */
     List<Class<? extends Postprocessor>> postprocessors() {
         return switch (this) {
-            case PRAWN -> List.of();
             case TYPST -> List.of(KonceptGlossaryProcessor.class);
             default -> List.of(KonceptGlossaryProcessor.class, EmptyParagraphPostprocessor.class);
         };

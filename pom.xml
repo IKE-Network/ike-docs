@@ -161,7 +161,6 @@
         <!-- The versions ike-platform's doc-pipeline uses, so idoc:asciidoc
              renders as asciidoctor-maven-plugin did there (ike-issues#1440).
              asciidoctorj-diagram 3 no longer brings PlantUML and Ditaa. -->
-        <asciidoctorj-pdf.version>2.3.27</asciidoctorj-pdf.version>
         <asciidoctorj-diagram.version>3.2.1</asciidoctorj-diagram.version>
         <asciidoctorj-diagram-plantuml.version>1.2026.2</asciidoctorj-diagram-plantuml.version>
         <asciidoctorj-diagram-ditaamini.version>1.0.3</asciidoctorj-diagram-ditaamini.version>
@@ -217,7 +216,6 @@
         <!-- Other renderers off. Activate via profile or -D.                 -->
         <ike.skip.html>false</ike.skip.html>
         <ike.skip.html-single>false</ike.skip.html-single>
-        <ike.skip.prawn>true</ike.skip.prawn>
         <ike.skip.prince>false</ike.skip.prince>
         <ike.skip.ah>true</ike.skip.ah>
         <ike.skip.weasyprint>true</ike.skip.weasyprint>
@@ -912,11 +910,6 @@ IKE projects require Java 21+ (JRuby 10 baseline).
                         </dependency>
                         <dependency>
                             <groupId>org.asciidoctor</groupId>
-                            <artifactId>asciidoctorj-pdf</artifactId>
-                            <version>${asciidoctorj-pdf.version}</version>
-                        </dependency>
-                        <dependency>
-                            <groupId>org.asciidoctor</groupId>
                             <artifactId>asciidoctorj-diagram</artifactId>
                             <version>${asciidoctorj-diagram.version}</version>
                         </dependency>
@@ -1396,28 +1389,6 @@ IKE projects require Java 21+ (JRuby 10 baseline).
                                 </configuration>
                             </execution>
 
-                            <!-- PDF via Prawn -->
-                            <execution>
-                                <id>generate-pdf-docs</id>
-                                <phase>verify</phase>
-                                <goals><goal>process-asciidoc</goal></goals>
-                                <configuration>
-                                    <skip>${ike.skip.prawn}</skip>
-                                    <backend>pdf</backend>
-                                    <sourceDocumentName>${pdf.source.document}.adoc</sourceDocumentName>
-                                    <outputDirectory>${asciidoc.output.directory}/pdf-prawn</outputDirectory>
-                                    <attributes>
-                                        <pdf-themesdir>${asciidoc.theme.directory}</pdf-themesdir>
-                                        <pdf-theme>ike-default</pdf-theme>
-                                        <pdf-fontsdir>${fonts.output.directory}</pdf-fontsdir>
-                                        <allow-uri-read>true</allow-uri-read>
-                                        <media>prepress</media>
-                                        <optimize>true</optimize>
-                                        <ike-pdf-renderer>prawn</ike-pdf-renderer>
-                                    </attributes>
-                                </configuration>
-                            </execution>
-
                             <!-- PDF via Prince XML — print HTML -->
                             <execution>
                                 <id>generate-print-html-prince</id>
@@ -1818,16 +1789,6 @@ IKE projects require Java 21+ (JRuby 10 baseline).
                                     <target>${asciidoc.output.directory}/html-single/${ike.document.name}.html</target>
                                 </configuration>
                             </execution>
-                            <execution>
-                                <id>rename-prawn-pdf</id>
-                                <phase>verify</phase>
-                                <goals><goal>rename</goal></goals>
-                                <configuration>
-                                    <skip>${ike.skip.prawn}</skip>
-                                    <source>${asciidoc.output.directory}/pdf-prawn/${pdf.source.document}.pdf</source>
-                                    <target>${asciidoc.output.directory}/pdf-prawn/${ike.document.name}.pdf</target>
-                                </configuration>
-                            </execution>
                         </executions>
                     </plugin>
 
@@ -1855,17 +1816,6 @@ IKE projects require Java 21+ (JRuby 10 baseline).
                                     <skipAssembly>${ike.skip.html-single}</skipAssembly>
                                     <descriptors>
                                         <descriptor>${ike.assembly.directory}/html-single.xml</descriptor>
-                                    </descriptors>
-                                </configuration>
-                            </execution>
-                            <execution>
-                                <id>zip-prawn</id>
-                                <phase>verify</phase>
-                                <goals><goal>single</goal></goals>
-                                <configuration>
-                                    <skipAssembly>${ike.skip.prawn}</skipAssembly>
-                                    <descriptors>
-                                        <descriptor>${ike.assembly.directory}/prawn.xml</descriptor>
                                     </descriptors>
                                 </configuration>
                             </execution>
@@ -2026,17 +1976,6 @@ IKE projects require Java 21+ (JRuby 10 baseline).
             </properties>
         </profile>
 
-        <!-- ── PDF via Prawn (built-in, free) ─────────────────────────── -->
-        <profile>
-            <id>pdf</id>
-            <activation>
-                <property><name>ike.pdf.prawn</name></property>
-            </activation>
-            <properties>
-                <ike.skip.prawn>false</ike.skip.prawn>
-            </properties>
-        </profile>
-
         <!-- ── PDF via Prince XML ─────────────────────────────────────── -->
         <profile>
             <id>pdf-prince</id>
@@ -2142,7 +2081,6 @@ IKE projects require Java 21+ (JRuby 10 baseline).
             <properties>
                 <ike.skip.html>true</ike.skip.html>
                 <ike.skip.html-single>true</ike.skip.html-single>
-                <ike.skip.prawn>true</ike.skip.prawn>
                 <ike.skip.prince>true</ike.skip.prince>
                 <ike.skip.ah>true</ike.skip.ah>
                 <ike.skip.weasyprint>true</ike.skip.weasyprint>

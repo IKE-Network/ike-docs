@@ -33,8 +33,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Stage 2 of the {@code [koncept-tree]} block ({@code IKE-Network/ike-issues#827}): the print
  * backends. Each tree row re-parses through the inline {@code k:} macro, so DocBook emits an
- * {@code inlinemediaobject} per node and Prawn a native identicon image — the tree becomes a real
- * indented figure in FO/PDF rather than the raw-token literal-block fallback.
+ * {@code inlinemediaobject} per node: the tree becomes a real indented figure in FO/PDF rather
+ * than the raw-token literal-block fallback.
  */
 class KonceptTreePrintRenderingTest {
 
@@ -88,20 +88,6 @@ class KonceptTreePrintRenderingTest {
     }
 
     @Test
-    void prawn_embedsIdenticonImagesForTheTree() throws Exception {
-        byte[] withIcons = toPdf(true);
-        byte[] textOnly = toPdf(false);
-
-        assertTrue(isPdf(withIcons), "the tree renders to a valid PDF");
-        String iconBody = new String(withIcons, StandardCharsets.ISO_8859_1);
-        String textBody = new String(textOnly, StandardCharsets.ISO_8859_1);
-        assertTrue(iconBody.contains("/Width 128") && iconBody.contains("/Height 128"),
-                "Prawn embeds the 128x128 identicons of the tree's nodes");
-        assertFalse(textBody.contains("/Width 128"),
-                ":koncept-identicon: false renders the tree with no identicon images");
-    }
-
-    @Test
     void bracketInLabelDoesNotBreakTheReParsedMacro() {
         // A ']' in a label (SNOMED "[D]…" descriptions) must be escaped, or Asciidoctor's macro
         // boundary truncates the re-parsed k:/image: and leaks raw ",18,18,link=…" markup.
@@ -130,24 +116,5 @@ class KonceptTreePrintRenderingTest {
                 .backend(backend)
                 .build();
         return asciidoctor.convert(TREE, options);
-    }
-
-    private byte[] toPdf(boolean identicon) throws Exception {
-        File out = Files.createTempFile("koncept-tree-prawn", ".pdf").toFile();
-        out.deleteOnExit();
-        Options options = Options.builder()
-                .safe(SafeMode.UNSAFE)
-                .backend("pdf")
-                .toFile(out)
-                .attributes(Attributes.builder()
-                        .attribute("koncept-identicon", identicon ? "true" : "false")
-                        .build())
-                .build();
-        asciidoctor.convert(TREE, options);
-        return Files.readAllBytes(out.toPath());
-    }
-
-    private static boolean isPdf(byte[] b) {
-        return b.length > 4 && b[0] == '%' && b[1] == 'P' && b[2] == 'D' && b[3] == 'F';
     }
 }

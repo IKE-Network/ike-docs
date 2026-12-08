@@ -80,9 +80,9 @@ import java.util.regex.Pattern;
  * copy degrades to an indented outline of names-with-identity rather than to rubble.
  *
  * <p>Stage 1 ({@code #827}) renders the {@code html5} family (which includes the CSS-PDF backends
- * Prince/AH/WeasyPrint, all of which report {@code backend=html5}); {@code docbook5} &rarr; FO and
- * Prawn {@code pdf} render the raw tokens as a literal block for now and gain their own indented
- * projection in stage 2.
+ * Prince/AH/WeasyPrint, all of which report {@code backend=html5}); {@code docbook5} &rarr; FO
+ * rendered the raw tokens as a literal block at first and gained its own indented projection in
+ * stage 2.
  */
 @Name("koncept-tree")
 @Contexts(Contexts.LISTING)
@@ -148,10 +148,9 @@ public class KonceptTreeBlockProcessor extends BlockProcessor {
         if ("html5".equals(backend)) {
             return createBlock(parent, "pass", renderHtml(doc, nodes));
         }
-        if (backend.startsWith("docbook") || "pdf".equals(backend)) {
-            // DocBook → FO and Prawn PDF: re-parse each row as AsciiDoc so the inline k: macro
-            // emits each backend's own identicon — a DocBook inlinemediaobject or a Prawn native
-            // image — via the exact per-backend paths the inline chip is already tested on.
+        if (backend.startsWith("docbook")) {
+            // DocBook → FO: re-parse each row as AsciiDoc so the inline k: macro emits DocBook's
+            // own identicon, an inlinemediaobject, via the path the inline chip is already tested on.
             return renderViaAsciiDoc(parent, doc, nodes);
         }
         // Any other backend: the raw tokens as a literal block, so the content is visible, never dropped.
@@ -372,12 +371,12 @@ public class KonceptTreeBlockProcessor extends BlockProcessor {
                 + inner + "</span>";
     }
 
-    // ── DocBook / Prawn-PDF rendering (re-parsed rows) ──────────────────
+    // ── DocBook rendering (re-parsed rows) ──────────────────────────────
 
     /**
-     * Renders the tree for the DocBook and Prawn-PDF backends by re-parsing its rows as AsciiDoc:
+     * Renders the tree for the DocBook backend by re-parsing its rows as AsciiDoc:
      * a curated node becomes a {@code k:} inline chip (so the inline macro emits the backend's own
-     * identicon — a DocBook {@code inlinemediaobject} or a Prawn native image, both already tested),
+     * identicon, a DocBook {@code inlinemediaobject}, already tested),
      * an uncurated node with a PublicId an inline {@code image:} of its identicon PNG, and an
      * unresolved node its plain label. Rows are one paragraph — hard-break separated and indented
      * with non-breaking spaces (depth × {@link #NBSP_PER_LEVEL}) — inside an open block.

@@ -22,8 +22,7 @@ class AsciidocAttributeSetTest {
                 new File("/doc/src/docs/asciidoc"), new File("/doc/target/generated-docs"),
                 new File("/doc/target/ike-doc-resources/shared-asciidoc"),
                 "https://kroki.example", "left", 3,
-                new File("/doc/target/ike-doc-resources/theme"), "ike-default",
-                new File("/doc/target/fonts"), new File("/doc"), properties, configured);
+                new File("/doc"), properties, configured);
     }
 
     @Test
@@ -123,19 +122,6 @@ class AsciidocAttributeSetTest {
                     .containsEntry("ike-pdf-renderer", print.renderer())
                     .doesNotContainKey("data-uri");
         }
-    }
-
-    @Test
-    void the_prawn_output() {
-        assertThat(AsciidocAttributeSet.ofOutput(DocOutput.PRAWN, settings(Map.of(), null)))
-                .containsEntry("pdf-themesdir", new File("/doc/target/ike-doc-resources/theme").getAbsolutePath())
-                .containsEntry("pdf-theme", "ike-default")
-                .containsEntry("pdf-fontsdir", new File("/doc/target/fonts").getAbsolutePath())
-                .containsEntry("allow-uri-read", "")
-                .containsEntry("media", "prepress")
-                .containsEntry("optimize", "")
-                .containsEntry("ike-pdf-renderer", "prawn")
-                .doesNotContainKey("toc");
     }
 
     @Test

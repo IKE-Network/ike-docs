@@ -97,7 +97,7 @@ class KonceptInlineTypedIdTest {
     @Test
     void uncuratedMultiUuidLinkIsSlugged() {
         // The comma in an uncurated multi-UUID id must not reach the #koncept- link raw — it would
-        // break the re-parsed Prawn image macro's attribute list (the ike-issues#836 class).
+        // break the link it is put in (the ike-issues#836 class).
         String html = convert("A k:uuid=11111111-0000-4000-8000-000000000001,"
                 + "22222222-0000-4000-8000-000000000002[Multi].", "html5");
 

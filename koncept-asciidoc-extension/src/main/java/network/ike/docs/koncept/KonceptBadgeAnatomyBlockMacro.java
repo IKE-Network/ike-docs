@@ -79,8 +79,7 @@ public class KonceptBadgeAnatomyBlockMacro extends BlockMacroProcessor {
         String idString = resolved.idString().get();
 
         String backend = doc.getAttribute("backend", "html5").toString();
-        boolean fileBackend = "pdf".equals(backend)
-                || "docbook5".equals(backend) || "docbook".equals(backend);
+        boolean fileBackend = "docbook5".equals(backend) || "docbook".equals(backend);
         String imageTarget = fileBackend
                 ? KonceptFigureRenderer.anatomyPngFile(kind, idString, label)
                 : KonceptFigureRenderer.anatomyDataUri(kind, idString, label);

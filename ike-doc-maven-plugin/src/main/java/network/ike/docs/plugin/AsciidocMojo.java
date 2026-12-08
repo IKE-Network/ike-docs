@@ -38,14 +38,15 @@ import java.util.logging.Logger;
  * conversion each, into the folders the profile's
  * {@code asciidoctor-maven-plugin} executions wrote, so every step after the
  * conversion reads what it read before (IKE-Network/ike-issues#1440):
- * {@code html}, {@code html-single}, {@code pdf-prawn},
+ * {@code html}, {@code html-single},
  * {@code pdf-html-prince}, {@code pdf-html-ah}, {@code pdf-html-weasyprint},
  * {@code docbook-xep} and {@code docbook-fop}, each switched by the same
- * {@code ike.skip.*} property with the same default. A ninth output,
+ * {@code ike.skip.*} property with the same default. The profile's PDF by
+ * Prawn is retired (IKE-Network/ike-issues#1442). An eighth output,
  * {@code typst}, is this goal's own.
  *
  * <p>Each output converts the documents of the source directory (or the
- * source document alone, for {@code html-single} and {@code pdf-prawn}),
+ * source document alone, for {@code html-single}),
  * copies the source directory's other files beside them, and gets the
  * attributes {@link AsciidocAttributeSet} builds. The Koncept extensions
  * register through their service file, once for the whole run; the two
@@ -115,7 +116,7 @@ public class AsciidocMojo implements org.apache.maven.api.plugin.Mojo {
 
     /**
      * Source document name (e.g., {@code index.adoc}). When set,
-     * {@code html-single} and {@code pdf-prawn} convert this document alone,
+     * {@code html-single} converts this document alone,
      * and the other outputs every document. When not set, every output
      * converts every document.
      */
@@ -140,10 +141,6 @@ public class AsciidocMojo implements org.apache.maven.api.plugin.Mojo {
     /** Skip the single-file HTML, {@code html-single}. */
     @Parameter(property = "ike.skip.html-single", defaultValue = "false")
     boolean skipHtmlSingle;
-
-    /** Skip the PDF by Prawn, {@code pdf-prawn}. */
-    @Parameter(property = "ike.skip.prawn", defaultValue = "true")
-    boolean skipPrawn;
 
     /** Skip the print HTML for Prince, {@code pdf-html-prince}. */
     @Parameter(property = "ike.skip.prince", defaultValue = "false")
@@ -190,22 +187,6 @@ public class AsciidocMojo implements org.apache.maven.api.plugin.Mojo {
     /** Table of contents depth of every HTML output. */
     @Parameter(property = "ike.asciidoc.htmlTocLevels", defaultValue = "3")
     int htmlTocLevels;
-
-    // ── Prawn PDF options ─────────────────────────────────────────────
-
-    /** Prawn theme directory. */
-    @Parameter(property = "ike.asciidoc.pdfThemeDir",
-               defaultValue = "${project.build.directory}/ike-doc-resources/theme")
-    File pdfThemeDir;
-
-    /** Prawn theme name. */
-    @Parameter(property = "ike.asciidoc.pdfTheme", defaultValue = "ike-default")
-    String pdfTheme;
-
-    /** Font directory for Prawn PDF. */
-    @Parameter(property = "ike.asciidoc.pdfFontsDir",
-               defaultValue = "${project.build.directory}/fonts")
-    File pdfFontsDir;
 
     // ── Diagram / shared resources ────────────────────────────────────
 
@@ -343,7 +324,6 @@ public class AsciidocMojo implements org.apache.maven.api.plugin.Mojo {
             boolean skipped = switch (output) {
                 case HTML -> skipHtml;
                 case HTML_SINGLE -> skipHtmlSingle;
-                case PRAWN -> skipPrawn;
                 case PRINT_HTML_PRINCE -> skipPrince;
                 case PRINT_HTML_AH -> skipAh;
                 case PRINT_HTML_WEASYPRINT -> skipWeasyprint;
@@ -493,7 +473,6 @@ public class AsciidocMojo implements org.apache.maven.api.plugin.Mojo {
         AsciidocAttributeSet.Settings settings = new AsciidocAttributeSet.Settings(
                 projectVersion, projectName, sourceDirectory, outputDirectory,
                 sharedAsciidocDir, diagramServerUrl, htmlToc, htmlTocLevels,
-                pdfThemeDir, pdfTheme, pdfFontsDir,
                 typstRoot != null ? typstRoot : sourceDirectory.getAbsoluteFile(),
                 projectProperties(),
                 attributes);

@@ -15,7 +15,7 @@ import java.util.stream.Stream;
  * Copy the selected renderer's PDF to the default {@code pdf/} directory.
  *
  * <p>After multiple PDF renderers produce output in their own subdirectories
- * (e.g., {@code pdf-prince/}, {@code pdf-prawn/}), this goal copies the
+ * (e.g., {@code pdf-prince/}, {@code pdf-ah/}), this goal copies the
  * preferred renderer's PDF to {@code pdf/} as the canonical output.
  *
  * <p>Replaces the {@code cp} exec-maven-plugin call with a cross-platform

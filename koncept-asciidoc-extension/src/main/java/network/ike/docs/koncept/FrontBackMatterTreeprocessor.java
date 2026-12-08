@@ -25,7 +25,7 @@ import java.util.Set;
  * <p>Registered via the SPI ({@link KonceptExtensionRegistry}) so the
  * {@code asciidoctor-maven-plugin} auto-discovers it for every
  * {@code process-asciidoc} render. Operates on the parsed AST only, so it is
- * backend-agnostic and safe for every backend, including Prawn PDF.
+ * backend-agnostic and safe for every backend.
  */
 public final class FrontBackMatterTreeprocessor extends Treeprocessor {
 

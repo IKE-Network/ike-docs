@@ -37,7 +37,7 @@ import javax.imageio.ImageIO;
  * All output is drawn at 2&times; and displayed at half width for crispness. Files are
  * content-addressed in the same temp directory scheme {@link IdenticonRenderer#pngFile}
  * uses, so re-runs are stable and every backend (data URI on html, absolute file on
- * FO/Prawn) has a form it can consume.
+ * FO) has a form it can consume.
  */
 final class KonceptFigureRenderer {
 

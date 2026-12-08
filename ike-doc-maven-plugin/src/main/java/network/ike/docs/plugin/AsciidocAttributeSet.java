@@ -36,9 +36,6 @@ final class AsciidocAttributeSet {
      * @param diagramServerUrl  the Kroki server
      * @param htmlToc           the table of contents of the browser HTML outputs
      * @param tocLevels         the table of contents depth of the HTML outputs
-     * @param pdfThemeDir       the Prawn theme directory
-     * @param pdfTheme          the Prawn theme name
-     * @param pdfFontsDir       the Prawn font directory
      * @param typstRoot         the root {@code typst compile} is given
      * @param projectProperties the project's properties
      * @param configured        the attributes configured in the POM, or null
@@ -51,9 +48,6 @@ final class AsciidocAttributeSet {
                     String diagramServerUrl,
                     String htmlToc,
                     int tocLevels,
-                    File pdfThemeDir,
-                    String pdfTheme,
-                    File pdfFontsDir,
                     File typstRoot,
                     Map<String, String> projectProperties,
                     Map<String, String> configured) {
@@ -166,14 +160,6 @@ final class AsciidocAttributeSet {
                 if (output == DocOutput.HTML_SINGLE) {
                     a.put("data-uri", "");
                 }
-            }
-            case PDF -> {
-                a.put("pdf-themesdir", s.pdfThemeDir().getAbsolutePath());
-                a.put("pdf-theme", s.pdfTheme());
-                a.put("pdf-fontsdir", s.pdfFontsDir().getAbsolutePath());
-                a.put("allow-uri-read", "");
-                a.put("media", "prepress");
-                a.put("optimize", "");
             }
             case DOCBOOK -> {
                 a.put("doctype", "book");

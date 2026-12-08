@@ -45,7 +45,7 @@ All renderers start from the same AsciiDoc source.
 The pipeline splits into three families based on how
 intermediate formats reach the final PDF.
 
-image::images/renderer-pipelines.svg["Rendering pipelines: one AsciiDoc source fans out through AsciidoctorJ into HTML5, Prawn PDF, print-ready HTML (Prince/Antenna House/WeasyPrint), and DocBook (Saxon + XSL-FO via XEP/FOP)"]
+image::images/renderer-pipelines.svg["Rendering pipelines: one AsciiDoc source fans out through AsciidoctorJ into HTML5, print-ready HTML (Prince/Antenna House/WeasyPrint), and DocBook (Saxon + XSL-FO via XEP/FOP)"]
 
 Render selection is property-driven: every backend is gated by a
 `-Dike.pdf.<name>=true` toggle.
@@ -61,11 +61,11 @@ Build the entire reactor with HTML output (default):
 mvn clean verify
 ----
 
-Build with the Prawn PDF backend:
+Build a PDF with Prince:
 
 [source,bash]
 ----
-mvn clean verify -Dike.pdf.prawn
+mvn clean verify -Dike.pdf.prince
 ----
 
 Build a single module:
@@ -107,8 +107,8 @@ link:getting-started.html[Getting Started] guide.
 | `koncept-asciidoc-extension`
 | AsciidoctorJ SPI extension providing the `k:Name[]` inline
   macro for formally identified terminology concepts. Renders
-  SVG badges (HTML/PDF), DocBook phrases (XSL-FO), or plain text
-  (Prawn). Auto-generates a glossary section with definitions,
+  SVG badges for HTML and print HTML or DocBook phrases for XSL-FO.
+  Auto-generates a glossary section with definitions,
   description-logic axioms, SNOMED CT identifiers, and OWL IRIs.
 | `jar`
 
@@ -145,7 +145,7 @@ other ike-docs artifacts in `ike-parent`'s
 Property-driven renderer toggles::
 Every PDF backend is a thin profile that flips an `ike.skip.*`
 property from `true` to `false`. Renderers compose: activate
-several at once with `-Dike.pdf.prawn -Dike.pdf.prince`.
+several at once with `-Dike.pdf.prince -Dike.pdf.weasyprint`.
 The configuration lives in `ike-parent` (in `ike-platform`),
 which inheriting projects pick up automatically.
 

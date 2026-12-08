@@ -114,16 +114,6 @@ public class KonceptSigilInlineMacro extends InlineMacroProcessor {
         }
 
         String glyph = kind.hasLetterGlyph() ? kind.glyph() : kind.accessibleName();
-        // Prawn PDF with a referent: re-processable AsciiDoc — the glyph, a native inline
-        // image of the identicon PNG, then the label (the KonceptInlineMacro #836 idiom,
-        // unlinked). The stamp's pentagon degrades to its ⬠ text glyph here.
-        if ("pdf".equals(backend) && label != null && idString != null) {
-            String mark = kind.isStamp() ? "⬠" : glyph;
-            String content = mark + " image:" + IdenticonRenderer.pngFile(idString) + "["
-                    + KonceptInlineMacro.attrValue(label) + ",18,18] " + label;
-            return createPhraseNode(parent, "quoted", content,
-                    Map.of("subs", "specialcharacters,macros"));
-        }
         String fallback = label == null ? glyph : glyph + " " + label;
         return createPhraseNode(parent, "quoted", fallback, Map.of("subs", ":none"));
     }

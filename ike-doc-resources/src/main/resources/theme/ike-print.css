@@ -815,8 +815,8 @@ svg {
 
 
 /* ── Doc-diff review-packet roles (ike-issues #648/#651) ────────── */
-/* Inline marks for idoc:diff review packets rendered on the Prince   */
-/* path. Prawn equivalents live in ike-default-theme.yml.             */
+/* Inline marks for idoc:diff review packets, which Prince prints     */
+/* with this stylesheet (IKE-Network/ike-issues#1442).               */
 
 span.diff-ins {
     color: #1a7f37;

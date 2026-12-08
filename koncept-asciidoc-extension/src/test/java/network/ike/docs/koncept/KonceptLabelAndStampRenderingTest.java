@@ -79,18 +79,6 @@ class KonceptLabelAndStampRenderingTest {
                 "the provenance text is shown");
     }
 
-    @Test
-    void prawn_stamp_embedsTheIdenticonImage() throws Exception {
-        File out = Files.createTempFile("koncept-stamp", ".pdf").toFile();
-        out.deleteOnExit();
-        Options options = Options.builder().safe(SafeMode.UNSAFE).backend("pdf").toFile(out).build();
-        asciidoctor.convert("A coordinate k:ExampleStamp[].", options);
-        String body = new String(Files.readAllBytes(out.toPath()), StandardCharsets.ISO_8859_1);
-        assertTrue(body.startsWith("%PDF"), "renders a PDF");
-        assertTrue(body.contains("/Width 128") && body.contains("/Height 128"),
-                "a stamp with a PublicId embeds its 128x128 identicon image in Prawn too");
-    }
-
     private String convert(String adoc, String backend) {
         Options options = Options.builder().safe(SafeMode.UNSAFE).backend(backend).build();
         return asciidoctor.convert(adoc, options);

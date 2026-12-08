@@ -28,7 +28,7 @@ import java.util.Map;
  * resolves through {@link KonceptResolver} exactly as a {@code k:} reference does; a
  * target with no computable identity renders a visible placeholder instead of a broken
  * figure. On the html family the figure embeds a {@code data:} URI (deployable output,
- * no loose files); file-referencing backends (DocBook&rarr;FO, Prawn) get the
+ * no loose files); the file-referencing backend (DocBook&rarr;FO) gets the
  * content-addressed PNG file the inline badges already use. The {@code width} attribute
  * (default {@code 96}) sizes the display; the PNG itself stays at Komet's native
  * 128&times;128.
@@ -55,8 +55,7 @@ public class KonceptIdenticonFigureBlockMacro extends BlockMacroProcessor {
         }
 
         String backend = doc.getAttribute("backend", "html5").toString();
-        boolean fileBackend = "pdf".equals(backend)
-                || "docbook5".equals(backend) || "docbook".equals(backend);
+        boolean fileBackend = "docbook5".equals(backend) || "docbook".equals(backend);
         String imageTarget = fileBackend
                 ? IdenticonRenderer.pngFile(resolved.idString().get())
                 : IdenticonRenderer.dataUri(resolved.idString().get());

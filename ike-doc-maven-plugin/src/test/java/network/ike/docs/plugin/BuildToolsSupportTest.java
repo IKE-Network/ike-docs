@@ -159,8 +159,8 @@ class BuildToolsSupportTest {
 
     @Test
     void formatSummary_singleError() {
-        assertThat(ScanRendererLogsMojo.formatSummary("prawn", 10, 1))
-                .isEqualTo("  [prawn] 1 error(s)");
+        assertThat(ScanRendererLogsMojo.formatSummary("prince", 10, 1))
+                .isEqualTo("  [prince] 1 error(s)");
     }
 
     // ── ScanRendererLogsMojo.extractRendererName ─────────────────────

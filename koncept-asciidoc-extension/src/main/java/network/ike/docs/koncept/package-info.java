@@ -17,7 +17,7 @@
  *   <dt>{@link network.ike.docs.koncept.KonceptInlineMacro}</dt>
  *   <dd>Processes {@code k:Name[]} syntax during document conversion.
  *       Renders backend-appropriate markup (SVG for HTML, styled phrase
- *       for DocBook, bold text for Prawn PDF) and registers each reference
+ *       for DocBook) and registers each reference
  *       in a document-scoped registry.</dd>
  *
  *   <dt>{@link network.ike.docs.koncept.KonceptGlossaryProcessor}</dt>
@@ -27,8 +27,8 @@
  *
  *   <dt>{@link network.ike.docs.koncept.KonceptExtensionRegistry}</dt>
  *   <dd>SPI entry point that auto-registers the inline macro with
- *       AsciidoctorJ. The glossary postprocessor is registered separately
- *       per-execution to avoid Prawn PDF backend incompatibility.</dd>
+ *       AsciidoctorJ. The glossary postprocessor is registered separately,
+ *       for each output that runs it.</dd>
  * </dl>
  *
  * <h2>Koncept Definitions</h2>
@@ -72,7 +72,6 @@
  *   <tr><th>Backend</th><th>Inline Rendering</th><th>Glossary</th></tr>
  *   <tr><td>html5</td><td>SVG badge with anchor link</td><td>HTML definition list</td></tr>
  *   <tr><td>docbook5</td><td>DocBook link + phrase</td><td>DocBook glossary</td></tr>
- *   <tr><td>pdf (Prawn)</td><td>Bold + code styled text</td><td>Not supported</td></tr>
  * </table>
  *
  * @since 1.0.0

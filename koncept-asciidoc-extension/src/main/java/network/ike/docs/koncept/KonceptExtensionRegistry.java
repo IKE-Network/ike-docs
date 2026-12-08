@@ -28,7 +28,7 @@ public class KonceptExtensionRegistry implements ExtensionRegistry {
         // rendered at conversion time from the same primitives the badges use — the LifeHash
         // identicon and the KonceptKind sigil data — for front matter that teaches the badge
         // language (ike-issues#883). Safe for all backends: data URIs on the html family,
-        // content-addressed PNG files on DocBook/Prawn.
+        // content-addressed PNG files on DocBook.
         asciidoctor.javaExtensionRegistry()
                 .blockMacro(KonceptIdenticonFigureBlockMacro.class);
         asciidoctor.javaExtensionRegistry()
@@ -120,8 +120,8 @@ public class KonceptExtensionRegistry implements ExtensionRegistry {
         // Tag [preface]/[appendix] etc. with front-/back-matter roles so the
         // loose-leaf print stylesheet can route them (chapter numbering
         // excludes them, keeping composite folios aligned with section
-        // numbers). AST-only treeprocessor — safe for all backends, including
-        // Prawn. See dev-pdf-loose-leaf-variant; IKE-Network/ike-issues#558.
+        // numbers). AST-only treeprocessor — safe for all backends.
+        // See dev-pdf-loose-leaf-variant; IKE-Network/ike-issues#558.
         asciidoctor.javaExtensionRegistry()
                 .treeprocessor(FrontBackMatterTreeprocessor.class);
 
@@ -129,25 +129,15 @@ public class KonceptExtensionRegistry implements ExtensionRegistry {
         // section into real, TOC-visible AST sections (IKE-Network/ike-issues#877).
         // AST-only treeprocessor — safe for every backend; no-ops unless
         // koncept-glossary-all is set, and defers to KonceptGlossaryProcessor for
-        // pdf/DocBook (see its own javadoc for why).
+        // DocBook (see its own javadoc for why).
         asciidoctor.javaExtensionRegistry()
                 .treeprocessor(KonceptGlossaryTreeprocessor.class);
 
-        // The glossary Postprocessor is NOT registered here because it is
-        // incompatible with the asciidoctorj-pdf (Prawn) backend. The PDF
-        // converter returns a Ruby object instead of a String, causing a
-        // TypeError in PostprocessorProxy before our Java code is reached.
-        //
-        // Instead, the Postprocessor is registered explicitly per-execution
-        // in the asciidoctor-maven-plugin configuration via <extensions>:
-        //
-        //   <extensions>
-        //     <extension>
-        //       <className>network.ike.docs.koncept.KonceptGlossaryProcessor</className>
-        //     </extension>
-        //   </extensions>
-        //
-        // This allows HTML, DocBook, and CSS-based PDF backends to generate
-        // the glossary while avoiding the crash with the Prawn PDF backend.
+        // The glossary Postprocessor is NOT registered here: idoc:asciidoc
+        // registers it, with EmptyParagraphPostprocessor, for each output
+        // that runs it (its DocOutput), so each output chooses its
+        // postprocessors. It was kept out of the SPI first because the
+        // retired Prawn backend crashed on any Postprocessor
+        // (IKE-Network/ike-issues#1442).
     }
 }

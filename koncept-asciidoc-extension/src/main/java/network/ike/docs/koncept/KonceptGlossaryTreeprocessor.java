@@ -50,15 +50,15 @@ import java.util.regex.Pattern;
  *   instead of (or alongside, via a separate render) the flat default.</li>
  * </ul>
  * <p>
- * No-ops unless {@code koncept-glossary-all} is set, and skips the {@code pdf}
- * (Prawn) and DocBook backends — the HTML5 family first; {@link KonceptGlossaryProcessor}
+ * No-ops unless {@code koncept-glossary-all} is set, and skips the DocBook
+ * backend — the HTML5 family first; {@link KonceptGlossaryProcessor}
  * keeps rendering the referenced-only (default) glossary for every backend, and
  * keeps owning {@code koncept-glossary-all} for DocBook too (it never fully
  * supported "all" there either — {@code buildGlossaryDocbook} always used the
  * referenced-only registry — so this treeprocessor isn't ceding anything new).
  * <p>
  * Registered via SPI ({@link KonceptExtensionRegistry}) like {@link FrontBackMatterTreeprocessor}:
- * a plain AST-only treeprocessor is safe for every backend, including Prawn — the
+ * a plain AST-only treeprocessor is safe for every backend; the
  * backend guard below is a scope choice, not a crash-avoidance requirement.
  */
 public final class KonceptGlossaryTreeprocessor extends Treeprocessor {
@@ -75,7 +75,7 @@ public final class KonceptGlossaryTreeprocessor extends Treeprocessor {
     public Document process(Document document) {
         String backend = document.getAttribute("backend", "html5").toString();
         if (!document.hasAttribute("koncept-glossary-all")
-                || "pdf".equals(backend) || "docbook5".equals(backend) || "docbook".equals(backend)) {
+                || "docbook5".equals(backend) || "docbook".equals(backend)) {
             return document;
         }
         // Asciidoctor invokes a treeprocessor more than once for one document in some

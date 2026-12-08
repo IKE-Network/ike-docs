@@ -18,13 +18,6 @@ sections:
           ike-doc-maven-plugin invokes it via the official Maven
           plugin to convert .adoc source to HTML, DocBook, and
           XHTML.
-      - name: AsciidoctorJ PDF
-        url: https://github.com/asciidoctor/asciidoctorj-pdf
-        license: MIT
-        role: >
-          Direct PDF rendering of AsciiDoc. The prawn profile in
-          ike-parent activates this renderer; output is post-
-          processed for page-break and font handling.
       - name: AsciidoctorJ Diagram
         url: https://github.com/asciidoctor/asciidoctorj-diagram
         license: MIT

@@ -68,8 +68,8 @@ import java.util.UUID;
  *
  * The figures are drawn from the same geometry the live diagram lays out, with label widths
  * estimated rather than measured: as self-contained SVG, inline on the html5 family, so the text
- * stays text and a wide tree scrolls, and as a content-addressed file on Prawn and DocBook, where
- * an image block is what those converters place; on the Typst backend as native Typst drawing code
+ * stays text and a wide tree scrolls, and as a content-addressed file on DocBook, where an image
+ * block is what that converter places; on the Typst backend as native Typst drawing code
  * ({@link DecisionFigureTypst}), handed to the converter in a passthrough block with the role
  * {@code typst}, so the print pipeline draws the figure with the document's own text and never
  * through an embedded image. A block with no root decision renders as a literal block, so the text
@@ -237,7 +237,7 @@ public class DecisionTreeBlockProcessor extends BlockProcessor {
     /**
      * A captioned, numbered figure: the SVG inline on the html5 family, in a block that scrolls
      * when the tree is wider than the column; an image block over a content-addressed SVG file
-     * where the converter places files (Prawn, DocBook); on Typst the figure's own drawing code
+     * where the converter places files (DocBook); on Typst the figure's own drawing code
      * in a passthrough block with the roles {@code typst} and {@code drawing}, which the converter
      * places verbatim, captioned, and fitted to the column.
      */
@@ -249,7 +249,7 @@ public class DecisionTreeBlockProcessor extends BlockProcessor {
     static Block figure(BlockProcessor processor, StructuralNode parent, Document doc, DecisionFigure figure, String title) {
         String backend = doc.getAttribute("backend", "html5").toString();
         String role = figure.role();
-        boolean fileBackend = "pdf".equals(backend) || "docbook5".equals(backend) || "docbook".equals(backend);
+        boolean fileBackend = "docbook5".equals(backend) || "docbook".equals(backend);
         String caption = doc.getAttribute("figure-caption", "Figure") + " " + doc.getAndIncrementCounter("figure-number") + ". ";
         if (isTypst(doc)) {
             Block pass = processor.createBlock(parent, "pass", DecisionFigureTypst.write(figure), new HashMap<>());

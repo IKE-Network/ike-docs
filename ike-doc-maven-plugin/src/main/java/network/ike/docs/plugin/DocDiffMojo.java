@@ -25,6 +25,7 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
@@ -95,8 +96,11 @@ import java.util.Set;
  * resolves from the packet too (ike-issues#1096).
  *
  * <p>Outputs under {@code target/doc-diff/}: {@code asciidoc/} (the
- * generated packet sources), {@code html/}, and {@code pdf/} (prawn).
- * Skip rendering with {@code -Dike.diff.render=false}.
+ * generated packet sources), {@code html/}, {@code pdf-html/} (the print
+ * HTML) and {@code pdf/}, which Prince prints from the print HTML with
+ * {@code ike-print.css}, the stylesheet that styles the diff roles
+ * (IKE-Network/ike-issues#1442). Skip rendering with
+ * {@code -Dike.diff.render=false}.
  *
  * @see <a href="https://github.com/IKE-Network/ike-issues/issues/648">ike-issues#648</a>
  */
@@ -156,17 +160,25 @@ public class DocDiffMojo implements org.apache.maven.api.plugin.Mojo {
     File outputDirectory;
 
     /**
-     * Prawn theme for the PDF render — by default the unpacked
-     * ike-doc-resources theme, which carries the diff roles.
+     * Print stylesheet for the PDF, which styles the diff roles. By default
+     * the one a pipeline build unpacks from ike-doc-resources; when it is not
+     * there, the copy on the plugin's classpath.
      */
-    @Parameter(property = "ike.diff.pdfTheme",
-               defaultValue = "${project.build.directory}/ike-doc-resources/theme/ike-default-theme.yml")
-    File pdfTheme;
+    @Parameter(property = "ike.diff.printStylesheet",
+               defaultValue = "${project.build.directory}/ike-doc-resources/theme/ike-print.css")
+    File printStylesheet;
 
-    /** Optional fonts directory passed to the PDF render when present. */
-    @Parameter(property = "ike.diff.pdfFontsDir",
+    /**
+     * Fonts the print stylesheet names, copied beside the print HTML when
+     * the folder is there; otherwise Prince uses its own fonts.
+     */
+    @Parameter(property = "ike.diff.fontsDir",
                defaultValue = "${project.build.directory}/fonts")
-    File pdfFontsDir;
+    File fontsDir;
+
+    /** The Prince program that prints the PDF. */
+    @Parameter(property = "ike.diff.prince", defaultValue = "prince")
+    String princeExecutable;
 
     /** Render HTML and PDF after generating sources. */
     @Parameter(property = "ike.diff.render", defaultValue = "true")
@@ -604,60 +616,109 @@ public class DocDiffMojo implements org.apache.maven.api.plugin.Mojo {
             Path htmlDir = outputDirectory.toPath().resolve("html");
             convert(asciidoctor, masterFile, "html5", htmlDir, baseAttributes().build());
 
-            AttributesBuilder pdfAttrs = baseAttributes();
-            Path theme = resolvePdfTheme();
-            if (theme != null) {
-                pdfAttrs.attribute("pdf-theme", theme.toAbsolutePath().toString());
+            // The print HTML, as the pipeline's pdf-html-prince output writes it.
+            Path printDir = outputDirectory.toPath().resolve("pdf-html");
+            AttributesBuilder printAttrs = baseAttributes()
+                    .attribute("toc", "auto")
+                    .attribute("ike-pdf-renderer", "prince");
+            if (convert(asciidoctor, masterFile, "html5", printDir, printAttrs.build())) {
+                Path printHtml = printDir.resolve(baseName(masterFile) + ".html");
+                printPdf(printHtml, outputDirectory.toPath().resolve("pdf"));
             }
-            if (pdfFontsDir != null && pdfFontsDir.isDirectory()) {
-                pdfAttrs.attribute("pdf-fontsdir", pdfFontsDir.getAbsolutePath());
-            }
-            Path pdfDir = outputDirectory.toPath().resolve("pdf");
-            convert(asciidoctor, masterFile, "pdf", pdfDir, pdfAttrs.build());
         }
     }
 
     /**
-     * Resolve the prawn theme for this run, making the goal
-     * self-contained (ike-issues#649): an explicit/unpacked theme wins;
-     * otherwise the branded theme is extracted from the plugin's own
-     * classpath when the pipeline fonts are present; otherwise a
-     * bundled fallback theme (stock typography, IKE diff roles) keeps a
-     * bare {@code mvn idoc:diff} fully styled on a fresh checkout.
+     * Print the packet's PDF with Prince from its print HTML. The print
+     * stylesheet, and its fonts when the build has them, are placed beside
+     * the HTML, where the stylesheet's relative font paths look for them.
+     * Without Prince the PDF is left out and the HTML remains.
      *
-     * @return the theme file to use, or {@code null} when even the
-     *         fallback cannot be provisioned
+     * @param printHtml the print HTML
+     * @param pdfDir    the folder the PDF is written to
      */
-    private Path resolvePdfTheme() {
-        if (pdfTheme != null && pdfTheme.isFile()) {
-            return pdfTheme.toPath();
-        }
-        boolean fontsAvailable = pdfFontsDir != null && pdfFontsDir.isDirectory();
-        String resource = fontsAvailable
-                ? "/theme/ike-default-theme.yml"
-                : "/diff/diff-fallback-theme.yml";
+    private void printPdf(Path printHtml, Path pdfDir) {
+        Path printDir = printHtml.getParent();
         try {
-            Path dir = outputDirectory.toPath().resolve(".theme");
-            Files.createDirectories(dir);
-            Path target = dir.resolve("ike-default-theme.yml");
-            try (InputStream in = DocDiffMojo.class.getResourceAsStream(resource)) {
-                if (in == null) {
-                    getLog().warn("idoc:diff: theme resource " + resource
-                            + " not on plugin classpath — PDF renders unthemed");
-                    return null;
-                }
-                Files.copy(in, target, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            Path css = provisionPrintStylesheet(printDir);
+            if (fontsDir != null && fontsDir.isDirectory()) {
+                copyTree(fontsDir.toPath(), printDir.resolve("fonts"));
             }
-            getLog().info("idoc:diff theme: " + (fontsAvailable
-                    ? "branded (self-provisioned from ike-doc-resources)"
-                    : "fallback (stock typography + diff roles; run after a "
-                            + "pipeline build for branded output)"));
-            return target;
+            Files.createDirectories(pdfDir);
+            Path pdf = pdfDir.resolve(baseName(printHtml) + ".pdf");
+            Path log = outputDirectory.toPath().resolve("prince.log");
+            List<String> command = new ArrayList<>(List.of(
+                    princeExecutable, "--silent", printHtml.toString()));
+            if (css != null) {
+                command.add("--style");
+                command.add(css.toString());
+            }
+            command.add("--output");
+            command.add(pdf.toString());
+            Process process = new ProcessBuilder(command)
+                    .redirectErrorStream(true)
+                    .redirectOutput(log.toFile())
+                    .start();
+            int exit = process.waitFor();
+            if (exit == 0) {
+                getLog().info("idoc:diff printed the PDF with Prince -> " + pdfDir);
+            } else {
+                getLog().error("idoc:diff: Prince ended with exit code " + exit
+                        + "; see " + log + ". The HTML is at " + printHtml);
+            }
         } catch (IOException e) {
-            getLog().warn("idoc:diff: theme provisioning failed — PDF renders unthemed: "
-                    + e.getMessage());
-            return null;
+            getLog().warn("idoc:diff: no PDF, Prince could not be run as '" + princeExecutable
+                    + "' (" + e.getMessage() + "). The HTML is at " + printHtml);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            getLog().warn("idoc:diff: interrupted while Prince printed " + printHtml);
         }
+    }
+
+    /**
+     * Place the print stylesheet in the print HTML's folder: the configured
+     * one when it is there, otherwise the copy on the plugin's classpath
+     * (ike-doc-resources), so a bare {@code mvn idoc:diff} on a fresh
+     * checkout still styles the diff roles (ike-issues#649).
+     *
+     * @param printDir the print HTML's folder
+     * @return the stylesheet, or {@code null} when none could be placed
+     * @throws IOException if the stylesheet cannot be written
+     */
+    private Path provisionPrintStylesheet(Path printDir) throws IOException {
+        Path target = printDir.resolve("ike-print.css");
+        if (printStylesheet != null && printStylesheet.isFile()) {
+            Files.copy(printStylesheet.toPath(), target, StandardCopyOption.REPLACE_EXISTING);
+            return target;
+        }
+        try (InputStream in = DocDiffMojo.class.getResourceAsStream("/theme/ike-print.css")) {
+            if (in == null) {
+                getLog().warn("idoc:diff: ike-print.css is not on the plugin classpath;"
+                        + " the PDF is printed without it");
+                return null;
+            }
+            Files.copy(in, target, StandardCopyOption.REPLACE_EXISTING);
+            return target;
+        }
+    }
+
+    private static void copyTree(Path from, Path to) throws IOException {
+        try (var paths = Files.walk(from)) {
+            for (Path source : (Iterable<Path>) paths::iterator) {
+                Path dest = to.resolve(from.relativize(source).toString());
+                if (Files.isDirectory(source)) {
+                    Files.createDirectories(dest);
+                } else {
+                    Files.copy(source, dest, StandardCopyOption.REPLACE_EXISTING);
+                }
+            }
+        }
+    }
+
+    private static String baseName(Path file) {
+        String name = file.getFileName().toString();
+        int dot = name.lastIndexOf('.');
+        return dot < 0 ? name : name.substring(0, dot);
     }
 
     private AttributesBuilder baseAttributes() {
@@ -677,8 +738,8 @@ public class DocDiffMojo implements org.apache.maven.api.plugin.Mojo {
                 .attribute("preprocess", "false");
     }
 
-    private void convert(Asciidoctor asciidoctor, Path masterFile, String backend,
-                         Path outDir, Attributes attrs) {
+    private boolean convert(Asciidoctor asciidoctor, Path masterFile, String backend,
+                            Path outDir, Attributes attrs) {
         try {
             Files.createDirectories(outDir);
             Options options = Options.builder()
@@ -692,9 +753,11 @@ public class DocDiffMojo implements org.apache.maven.api.plugin.Mojo {
                     .build();
             asciidoctor.convertFile(masterFile.toFile(), options);
             getLog().info("idoc:diff rendered " + backend + " -> " + outDir);
+            return true;
         } catch (RuntimeException | IOException e) {
             getLog().error("idoc:diff " + backend + " render failed — packet sources remain at "
                     + masterFile.getParent() + ": " + e.getMessage());
+            return false;
         }
     }
 

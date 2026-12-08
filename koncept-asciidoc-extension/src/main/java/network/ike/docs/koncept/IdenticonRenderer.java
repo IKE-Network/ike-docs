@@ -36,7 +36,7 @@ import javax.imageio.ImageIO;
  *   <li>{@link #dataUri} — a base64 {@code data:} URI for inline HTML
  *       ({@code html5} and CSS-PDF backends).</li>
  *   <li>{@link #pngFile} — a PNG written to a content-addressed file, for
- *       backends that need a file reference (DocBook&rarr;FO, Prawn PDF).</li>
+ *       backends that need a file reference (DocBook&rarr;FO).</li>
  * </ul>
  * Both are memoized by {@code idString}.
  */
@@ -97,7 +97,7 @@ public final class IdenticonRenderer {
     /**
      * Writes the identicon for an {@code idString} to a content-addressed PNG
      * file and returns its absolute path. Backends that cannot embed a
-     * {@code data:} URI (DocBook&rarr;FO via FOP/XEP, Prawn PDF) reference the
+     * {@code data:} URI (DocBook&rarr;FO via FOP/XEP) reference the
      * file directly; with {@code SafeMode.UNSAFE} (used by the doc pipeline)
      * absolute image paths resolve in all of them. The filename is derived
      * from a hash of the {@code idString}, so identical concepts share one

@@ -11,9 +11,6 @@ public enum Backend {
     /** HTML5 — website and CSS-to-PDF renderer input. */
     HTML("html5"),
 
-    /** Prawn PDF — direct AsciiDoc-to-PDF via JRuby. */
-    PDF("pdf"),
-
     /** DocBook 5 — intermediate XML for XEP/FOP XSL-FO pipelines. */
     DOCBOOK("docbook5"),
 
@@ -34,7 +31,7 @@ public enum Backend {
     /**
      * The backend name as AsciidoctorJ expects it.
      *
-     * @return the AsciidoctorJ backend identifier (e.g., "html5", "pdf", "docbook5")
+     * @return the AsciidoctorJ backend identifier (e.g., "html5", "docbook5")
      */
     public String asciidoctorName() {
         return asciidoctorName;
@@ -43,19 +40,18 @@ public enum Backend {
     /**
      * Parse a backend name (case-insensitive).
      *
-     * @param name one of: html, pdf, prawn, docbook, typst
+     * @param name one of: html, docbook, typst
      * @return the matching backend
      * @throws IllegalArgumentException if name is not recognized
      */
     public static Backend parse(String name) {
         return switch (name.strip().toLowerCase()) {
             case "html", "html5" -> HTML;
-            case "pdf", "prawn" -> PDF;
             case "docbook", "docbook5" -> DOCBOOK;
             case "typst" -> TYPST;
             default -> throw new IllegalArgumentException(
                     "Unknown backend: " + name
-                            + ". Valid values: html, pdf, prawn, docbook, typst");
+                            + ". Valid values: html, docbook, typst");
         };
     }
 }

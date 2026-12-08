@@ -37,11 +37,10 @@ definitions, axioms, and SNOMED CT identifiers.
 ## Key Conventions
 
 - InlineMacro is registered via SPI (works with all backends)
-- Postprocessor is registered per-execution in asciidoctor-maven-plugin
-  config (NOT via SPI — crashes Prawn backend)
+- Postprocessors are registered by idoc:asciidoc for each output that runs
+  them (NOT via SPI)
 - Koncept definitions live in `src/main/resources/koncepts.yml`
-- SVG badges rendered for HTML; DocBook phrases for FOP/XEP; plain
-  text for Prawn
+- SVG badges rendered for HTML; DocBook phrases for FOP/XEP
 - Java version: 25 with preview (inherited from parent)
 
 ## Build
