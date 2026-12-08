@@ -1,6 +1,7 @@
 package network.ike.docs.plugin;
 
 import network.ike.docs.koncept.GraphvizBlockProcessor;
+import network.ike.docs.koncept.IkeSourceHighlighter;
 import network.ike.docs.koncept.KonceptInlineMacro;
 import network.ike.docs.koncept.PlantUmlBlockProcessor;
 import network.ike.docs.plugin.diff.AdocDiffMarker;
@@ -616,6 +617,7 @@ public class DocDiffMojo implements org.apache.maven.api.plugin.Mojo {
             asciidoctor.javaExtensionRegistry()
                     .block(PlantUmlBlockProcessor.class)
                     .block(GraphvizBlockProcessor.class);
+            IkeSourceHighlighter.register(asciidoctor);
 
             Path htmlDir = outputDirectory.toPath().resolve("html");
             convert(asciidoctor, masterFile, "html5", htmlDir, baseAttributes().build());
@@ -730,7 +732,7 @@ public class DocDiffMojo implements org.apache.maven.api.plugin.Mojo {
                 .attribute("toc", "left")
                 .attribute("toclevels", "1")
                 .attribute("icons", "font")
-                .attribute("source-highlighter", "rouge")
+                .attribute("source-highlighter", "ike")
                 .attribute("allow-uri-read", "true")
                 // Diagram rendering — same recipe as the pipeline render
                 // (Kroki server, inline SVG; IKE-Network/ike-issues#1442).

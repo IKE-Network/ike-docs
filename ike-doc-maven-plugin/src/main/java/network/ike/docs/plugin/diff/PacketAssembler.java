@@ -235,7 +235,7 @@ public final class PacketAssembler {
         StringBuilder m = new StringBuilder();
         m.append("= ").append(title).append('\n')
          .append(":doctype: book\n:toc: left\n:toclevels: 1\n:sectnums!:\n")
-         .append(":icons: font\n:source-highlighter: rouge\n\n")
+         .append(":icons: font\n:source-highlighter: ike\n\n")
          .append("ifdef::backend-html5[]\n++++\n<style>\n")
          .append("span.diff-ins{color:#1a7f37;background:#e6ffec;}\n")
          .append("span.diff-del{color:#cf222e;background:#ffebe9;text-decoration:line-through;}\n")

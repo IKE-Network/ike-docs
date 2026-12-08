@@ -1,6 +1,7 @@
 package network.ike.docs.plugin;
 
 import network.ike.docs.koncept.GraphvizBlockProcessor;
+import network.ike.docs.koncept.IkeSourceHighlighter;
 import network.ike.docs.koncept.KonceptInlineMacro;
 import network.ike.docs.koncept.KonceptTreeBlockProcessor;
 import network.ike.docs.koncept.PlantUmlBlockProcessor;
@@ -295,6 +296,9 @@ public class AsciidocMojo implements org.apache.maven.api.plugin.Mojo {
             asciidoctor.javaExtensionRegistry()
                     .block(PlantUmlBlockProcessor.class)
                     .block(GraphvizBlockProcessor.class);
+            // The ike source highlighter the shared attributes choose
+            // (IKE-Network/ike-issues#1442).
+            IkeSourceHighlighter.register(asciidoctor);
 
             boolean hadErrors = false;
             for (DocOutput output : outputs) {

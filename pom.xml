@@ -2168,6 +2168,7 @@ IKE projects require Java 21+ (JRuby 10 baseline).
         <subproject>typst-asciidoc-converter</subproject>
         <subproject>ike-doc-maven-plugin</subproject>
         <subproject>semantic-linebreak-core</subproject>
+        <subproject>source-coloring-core</subproject>
         <subproject>semantic-linebreak</subproject>
         <subproject>ike-doc-ingest</subproject>
     </subprojects>

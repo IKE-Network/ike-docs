@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ~ Copyright 2026 IKE Network
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~     http://www.apache.org/licenses/LICENSE-2.0
+  -->
+<project xmlns="http://maven.apache.org/POM/4.1.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.1.0
+                             http://maven.apache.org/xsd/maven-4.1.0.xsd">
+    <modelVersion>4.1.0</modelVersion>
+
+    <parent>
+        <groupId>network.ike.docs</groupId>
+        <artifactId>ike-docs</artifactId>
+    </parent>
+
+    <artifactId>source-coloring-core</artifactId>
+    <packaging>jar</packaging>
+
+    <name>Source Coloring Core</name>
+    <url>https://github.com/IKE-Network/ike-docs</url>
+    <description>
+        The one source coloring for IKE documents (IKE-Network/ike-issues#1442): tokenizers for the languages of
+        source blocks and for AsciiDoc itself, with one palette. The doc build draws its tokens as HTML spans; Komet
+        draws them as colored runs in the text view of an IKE Document. Plain Java with no dependencies, compiled
+        for Java 21, so that the Maven tool and Komet can both load it.
+    </description>
+
+    <properties>
+        <!-- Java 21 without preview features, as semantic-linebreak-core: Komet stages this jar into its plugins
+             layer, and nothing here needs a later release. -->
+        <java.version>21</java.version>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>${junit-jupiter.version}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <!-- ike-docs gives javadoc enable-preview for its Java 25 modules. Javadoc accepts preview
+                     features only at the JDK's own release, so for this Java 21 module it stops with "invalid
+                     source release 21 with enable-preview", in the javadoc jar and in the site's javadoc report
+                     alike; the release of ike-docs 148 stopped there. This module uses no preview features. -->
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-javadoc-plugin</artifactId>
+                    <configuration>
+                        <additionalOptions combine.self="override"/>
+                    </configuration>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+</project>

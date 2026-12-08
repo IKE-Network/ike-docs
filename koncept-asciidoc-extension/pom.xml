@@ -55,6 +55,14 @@
             <version>${project.version}</version>
         </dependency>
 
+        <!-- The source coloring of IKE documents (IKE-Network/ike-issues#1442): the tokenizers and the
+             palette the ike source highlighter draws listings with, as Komet draws an IKE Document's text. -->
+        <dependency>
+            <groupId>network.ike.docs</groupId>
+            <artifactId>source-coloring-core</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
         <!-- AsciidoctorJ — provided at runtime by asciidoctor-maven-plugin -->
         <dependency>
             <groupId>org.asciidoctor</groupId>

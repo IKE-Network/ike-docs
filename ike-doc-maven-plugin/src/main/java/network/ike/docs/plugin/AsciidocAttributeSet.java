@@ -83,8 +83,9 @@ final class AsciidocAttributeSet {
         a.put("resources", new File(s.sourceDirectory().getAbsoluteFile().getParentFile(),
                 "resources").getPath());
         a.put("docinfodir", s.sharedDocinfoDir().getAbsolutePath());
-        a.put("source-highlighter", "coderay");
-        a.put("coderay-linenums-mode", "table");
+        // The ike highlighter colors source blocks in Java with the tokenizers Komet colors an IKE
+        // Document's text with, in place of CodeRay in JRuby (IKE-Network/ike-issues#1442).
+        a.put("source-highlighter", "ike");
         a.put("icons", "font");
         a.put("sectanchors", "");
         a.put("idprefix", "");

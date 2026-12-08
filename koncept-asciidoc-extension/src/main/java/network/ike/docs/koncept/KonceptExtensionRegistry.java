@@ -93,6 +93,11 @@ public class KonceptExtensionRegistry implements ExtensionRegistry {
         asciidoctor.javaExtensionRegistry()
                 .block(GraphvizBlockProcessor.class);
 
+        // The ike source highlighter (:source-highlighter: ike): colors source blocks with the
+        // tokenizers Komet colors an IKE Document's text with, in place of CodeRay and Rouge
+        // (IKE-Network/ike-issues#1442). Asciidoctor uses it on the html family only.
+        IkeSourceHighlighter.register(asciidoctor);
+
         // The koncept-narrative::Identifier[] block macro: splices a koncept's curated,
         // long-form narrative field into the document as real AsciiDoc source, re-parsed so
         // embedded k: chips resolve normally (IKE-Network/ike-issues#879). Safe for all
