@@ -1,7 +1,9 @@
 package network.ike.docs.plugin;
 
+import network.ike.docs.koncept.GraphvizBlockProcessor;
 import network.ike.docs.koncept.KonceptInlineMacro;
 import network.ike.docs.koncept.KonceptTreeBlockProcessor;
+import network.ike.docs.koncept.PlantUmlBlockProcessor;
 import network.ike.docs.typst.asciidoc.TypstConverter;
 import org.apache.maven.api.plugin.MojoException;
 import org.apache.maven.api.plugin.annotations.Mojo;
@@ -200,10 +202,6 @@ public class AsciidocMojo implements org.apache.maven.api.plugin.Mojo {
                defaultValue = "${project.build.directory}/ike-doc-resources/shared-asciidoc")
     File sharedAsciidocDir;
 
-    /** Ruby libraries to require. Defaults to asciidoctor-diagram. */
-    @Parameter
-    List<String> requires = List.of("asciidoctor-diagram");
-
     // ── Project attributes (injected by Maven) ────────────────────────
 
     @Parameter(defaultValue = "${project.version}", readonly = true)
@@ -280,11 +278,6 @@ public class AsciidocMojo implements org.apache.maven.api.plugin.Mojo {
             MavenLogHandler logHandler = new MavenLogHandler(getLog());
             asciidoctor.registerLogHandler(logHandler);
 
-            // Require Ruby libraries (e.g., asciidoctor-diagram)
-            if (requires != null && !requires.isEmpty()) {
-                asciidoctor.requireLibrary(requires.toArray(new String[0]));
-            }
-
             // The Koncept extensions register through their service file when
             // Asciidoctor is created. These three are registered here as well,
             // so the goal does not depend on ServiceLoader visibility inside
@@ -297,6 +290,11 @@ public class AsciidocMojo implements org.apache.maven.api.plugin.Mojo {
             // the html5 family.
             asciidoctor.javaExtensionRegistry()
                     .block(KonceptTreeBlockProcessor.class);
+            // The [plantuml] and [graphviz] blocks, drawn by the Kroki server
+            // (IKE-Network/ike-issues#1442).
+            asciidoctor.javaExtensionRegistry()
+                    .block(PlantUmlBlockProcessor.class)
+                    .block(GraphvizBlockProcessor.class);
 
             boolean hadErrors = false;
             for (DocOutput output : outputs) {

@@ -51,8 +51,7 @@ public class KonceptExtensionRegistry implements ExtensionRegistry {
         // The [decision-tree] block: the static projection of the decision-tree block the
         // assistant surface renders live (dev-decision-tree-blocks) — the Graphviz figure the
         // regulatory topics hand-write and the worked table beneath it, generated from the
-        // block. Re-parses AsciiDoc, so it is backend-agnostic; the figure renders through
-        // asciidoctor-diagram where the build has it.
+        // block. Re-parses AsciiDoc and draws its own figures, so it is backend-agnostic.
         asciidoctor.javaExtensionRegistry()
                 .block(DecisionTreeBlockProcessor.class);
         // The [graphlet-model] block: the model of a decision, its tree and its parameters together,
@@ -84,6 +83,15 @@ public class KonceptExtensionRegistry implements ExtensionRegistry {
                 .block(CalculatorBlockProcessor.class);
         asciidoctor.javaExtensionRegistry()
                 .block(CalculateBlockProcessor.class);
+
+        // The [plantuml] and [graphviz] blocks: drawn by the Kroki server that
+        // diagram-server-url names, kept in a cache, and placed as image blocks, as the
+        // asciidoctor-diagram gem placed them before the build moved off JRuby
+        // (IKE-Network/ike-issues#1442). Backend-agnostic: the converter inlines or links the SVG.
+        asciidoctor.javaExtensionRegistry()
+                .block(PlantUmlBlockProcessor.class);
+        asciidoctor.javaExtensionRegistry()
+                .block(GraphvizBlockProcessor.class);
 
         // The koncept-narrative::Identifier[] block macro: splices a koncept's curated,
         // long-form narrative field into the document as real AsciiDoc source, re-parsed so

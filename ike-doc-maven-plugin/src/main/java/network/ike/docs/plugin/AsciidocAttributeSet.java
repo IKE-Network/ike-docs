@@ -94,6 +94,11 @@ final class AsciidocAttributeSet {
         a.put("diagram-server-type", "kroki_io");
         a.put("diagram-format", "svg");
         a.put("diagram-svg-type", "inline");
+        // Not the profile's: the drawings the Kroki server made, kept beside the
+        // outputs so a rebuild asks again only for a diagram that changed
+        // (IKE-Network/ike-issues#1442).
+        a.put("diagram-cachedir", new File(s.outputDirectory().getAbsoluteFile().getParentFile(),
+                "diagram-cache").getPath());
         a.put("allow-uri-read", "");
         // Not the profile's: Asciidoctor names each reference to an attribute
         // that has no value, which the output checks no longer look for. The

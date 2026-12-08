@@ -155,21 +155,6 @@
             </exclusions>
         </dependency>
         <dependency>
-            <groupId>org.asciidoctor</groupId>
-            <artifactId>asciidoctorj-diagram</artifactId>
-            <version>${asciidoctorj-diagram.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.asciidoctor</groupId>
-            <artifactId>asciidoctorj-diagram-plantuml</artifactId>
-            <version>${asciidoctorj-diagram-plantuml.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.asciidoctor</groupId>
-            <artifactId>asciidoctorj-diagram-ditaamini</artifactId>
-            <version>${asciidoctorj-diagram-ditaamini.version}</version>
-        </dependency>
-        <dependency>
             <groupId>org.jruby</groupId>
             <artifactId>jruby</artifactId>
             <version>${jruby.version}</version>

@@ -18,13 +18,13 @@ sections:
           ike-doc-maven-plugin invokes it via the official Maven
           plugin to convert .adoc source to HTML, DocBook, and
           XHTML.
-      - name: AsciidoctorJ Diagram
-        url: https://github.com/asciidoctor/asciidoctorj-diagram
+      - name: Kroki
+        url: https://kroki.io/
         license: MIT
         role: >
-          Inline diagram rendering. Used together with the Kroki
-          extension to support PlantUML, Graphviz, Mermaid, and
-          similar formats inside AsciiDoc source.
+          Draws the PlantUML and Graphviz diagrams in AsciiDoc
+          source. The Koncept extension sends each diagram's text
+          to a Kroki server and places the SVG it answers.
       - name: Asciidoctor Maven Plugin
         url: https://github.com/asciidoctor/asciidoctor-maven-plugin
         license: MIT

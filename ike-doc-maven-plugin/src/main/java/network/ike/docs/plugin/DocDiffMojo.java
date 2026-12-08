@@ -1,6 +1,8 @@
 package network.ike.docs.plugin;
 
+import network.ike.docs.koncept.GraphvizBlockProcessor;
 import network.ike.docs.koncept.KonceptInlineMacro;
+import network.ike.docs.koncept.PlantUmlBlockProcessor;
 import network.ike.docs.plugin.diff.AdocDiffMarker;
 import network.ike.docs.plugin.diff.ChangeManifest;
 import network.ike.docs.plugin.diff.ChangeStatus;
@@ -610,8 +612,10 @@ public class DocDiffMojo implements org.apache.maven.api.plugin.Mojo {
     private void renderPacket(Path masterFile) {
         try (Asciidoctor asciidoctor = Asciidoctor.Factory.create()) {
             asciidoctor.registerLogHandler(new AsciidocMojo.MavenLogHandler(getLog()));
-            asciidoctor.requireLibrary("asciidoctor-diagram");
             asciidoctor.javaExtensionRegistry().inlineMacro(KonceptInlineMacro.class);
+            asciidoctor.javaExtensionRegistry()
+                    .block(PlantUmlBlockProcessor.class)
+                    .block(GraphvizBlockProcessor.class);
 
             Path htmlDir = outputDirectory.toPath().resolve("html");
             convert(asciidoctor, masterFile, "html5", htmlDir, baseAttributes().build());
@@ -729,13 +733,11 @@ public class DocDiffMojo implements org.apache.maven.api.plugin.Mojo {
                 .attribute("source-highlighter", "rouge")
                 .attribute("allow-uri-read", "true")
                 // Diagram rendering — same recipe as the pipeline render
-                // (kroki server, inline SVG, no PlantUML preprocessing).
+                // (Kroki server, inline SVG; IKE-Network/ike-issues#1442).
                 .attribute("diagram-server-url", diagramServerUrl)
                 .attribute("diagram-server-type", "kroki_io")
                 .attribute("diagram-format", "svg")
-                .attribute("diagram-svg-type", "inline")
-                .attribute("plantuml-preprocess", "false")
-                .attribute("preprocess", "false");
+                .attribute("diagram-svg-type", "inline");
     }
 
     private boolean convert(Asciidoctor asciidoctor, Path masterFile, String backend,

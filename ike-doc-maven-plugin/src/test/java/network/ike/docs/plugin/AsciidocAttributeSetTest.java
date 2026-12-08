@@ -68,6 +68,7 @@ class AsciidocAttributeSetTest {
                 .containsEntry("diagram-server-type", "kroki_io")
                 .containsEntry("diagram-format", "svg")
                 .containsEntry("diagram-svg-type", "inline")
+                .containsEntry("diagram-cachedir", new File("/doc/target/diagram-cache").getPath())
                 .containsEntry("allow-uri-read", "")
                 .doesNotContainKeys("plantuml-preprocess", "preprocess");
     }

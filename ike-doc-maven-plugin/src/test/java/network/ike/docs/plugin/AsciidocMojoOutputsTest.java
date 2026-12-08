@@ -129,7 +129,6 @@ class AsciidocMojoOutputsTest {
         mojo.htmlTocLevels = 3;
         mojo.diagramServerUrl = "https://kroki.komet.sh";
         mojo.sharedAsciidocDir = project.resolve("target/ike-doc-resources/shared-asciidoc").toFile();
-        mojo.requires = List.of();
         mojo.projectVersion = "148";
         mojo.projectName = "Outputs";
         mojo.validate = true;

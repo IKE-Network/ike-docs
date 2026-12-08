@@ -158,17 +158,10 @@
         <!-- ── AsciiDoc Toolchain Versions ────────────────────────────── -->
         <asciidoctor-maven-plugin.version>3.2.0</asciidoctor-maven-plugin.version>
         <asciidoctorj.version>3.0.1</asciidoctorj.version>
-        <!-- The versions ike-platform's doc-pipeline uses, so idoc:asciidoc
-             renders as asciidoctor-maven-plugin did there (ike-issues#1440).
-             asciidoctorj-diagram 3 no longer brings PlantUML and Ditaa. -->
-        <asciidoctorj-diagram.version>3.2.1</asciidoctorj-diagram.version>
-        <asciidoctorj-diagram-plantuml.version>1.2026.2</asciidoctorj-diagram-plantuml.version>
-        <asciidoctorj-diagram-ditaamini.version>1.0.3</asciidoctorj-diagram-ditaamini.version>
         <jruby.version>10.0.3.0</jruby.version>
 
         <!-- Diagram Tool Configuration — Kroki server -->
         <kroki.server.url>https://kroki.komet.sh</kroki.server.url>
-        <asciidoctor.diagram.plantuml.format>svg</asciidoctor.diagram.plantuml.format>
 
         <!-- ── IKE Documentation Resources ────────────────────────────── -->
         <ike.doc.resources.directory>${project.build.directory}/ike-doc-resources</ike.doc.resources.directory>
@@ -908,21 +901,6 @@ IKE projects require Java 21+ (JRuby 10 baseline).
                                 </exclusion>
                             </exclusions>
                         </dependency>
-                        <dependency>
-                            <groupId>org.asciidoctor</groupId>
-                            <artifactId>asciidoctorj-diagram</artifactId>
-                            <version>${asciidoctorj-diagram.version}</version>
-                        </dependency>
-                        <dependency>
-                            <groupId>org.asciidoctor</groupId>
-                            <artifactId>asciidoctorj-diagram-plantuml</artifactId>
-                            <version>${asciidoctorj-diagram-plantuml.version}</version>
-                        </dependency>
-                        <dependency>
-                            <groupId>org.asciidoctor</groupId>
-                            <artifactId>asciidoctorj-diagram-ditaamini</artifactId>
-                            <version>${asciidoctorj-diagram-ditaamini.version}</version>
-                        </dependency>
                         <!-- Koncept Java extension — auto-registered via SPI -->
                         <dependency>
                             <groupId>network.ike.docs</groupId>
@@ -933,9 +911,6 @@ IKE projects require Java 21+ (JRuby 10 baseline).
                     <configuration>
                         <sourceDirectory>${asciidoc.source.directory}</sourceDirectory>
                         <baseDir>${asciidoc.source.directory}</baseDir>
-                        <requires>
-                            <require>asciidoctor-diagram</require>
-                        </requires>
                         <attributes>
                             <project-version>89</project-version>
                             <project-name>${project.name}</project-name>
