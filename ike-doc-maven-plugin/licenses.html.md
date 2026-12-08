@@ -1,18 +1,18 @@
 ---
-date_published: 2026-12-06
-date_modified: 2026-12-06
+date_published: 2026-12-07
+date_modified: 2026-12-07
 canonical_url: https://github.com/IKE-Network/ike-docs/licenses.html
 ---
 
 # Licenses (SPDX)
 
-Licenses for declared dependencies of `ike-doc-maven-plugin` 150, grouped by SPDX expression. Rendered from `[bom.json](bom.json)[1]` (CycloneDX) at `pre-site` phase by `ike:render-spdx-licenses` (ike-issues#335).
+Licenses for declared dependencies of `ike-doc-maven-plugin` 151, grouped by SPDX expression. Rendered from `[bom.json](bom.json)[1]` (CycloneDX) at `pre-site` phase by `ike:render-spdx-licenses` (ike-issues#335).
 
 ## [#summary](#summary)Summary
 
 | SPDX Expression | Components |
 | --- | --- |
-| `Apache-2.0` | 40 |
+| `Apache-2.0` | 36 |
 | `Apache-2.0 OR GNU Lesser General Public License version 3` | 2 |
 | `BSD-2-Clause` | 1 |
 | `BSD-3-Clause` | 6 |
@@ -21,7 +21,7 @@ Licenses for declared dependencies of `ike-doc-maven-plugin` 150, grouped by SPD
 | `EPL-2.0 OR GNU General Public License Version 2 OR GNU Lesser General Public License Version 2.1` | 1 |
 | `EPL-2.0 OR GPL-2.0 OR LGPL-2.1` | 3 |
 | `MIT` | 4 |
-| **Total** | **59** |
+| **Total** | **55** |
 
 ## [#apache-2-0](#apache-2-0)Apache-2.0
 
@@ -45,14 +45,15 @@ Reference: [Apache-2.0 on spdx.org](https://spdx.org/licenses/Apache-2.0.html)[2
 | `joda-time` | `joda-time` | `2.14.0` |
 | `me.qmx.jitescript` | `jitescript` | `0.4.1` |
 | `network.ike` | `ike-base-parent` | `15` |
-| `network.ike.docs` | `ike-doc-resources` | `150` |
-| `network.ike.docs` | `koncept-asciidoc-extension` | `150` |
-| `network.ike.docs` | `koncept-core` | `150` |
-| `network.ike.docs` | `typst-asciidoc-converter` | `150` |
-| `network.ike.tooling` | `ike-build-standards` | `285` |
-| `network.ike.tooling` | `ike-build-standards` | `285` |
-| `network.ike.tooling` | `ike-build-standards` | `285` |
-| `network.ike.tooling` | `ike-maven-plugin-support` | `285` |
+| `network.ike.docs` | `ike-doc-resources` | `151` |
+| `network.ike.docs` | `koncept-asciidoc-extension` | `151` |
+| `network.ike.docs` | `koncept-core` | `151` |
+| `network.ike.docs` | `source-coloring-core` | `151` |
+| `network.ike.docs` | `typst-asciidoc-converter` | `151` |
+| `network.ike.tooling` | `ike-build-standards` | `286` |
+| `network.ike.tooling` | `ike-build-standards` | `286` |
+| `network.ike.tooling` | `ike-build-standards` | `286` |
+| `network.ike.tooling` | `ike-maven-plugin-support` | `286` |
 | `org.apache.maven` | `maven-api-annotations` | `4.0.0-rc-5` |
 | `org.apache.maven` | `maven-api-core` | `4.0.0-rc-5` |
 | `org.apache.maven` | `maven-api-di` | `4.0.0-rc-5` |
@@ -63,11 +64,6 @@ Reference: [Apache-2.0 on spdx.org](https://spdx.org/licenses/Apache-2.0.html)[2
 | `org.apache.maven` | `maven-api-xml` | `4.0.0-rc-5` |
 | `org.asciidoctor` | `asciidoctorj` | `3.0.1` |
 | `org.asciidoctor` | `asciidoctorj-api` | `3.0.1` |
-| `org.asciidoctor` | `asciidoctorj-diagram` | `3.2.1` |
-| `org.asciidoctor` | `asciidoctorj-diagram-batik` | `1.19` |
-| `org.asciidoctor` | `asciidoctorj-diagram-ditaamini` | `1.0.3` |
-| `org.asciidoctor` | `asciidoctorj-diagram-plantuml` | `1.2026.2` |
-| `org.asciidoctor` | `asciidoctorj-pdf` | `2.3.27` |
 | `org.yaml` | `snakeyaml` | `2.3` |
 
 ## [#apache-2-0-or-gnu-lesser-general-public-license-ve](#apache-2-0-or-gnu-lesser-general-public-license-ve)Apache-2.0 OR GNU Lesser General Public License version 3

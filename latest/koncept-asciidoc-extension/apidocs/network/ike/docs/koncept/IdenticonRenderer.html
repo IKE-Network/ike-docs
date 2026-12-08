@@ -35,7 +35,7 @@ loadScripts(document, 'script');</script>
 <li><a href="../../../../search.html">Search</a></li>
 <li><a href="../../../../help-doc.html#class">Help</a></li>
 </ul>
-<div class="about-language"><b>Koncept Extension</b> 150</div>
+<div class="about-language"><b>Koncept Extension</b> 151</div>
 </div>
 </div>
 <div class="sub-nav">
@@ -102,7 +102,7 @@ that is the 128&times;128 Komet renders at. Two output forms are provided:
   <li><a href="#dataUri(java.lang.String)"><code>dataUri(String)</code></a> — a base64 <code>data:</code> URI for inline HTML
       (<code>html5</code> and CSS-PDF backends).</li>
   <li><a href="#pngFile(java.lang.String)"><code>pngFile(String)</code></a> — a PNG written to a content-addressed file, for
-      backends that need a file reference (DocBook&rarr;FO, Prawn PDF).</li>
+      backends that need a file reference (DocBook&rarr;FO).</li>
 </ul>
 Both are memoized by <code>idString</code>.</div>
 </div>
@@ -244,7 +244,7 @@ Memoized per <code>idString</code>.</div>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">pngFile</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;idString)</span></div>
 <div class="block">Writes the identicon for an <code>idString</code> to a content-addressed PNG
 file and returns its absolute path. Backends that cannot embed a
-<code>data:</code> URI (DocBook&rarr;FO via FOP/XEP, Prawn PDF) reference the
+<code>data:</code> URI (DocBook&rarr;FO via FOP/XEP) reference the
 file directly; with <code>SafeMode.UNSAFE</code> (used by the doc pipeline)
 absolute image paths resolve in all of them. The filename is derived
 from a hash of the <code>idString</code>, so identical concepts share one

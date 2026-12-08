@@ -1,16 +1,16 @@
 ---
-date_published: 2026-12-06
-date_modified: 2026-12-06
+date_published: 2026-12-07
+date_modified: 2026-12-07
 canonical_url: https://github.com/IKE-Network/ike-docs/dependencies.html
 ---
 
 # Dependencies (SBOM)
 
-Full transitive dependency graph for `ike-doc-maven-plugin` 150, generated from [bom.json](bom.json)[1] (CycloneDX 1.6) at build time. Same SBOM source as the SPDX-grouped [licenses.html](licenses.html)[2] and the curated [built-with.html](built-with.html)[3] — three views of the same data.
+Full transitive dependency graph for `ike-doc-maven-plugin` 151, generated from [bom.json](bom.json)[1] (CycloneDX 1.6) at build time. Same SBOM source as the SPDX-grouped [licenses.html](licenses.html)[2] and the curated [built-with.html](built-with.html)[3] — three views of the same data.
 
 ## [#summary](#summary)Summary
 
-| Total components | 59 |
+| Total components | 55 |
 | --- | --- |
 | Distinct license expressions | 9 |
 
@@ -40,14 +40,15 @@ Sorted by group, artifact, version. Click [bom.json](bom.json)[1] for the raw ma
 | `joda-time` | `joda-time` | `2.14.0` | `Apache-2.0` | library |
 | `me.qmx.jitescript` | `jitescript` | `0.4.1` | `Apache-2.0` | library |
 | `network.ike` | `ike-base-parent` | `15` | `Apache-2.0` | library |
-| `network.ike.docs` | `ike-doc-resources` | `150` | `Apache-2.0` | library |
-| `network.ike.docs` | `koncept-asciidoc-extension` | `150` | `Apache-2.0` | library |
-| `network.ike.docs` | `koncept-core` | `150` | `Apache-2.0` | library |
-| `network.ike.docs` | `typst-asciidoc-converter` | `150` | `Apache-2.0` | library |
-| `network.ike.tooling` | `ike-build-standards` | `285` | `Apache-2.0` | library |
-| `network.ike.tooling` | `ike-build-standards` | `285` | `Apache-2.0` | library |
-| `network.ike.tooling` | `ike-build-standards` | `285` | `Apache-2.0` | library |
-| `network.ike.tooling` | `ike-maven-plugin-support` | `285` | `Apache-2.0` | library |
+| `network.ike.docs` | `ike-doc-resources` | `151` | `Apache-2.0` | library |
+| `network.ike.docs` | `koncept-asciidoc-extension` | `151` | `Apache-2.0` | library |
+| `network.ike.docs` | `koncept-core` | `151` | `Apache-2.0` | library |
+| `network.ike.docs` | `source-coloring-core` | `151` | `Apache-2.0` | library |
+| `network.ike.docs` | `typst-asciidoc-converter` | `151` | `Apache-2.0` | library |
+| `network.ike.tooling` | `ike-build-standards` | `286` | `Apache-2.0` | library |
+| `network.ike.tooling` | `ike-build-standards` | `286` | `Apache-2.0` | library |
+| `network.ike.tooling` | `ike-build-standards` | `286` | `Apache-2.0` | library |
+| `network.ike.tooling` | `ike-maven-plugin-support` | `286` | `Apache-2.0` | library |
 | `org.apache.maven` | `maven-api-annotations` | `4.0.0-rc-5` | `Apache-2.0` | library |
 | `org.apache.maven` | `maven-api-core` | `4.0.0-rc-5` | `Apache-2.0` | library |
 | `org.apache.maven` | `maven-api-di` | `4.0.0-rc-5` | `Apache-2.0` | library |
@@ -58,11 +59,6 @@ Sorted by group, artifact, version. Click [bom.json](bom.json)[1] for the raw ma
 | `org.apache.maven` | `maven-api-xml` | `4.0.0-rc-5` | `Apache-2.0` | library |
 | `org.asciidoctor` | `asciidoctorj` | `3.0.1` | `Apache-2.0` | library |
 | `org.asciidoctor` | `asciidoctorj-api` | `3.0.1` | `Apache-2.0` | library |
-| `org.asciidoctor` | `asciidoctorj-diagram` | `3.2.1` | `Apache-2.0` | library |
-| `org.asciidoctor` | `asciidoctorj-diagram-batik` | `1.19` | `Apache-2.0` | library |
-| `org.asciidoctor` | `asciidoctorj-diagram-ditaamini` | `1.0.3` | `Apache-2.0` | library |
-| `org.asciidoctor` | `asciidoctorj-diagram-plantuml` | `1.2026.2` | `Apache-2.0` | library |
-| `org.asciidoctor` | `asciidoctorj-pdf` | `2.3.27` | `Apache-2.0` | library |
 | `org.crac` | `crac` | `1.5.0` | `BSD-2-Clause` | library |
 | `org.eclipse.jgit` | `org.eclipse.jgit` | `7.1.0.202411261347-r` | `BSD-3-Clause` | library |
 | `org.jruby` | `dirgra` | `0.5` | `EPL-1.0` | library |
@@ -84,7 +80,7 @@ Sorted by group, artifact, version. Click [bom.json](bom.json)[1] for the raw ma
 
 - [Software Bill of Materials (CycloneDX, JSON)](bom.json)[1] — raw machine-readable form. Includes purls, hashes, and dependency-graph edges that this page summarizes.
 - [bom.xml](bom.xml)[4] — same content in XML.
-- As a Maven artifact: pull `ike-doc-maven-plugin:​150` with `<classifier>cyclonedx</classifier><type>json</type>` from Nexus / Maven Central.
+- As a Maven artifact: pull `ike-doc-maven-plugin:​151` with `<classifier>cyclonedx</classifier><type>json</type>` from Nexus / Maven Central.
 
 ## [#see-also](#see-also)See also
 

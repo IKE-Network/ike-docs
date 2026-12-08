@@ -35,7 +35,7 @@ loadScripts(document, 'script');</script>
 <li><a href="../../../../search.html">Search</a></li>
 <li><a href="../../../../help-doc.html#class">Help</a></li>
 </ul>
-<div class="about-language"><b>Koncept Extension</b> 150</div>
+<div class="about-language"><b>Koncept Extension</b> 151</div>
 </div>
 </div>
 <div class="sub-nav">
@@ -106,14 +106,14 @@ page, stranding the heading alone at the page foot.
 <p>
 This processor strips those empty paragraphs so the heading binds to its
 real first block. It is intentionally scoped to <code>html5</code>: the
-DocBook&rarr;FO and Prawn PDF paths render index terms into a real index
-(nothing to strip there) and use native keep-with-next on titles, so they
-neither exhibit the orphan nor should lose their index entries.
+DocBook&rarr;FO path renders index terms into a real index
+(nothing to strip there) and uses native keep-with-next on titles, so it
+neither exhibits the orphan nor should lose its index entries.
 <p>
-Registered per-execution in the <code>asciidoctor-maven-plugin</code>
-configuration (like <a href="KonceptGlossaryProcessor.html" title="class in network.ike.docs.koncept"><code>KonceptGlossaryProcessor</code></a>), never via SPI: an
-SPI-registered Postprocessor crashes the Prawn backend in PostprocessorProxy
-before any backend guard could run.</div>
+Registered for each output that runs it by <code>idoc:asciidoc</code> (like
+<a href="KonceptGlossaryProcessor.html" title="class in network.ike.docs.koncept"><code>KonceptGlossaryProcessor</code></a>), never via SPI, so each output chooses its
+postprocessors. An SPI-registered Postprocessor once crashed the Prawn
+backend, which is retired (IKE-Network/ike-issues#1442).</div>
 </div>
 </section>
 <section class="summary">

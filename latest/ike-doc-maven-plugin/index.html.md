@@ -1,6 +1,6 @@
 ---
-date_published: 2026-12-06
-date_modified: 2026-12-06
+date_published: 2026-12-07
+date_modified: 2026-12-07
 canonical_url: https://github.com/IKE-Network/ike-docs/index.html
 ---
 
@@ -32,7 +32,7 @@ What this means for plugin consumers: nothing changes about how you **invoke** `
 
 | Goal | Purpose |
 | --- | --- |
-| `idoc:asciidoc` | Render AsciiDoc sources via AsciidoctorJ — the heart of the doc pipeline. Handles IKE-specific renderer profiles (Prawn / Prince / AH / WeasyPrint / XEP / FOP / DocBook / single-page HTML). |
+| `idoc:asciidoc` | Render AsciiDoc sources via AsciidoctorJ — the heart of the doc pipeline. Handles IKE-specific renderer profiles (Prince / AH / WeasyPrint / XEP / FOP / DocBook / Typst / single-page HTML). |
 | `idoc:render-pdf` | Wrapper around the five external PDF renderers (Prince, AH, FOP, WeasyPrint, XEP). Selects the active renderer per `-Dike.pdf.<name>=true` toggles set by the `doc-pipeline` profile. |
 | `idoc:diff` | Generate and render a **review packet**: every changed AsciiDoc topic between two refs (or a ref and the working tree), marked inline with insertion/deletion roles. See [Review packets](#review-packets-idocdiff) below. |
 | `idoc:topic-registry` | Read the `:topic-*:` header of every AsciiDoc file under the module’s source root and write `target/topic-registry.yaml`: the topic registry, generated from the headers in `IKE-TOPIC-REGISTRY.md’s shape instead of kept by hand. See [Topic registry](#topic-registry-idoctopic-registry) below. With `ike.adoc.layout=packages` the registry is blob-keyed and incremental, and written with the term index under `META-INF/ike/<groupId>/<artifactId>/`. See [AsciiDoc packages](#asciidoc-packages) below. |
@@ -58,7 +58,7 @@ mvn idoc:diff -Dike.diff.from=A -Dike.diff.to=B  # any two commits
 mvn idoc:diff -Dike.diff.topics=arch-overview    # share-scoped excerpt
 ```
 
-The goal works at the Maven subproject level: a topics-library module (one whose source root holds `topics/`) yields the corpus packet (with an entry-keyed topic-registry delta); an **assembly** module yields the projection of the diff onto the topics its `include::` lines name; an aggregator invocation produces a packet for every subproject able to generate one. The registry on each side is generated from the files on that side, as `idoc:topic-registry` would; no hand-kept registry file is read. Outputs land in `target/doc-diff/` as packet sources, HTML, and a Prawn PDF — the goal is self-contained, so a bare invocation on a fresh checkout produces a styled packet (branded typography when the pipeline fonts are unpacked; a bundled fallback theme otherwise). Files a marked topic pulls in by relative `include::` — diagram sources, shared snippets — are staged beside it, so an include that resolves from the source tree resolves from the packet too.
+The goal works at the Maven subproject level: a topics-library module (one whose source root holds `topics/`) yields the corpus packet (with an entry-keyed topic-registry delta); an **assembly** module yields the projection of the diff onto the topics its `include::` lines name; an aggregator invocation produces a packet for every subproject able to generate one. The registry on each side is generated from the files on that side, as `idoc:topic-registry` would; no hand-kept registry file is read. Outputs land in `target/doc-diff/` as packet sources, HTML, print HTML, and a PDF that Prince prints with `ike-print.css`, which styles the diff marks. The goal is self-contained, so a bare invocation on a fresh checkout produces a styled packet: the print stylesheet comes from the plugin’s classpath when the pipeline has not unpacked it, and the branded fonts are used when the pipeline has unpacked them. Files a marked topic pulls in by relative `include::` — diagram sources, shared snippets — are staged beside it, so an include that resolves from the source tree resolves from the packet too.
 
 Changes are first-class, named entities: author a `changes.yaml` beside the module pom (or at the repository root) with an id, title, one-line description, issue refs, and touched files per change — or, for commit-to-commit comparisons, let the goal derive entities by grouping the range’s commits on their `Refs:`/`Fixes:` trailers. The entities project into a Record of Changes, a Change Glossary, and an index-driven Change Index. Each change boundary also carries a STAMP endnote — Status (Active/Inactive), Time, Author, Module (topic domain), Path (branch) — collapsed per paragraph and tabulated in a Stamp Register.
 

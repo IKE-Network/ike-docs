@@ -34,7 +34,7 @@ loadScripts(document, 'script');</script>
 <li><a href="../../../../search.html">Search</a></li>
 <li><a href="../../../../help-doc.html#package">Help</a></li>
 </ul>
-<div class="about-language"><b>Koncept Extension</b> 150</div>
+<div class="about-language"><b>Koncept Extension</b> 151</div>
 </div>
 </div>
 <div class="sub-nav">
@@ -90,7 +90,7 @@ collected into a "Referenced Koncepts" glossary appended to the document.</p>
   <dt><a href="KonceptInlineMacro.html" title="class in network.ike.docs.koncept"><code>KonceptInlineMacro</code></a></dt>
   <dd>Processes <code>k:Name[]</code> syntax during document conversion.
       Renders backend-appropriate markup (SVG for HTML, styled phrase
-      for DocBook, bold text for Prawn PDF) and registers each reference
+      for DocBook) and registers each reference
       in a document-scoped registry.</dd>
 
   <dt><a href="KonceptGlossaryProcessor.html" title="class in network.ike.docs.koncept"><code>KonceptGlossaryProcessor</code></a></dt>
@@ -100,8 +100,8 @@ collected into a "Referenced Koncepts" glossary appended to the document.</p>
 
   <dt><a href="KonceptExtensionRegistry.html" title="class in network.ike.docs.koncept"><code>KonceptExtensionRegistry</code></a></dt>
   <dd>SPI entry point that auto-registers the inline macro with
-      AsciidoctorJ. The glossary postprocessor is registered separately
-      per-execution to avoid Prawn PDF backend incompatibility.</dd>
+      AsciidoctorJ. The glossary postprocessor is registered separately,
+      for each output that runs it.</dd>
 </dl>
 
 <h2 id="koncept-definitions-heading">Koncept Definitions</h2>
@@ -143,7 +143,6 @@ A label override: k:HeartFailure[Congestive Heart Failure].
   <tr><th>Backend</th><th>Inline Rendering</th><th>Glossary</th></tr>
   <tr><td>html5</td><td>SVG badge with anchor link</td><td>HTML definition list</td></tr>
   <tr><td>docbook5</td><td>DocBook link + phrase</td><td>DocBook glossary</td></tr>
-  <tr><td>pdf (Prawn)</td><td>Bold + code styled text</td><td>Not supported</td></tr>
 </table></div>
 <dl class="notes">
 <dt>Since:</dt>
@@ -313,9 +312,19 @@ settled 2026-11-06): the model of a decision as one versioned property graph, th
 and its parameters together, in the decision tree's grammar (<a href="https://ike.network/ike-docs/koncept-asciidoc-extension/apidocs/network/ike/docs/koncept/DecisionTreeSource.html" title="class or interface in network.ike.docs.koncept" class="external-link"><code>DecisionTreeSource</code></a>) plus
 parameters that read the document's ANF statements by name and hold the value the tree runs at.</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="IdenticonRenderer.html" title="class in network.ike.docs.koncept">IdenticonRenderer</a></div>
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="GraphvizBlockProcessor.html" title="class in network.ike.docs.koncept">GraphvizBlockProcessor</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="block">The <code>[graphviz]</code> block, drawn by a Kroki server (IKE-Network/ike-issues#1442).</div>
+</div>
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="IdenticonRenderer.html" title="class in network.ike.docs.koncept">IdenticonRenderer</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">Renders the Komet identicon for a koncept as a PNG.</div>
+</div>
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="IkeSourceHighlighter.html" title="class in network.ike.docs.koncept">IkeSourceHighlighter</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="block">The <code>ike</code> source highlighter: colors the source blocks of the HTML with the tokenizers of
+<code>network.ike.docs.coloring</code>, the engine Komet colors an IKE Document's text with, in place of
+CodeRay and Rouge, which ran in JRuby (IKE-Network/ike-issues#1442).</div>
 </div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="KonceptBadgeAnatomyBlockMacro.html" title="class in network.ike.docs.koncept">KonceptBadgeAnatomyBlockMacro</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
@@ -421,18 +430,32 @@ tutorial) can show the real marks instead of describing them.</div>
 Komet draws in the assistant surface (<code>IKE-Network/ike-issues#827</code>, the static counterpart
 of <code>#805</code>).</div>
 </div>
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="KrokiBlockProcessor.html" title="class in network.ike.docs.koncept">KrokiBlockProcessor</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="block">A diagram block drawn by a Kroki server, in Java, where the <code>asciidoctor-diagram</code> gem
+drew it under JRuby before (IKE-Network/ike-issues#1442).</div>
+</div>
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="PlantUmlBlockProcessor.html" title="class in network.ike.docs.koncept">PlantUmlBlockProcessor</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="block">The <code>[plantuml]</code> block, drawn by a Kroki server (IKE-Network/ike-issues#1442).</div>
+</div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="SnomedUuids.html" title="class in network.ike.docs.koncept">SnomedUuids</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">Derives the Tinkar PublicId UUID for a SNOMED CT concept from its SCTID.</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="TornadoBlockProcessor.html" title="class in network.ike.docs.koncept">TornadoBlockProcessor</a></div>
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="SourceWithoutLanguageTreeprocessor.html" title="class in network.ike.docs.koncept">SourceWithoutLanguageTreeprocessor</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="block">Gives a source block that names no language an empty one, on the HTML family, when the document's
+highlighter is <a href="IkeSourceHighlighter.html" title="class in network.ike.docs.koncept"><code>IkeSourceHighlighter</code></a>.</div>
+</div>
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="TornadoBlockProcessor.html" title="class in network.ike.docs.koncept">TornadoBlockProcessor</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">The <code>[tornado]</code> block in the documentation build (<code>dev-decision-point-knowledge</code>,
 settled 2026-11-06): a rendering of a graphlet model that holds no structure and no number, only
 how the model is viewed.</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="YamlKonceptDefinitionSource.html" title="class in network.ike.docs.koncept">YamlKonceptDefinitionSource</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="YamlKonceptDefinitionSource.html" title="class in network.ike.docs.koncept">YamlKonceptDefinitionSource</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">Loads Koncept definitions from a YAML file.</div>
 </div>
 </div>

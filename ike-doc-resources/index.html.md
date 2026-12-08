@@ -1,6 +1,6 @@
 ---
-date_published: 2026-12-06
-date_modified: 2026-12-06
+date_published: 2026-12-07
+date_modified: 2026-12-07
 canonical_url: https://github.com/IKE-Network/ike-docs/index.html
 ---
 
@@ -10,7 +10,7 @@ Shared build resources for the IKE documentation pipeline. Packaged as a JAR art
 
 ## [#contents](#contents)Contents
 
-PDF themes `ike-default-theme.yml` — Asciidoctor PDF (Prawn) theme defining IKE brand colors, fonts, margins, and heading styles. Print CSS `ike-print.css` — stylesheet for CSS-based PDF renderers (Prince, Antenna House, WeasyPrint). Assembly descriptors Maven Assembly Plugin descriptors for packaging documentation output as classified ZIP artifacts. Renderer configurations FOP user configuration (`fop-userconfig.xml`), XEP configuration, and other renderer-specific settings. SVGO configuration SVG optimizer settings for post-processing diagram output. Shared docinfo AsciiDoc `docinfo.html` fragments shared across all IKE documents.  
+Print CSS `ike-print.css` — stylesheet for CSS-based PDF renderers (Prince, Antenna House, WeasyPrint). Assembly descriptors Maven Assembly Plugin descriptors for packaging documentation output as classified ZIP artifacts. Renderer configurations FOP user configuration (`fop-userconfig.xml`), XEP configuration, and other renderer-specific settings. SVGO configuration SVG optimizer settings for post-processing diagram output. Shared docinfo AsciiDoc `docinfo.html` fragments shared across all IKE documents.  
 
 ## [#distribution](#distribution)Distribution
 

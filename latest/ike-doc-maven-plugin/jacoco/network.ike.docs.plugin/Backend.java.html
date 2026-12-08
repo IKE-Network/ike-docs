@@ -11,11 +11,8 @@
     /** HTML5 — website and CSS-to-PDF renderer input. */
 <span class="fc" id="L12">    HTML(&quot;html5&quot;),</span>
 
-    /** Prawn PDF — direct AsciiDoc-to-PDF via JRuby. */
-<span class="fc" id="L15">    PDF(&quot;pdf&quot;),</span>
-
     /** DocBook 5 — intermediate XML for XEP/FOP XSL-FO pipelines. */
-<span class="fc" id="L18">    DOCBOOK(&quot;docbook5&quot;),</span>
+<span class="fc" id="L15">    DOCBOOK(&quot;docbook5&quot;),</span>
 
     /**
      * Typst — {@code .typ} source for the Typst print target, compiled by
@@ -23,39 +20,38 @@
      * Converter: {@code network.ike.docs.typst.asciidoc.TypstConverter}
      * (IKE-Network/ike-issues#1307).
      */
-<span class="fc" id="L26">    TYPST(&quot;typst&quot;);</span>
+<span class="fc" id="L23">    TYPST(&quot;typst&quot;);</span>
 
     private final String asciidoctorName;
 
-<span class="fc" id="L30">    Backend(String asciidoctorName) {</span>
-<span class="fc" id="L31">        this.asciidoctorName = asciidoctorName;</span>
-<span class="fc" id="L32">    }</span>
+<span class="fc" id="L27">    Backend(String asciidoctorName) {</span>
+<span class="fc" id="L28">        this.asciidoctorName = asciidoctorName;</span>
+<span class="fc" id="L29">    }</span>
 
     /**
      * The backend name as AsciidoctorJ expects it.
      *
-     * @return the AsciidoctorJ backend identifier (e.g., &quot;html5&quot;, &quot;pdf&quot;, &quot;docbook5&quot;)
+     * @return the AsciidoctorJ backend identifier (e.g., &quot;html5&quot;, &quot;docbook5&quot;)
      */
     public String asciidoctorName() {
-<span class="fc" id="L40">        return asciidoctorName;</span>
+<span class="fc" id="L37">        return asciidoctorName;</span>
     }
 
     /**
      * Parse a backend name (case-insensitive).
      *
-     * @param name one of: html, pdf, prawn, docbook, typst
+     * @param name one of: html, docbook, typst
      * @return the matching backend
      * @throws IllegalArgumentException if name is not recognized
      */
     public static Backend parse(String name) {
-<span class="nc bnc" id="L51" title="All 5 branches missed.">        return switch (name.strip().toLowerCase()) {</span>
-<span class="nc" id="L52">            case &quot;html&quot;, &quot;html5&quot; -&gt; HTML;</span>
-<span class="nc" id="L53">            case &quot;pdf&quot;, &quot;prawn&quot; -&gt; PDF;</span>
-<span class="nc" id="L54">            case &quot;docbook&quot;, &quot;docbook5&quot; -&gt; DOCBOOK;</span>
-<span class="nc" id="L55">            case &quot;typst&quot; -&gt; TYPST;</span>
-<span class="nc" id="L56">            default -&gt; throw new IllegalArgumentException(</span>
+<span class="nc bnc" id="L48" title="All 4 branches missed.">        return switch (name.strip().toLowerCase()) {</span>
+<span class="nc" id="L49">            case &quot;html&quot;, &quot;html5&quot; -&gt; HTML;</span>
+<span class="nc" id="L50">            case &quot;docbook&quot;, &quot;docbook5&quot; -&gt; DOCBOOK;</span>
+<span class="nc" id="L51">            case &quot;typst&quot; -&gt; TYPST;</span>
+<span class="nc" id="L52">            default -&gt; throw new IllegalArgumentException(</span>
                     &quot;Unknown backend: &quot; + name
-                            + &quot;. Valid values: html, pdf, prawn, docbook, typst&quot;);
+                            + &quot;. Valid values: html, docbook, typst&quot;);
         };
     }
 }

@@ -1,6 +1,6 @@
 ---
-date_published: 2026-12-06
-date_modified: 2026-12-06
+date_published: 2026-12-07
+date_modified: 2026-12-07
 canonical_url: https://ike.network/ike-docs/getting-started.html
 ---
 
@@ -71,17 +71,17 @@ HTML output lands in `target/generated-docs/html/`. The HTML profile is active b
 ### [#build-pdf](#build-pdf)Build PDF
 
 ```
-mvn clean verify -Dike.pdf.prawn
+mvn clean verify -Dike.pdf.prince
 ```
 
-The Prawn renderer is free and built-in — no external tool installation required. PDF output lands in `target/generated-docs/pdf-prawn/`.
+Prince renders the print HTML to PDF. It must be installed and on the `PATH`. PDF output lands in `target/generated-docs/pdf-prince/`.
 
 ### [#multiple-renderers](#multiple-renderers)Multiple renderers
 
 Profiles are composable. Activate several at once:
 
 ```
-mvn clean verify -Dike.pdf.prawn -Dike.pdf.prince -Dike.html.single
+mvn clean verify -Dike.pdf.prince -Dike.pdf.weasyprint -Dike.html.single
 ```
 
 ## [#hybrid-java-plus-docs](#hybrid-java-plus-docs)Hybrid Java-plus-docs
@@ -151,7 +151,6 @@ See [Semantic Lines](semantic-lines.html)[3] for the specification and rationale
 | Renderer | Cost | Activation | Notes |
 | --- | --- | --- | --- |
 | HTML5 | Free | Default (always on) | Browsable output with sidebar TOC |
-| Prawn PDF | Free | `-Dike.pdf.prawn` | Built-in JRuby/Prawn backend |
 | Prince XML | $495+ | `-Dike.pdf.prince` | Best CSS Paged Media, PDF/UA-1 |
 | Antenna House | $560+ | `-Dike.pdf.ah` | CSS + XSL-FO dual engine |
 | WeasyPrint | Free | `-Dike.pdf.weasyprint` | Python, open source |

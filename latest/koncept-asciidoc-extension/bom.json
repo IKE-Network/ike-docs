@@ -1,7 +1,7 @@
 {
   "bomFormat" : "CycloneDX",
   "specVersion" : "1.6",
-  "serialNumber" : "urn:uuid:7621bbf4-a22f-3607-aa6f-01457f84ccc0",
+  "serialNumber" : "urn:uuid:34ffc903-ca38-32f9-b20f-872b306e0582",
   "version" : 1,
   "metadata" : {
     "lifecycles" : [
@@ -57,11 +57,11 @@
     },
     "component" : {
       "type" : "library",
-      "bom-ref" : "pkg:maven/network.ike.docs/koncept-asciidoc-extension@150?type=jar",
+      "bom-ref" : "pkg:maven/network.ike.docs/koncept-asciidoc-extension@151?type=jar",
       "publisher" : "IKE Network",
       "group" : "network.ike.docs",
       "name" : "koncept-asciidoc-extension",
-      "version" : "150",
+      "version" : "151",
       "description" : "AsciidoctorJ extension providing inline Koncept markup (k:ConceptName[]) with SVG badge rendering and auto-generated Referenced Koncepts glossary with description logic axiom display.",
       "licenses" : [
         {
@@ -70,7 +70,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/network.ike.docs/koncept-asciidoc-extension@150?type=jar",
+      "purl" : "pkg:maven/network.ike.docs/koncept-asciidoc-extension@151?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -104,45 +104,45 @@
   "components" : [
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/network.ike.docs/koncept-core@150?type=jar",
+      "bom-ref" : "pkg:maven/network.ike.docs/koncept-core@151?type=jar",
       "publisher" : "IKE Network",
       "group" : "network.ike.docs",
       "name" : "koncept-core",
-      "version" : "150",
+      "version" : "151",
       "description" : "Rendering-agnostic Koncept core (ike-issues#623): the shared, JavaFX-free component-kind scheme (KonceptKind) and the locked stamp-sigil pentagon geometry (StampSigilGeometry), consumed by the koncept AsciiDoc extension and — downstream in the release cascade — by Komet.",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "653969819564a9d5ffccb77aac141087"
+          "content" : "7bcf6d9cd92a93c04e10a61a8db32c43"
         },
         {
           "alg" : "SHA-1",
-          "content" : "3b76d3a092489ac07ee2e653dcd5632ed32ddc64"
+          "content" : "ca00c14e6d46592bb7a89eca570cf85596d73e4b"
         },
         {
           "alg" : "SHA-256",
-          "content" : "5848a78323b78632288cd34576ad3579eef463e45fcf00ae72a413606ca502ef"
+          "content" : "02f76b9d71fe08133d32744a8f871a985585f05c7f14807580fa49b7fdb02b75"
         },
         {
           "alg" : "SHA-512",
-          "content" : "f42ed21f41d2ae7f8e8f3f155a1d487a95a942b2f767fa670852722d8b77ee23abfbdb7c2c0bd31687f625a1fa7a513fc0e901ec6cc79e64a6f8050244e79a93"
+          "content" : "e99933049be50e7b54e96955135f818937987aa1295b7fad96e178e7e5cc1ed54bada50e6f96057e32663927f3fcb7427c2c216a7de5faf402d138c54ecf5836"
         },
         {
           "alg" : "SHA-384",
-          "content" : "bca4826a179154555c89e80cdc2280fd18119db5f566fdecc9599bcce0e3adcff8a23bb7f6df7017c648cba3f80d37e8"
+          "content" : "f589a94fd12bf914d23ec555a2df6ac175e9e70e444c8c88e2dd2dd97a8d95708dda3e9ef507506b9eb01f52ad3f6389"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "01a9d5b55a12073ddb33767d1f8635b60b486acd9d70b16bab8fb2a94172da62e7819d2088dd4e9b2f4119a58a26cf9d"
+          "content" : "faa9f2c9053e5ad18963e59af2e326be3497edfd9443d73ce56784228b7f8fc2fd616cc125f94e4a251b4e73ea29f643"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "6a03c9a28491738d919f33fbd23ab34c451103eebbc8e415d8931da54dd3c839"
+          "content" : "0c6f822b01adda46e58138e420722780cd4f2c1acb9dec70bea1cc945f81d507"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "79695305337e6d19cf1e8bbcad2532a78ff133fdcd232a8cc359e42effcf3086cc00be587e62cf7d455bfcf35f995249877a343477914387f2d35ddd0870f4be"
+          "content" : "6ff01ccb98a87d977d7303b2dfd10728dfe6137ee83ed808f236af0810dbc832e63abea1b22101304b6bc8ce8953fd01d3112186c7c54eaa888c4e69ad00f548"
         }
       ],
       "licenses" : [
@@ -152,7 +152,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/network.ike.docs/koncept-core@150?type=jar",
+      "purl" : "pkg:maven/network.ike.docs/koncept-core@151?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -165,6 +165,72 @@
         {
           "type" : "vcs",
           "url" : "https://github.com/IKE-Network/ike-docs/koncept-core"
+        }
+      ]
+    },
+    {
+      "type" : "library",
+      "bom-ref" : "pkg:maven/network.ike.docs/source-coloring-core@151?type=jar",
+      "publisher" : "IKE Network",
+      "group" : "network.ike.docs",
+      "name" : "source-coloring-core",
+      "version" : "151",
+      "description" : "The one source coloring for IKE documents (IKE-Network/ike-issues#1442): tokenizers for the languages of source blocks and for AsciiDoc itself, with one palette. The doc build draws its tokens as HTML spans; Komet draws them as colored runs in the text view of an IKE Document. Plain Java with no dependencies, compiled for Java 21, so that the Maven tool and Komet can both load it.",
+      "scope" : "required",
+      "hashes" : [
+        {
+          "alg" : "MD5",
+          "content" : "089be10856f8a280aeb6a89d67790d8c"
+        },
+        {
+          "alg" : "SHA-1",
+          "content" : "7406c1a8f3c6b3037ee057bcd8b596813e01a301"
+        },
+        {
+          "alg" : "SHA-256",
+          "content" : "d98a7039123169e6e98456ba604ff72fb1f6435748265e22bdfcf6f129a7db8e"
+        },
+        {
+          "alg" : "SHA-512",
+          "content" : "56b02dc728247f7b74c0bea272295ff0b5a9584d608c3ad09346308793c2d562f2d1e0f60025c8b63b7de4e1e7c0cb4613b030542877c5631b933e080de2d501"
+        },
+        {
+          "alg" : "SHA-384",
+          "content" : "6ffb18a4ddcdec5238af158d5a74edbcba7eb850e8d3a53687459e9cf47fe4bddb8409d749ba091df80152733dd158af"
+        },
+        {
+          "alg" : "SHA3-384",
+          "content" : "1229f09c16d4dba7294c4596488fd97e94165c89433151ea23aea4c954f32ef7cb63f5adc5685fd96ee274ad45cd88d4"
+        },
+        {
+          "alg" : "SHA3-256",
+          "content" : "1db35b8a82977ac97c4c80c615b28e9781fbb4dc57a9edf1f24ed52e31a65a5f"
+        },
+        {
+          "alg" : "SHA3-512",
+          "content" : "ba23aec63803cca481576cfe68d619452eeb2bc3645f19c6ffa25338b3c202da9b85e2ceed988a2eb8972ca221545d83cc0409107b4a6ef601067abe75c9ada7"
+        }
+      ],
+      "licenses" : [
+        {
+          "license" : {
+            "id" : "Apache-2.0"
+          }
+        }
+      ],
+      "purl" : "pkg:maven/network.ike.docs/source-coloring-core@151?type=jar",
+      "externalReferences" : [
+        {
+          "type" : "website",
+          "url" : "https://github.com/IKE-Network/ike-docs"
+        },
+        {
+          "type" : "distribution-intake",
+          "url" : "https://nexus.tinkar.org/repository/ike-staging/"
+        },
+        {
+          "type" : "vcs",
+          "url" : "https://github.com/IKE-Network/ike-docs/source-coloring-core"
         }
       ]
     },
@@ -2466,45 +2532,45 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/network.ike.tooling/ike-build-standards@285?classifier=site-theme&type=zip",
+      "bom-ref" : "pkg:maven/network.ike.tooling/ike-build-standards@286?classifier=site-theme&type=zip",
       "publisher" : "IKE Network",
       "group" : "network.ike.tooling",
       "name" : "ike-build-standards",
-      "version" : "285",
+      "version" : "286",
       "description" : "Versioned Claude instruction files for IKE projects. Modular standards (Maven, Java, IKE-specific) distributed as a classified Maven artifact.",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "c9a95664f6dd22215dad36d582673281"
+          "content" : "d6db06dcc371e826f21890c36c446eda"
         },
         {
           "alg" : "SHA-1",
-          "content" : "c2975afac8cb8a8c46d020f7459c8513bb086a44"
+          "content" : "6da3c32e6290df3821f4d86428fd41123aedd26b"
         },
         {
           "alg" : "SHA-256",
-          "content" : "1e8fa12c4052585f0f17bbbbbf41fe4db6088493270dc8f15c9688ad43d902a1"
+          "content" : "38e7cfdba819da14fd5e2c7a5947308764e5e44e36cdd14ab28988fd3ba0ca2f"
         },
         {
           "alg" : "SHA-512",
-          "content" : "f1c9414bb4885e552211ffd6f29b82471ee142deb0e2f701d485060f81dd50868e9c2047194291624f1ea261f8881a0ecacc305996699d73aa72a932aa45f695"
+          "content" : "2461f3da77bc4baa9c033d71af2c55a8317f4e195f347955d7c7869aea33a09399b6412da97936489fefae19304a5f1382d33e939a089b736682b1ff37ad5451"
         },
         {
           "alg" : "SHA-384",
-          "content" : "ae2af61aa74dd0cd06049bd2dd40dcccc19ed99a8c763305d37221a0ceb5aff5b068c2a707369b4f59b53f718bee5e9e"
+          "content" : "359b777085dc2c4dcbe6aa048e9c3b79f4aa0682299fd5d8bb51eb4c7621983b3fe1fcb0f4bf819c08271e90b69aad3a"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "8842f84cd80ec6ff2a5b24f0fcd678d01538bf07ca28f9637cd836fa5e9161f7b97e367193dd4c1684e5a13946103c5e"
+          "content" : "33eaa58ab8b7a09a5ae90d3de9869989259336eddec1caba88c24d3eb3601360bed13360437e40cf6f1e80fa11c51c88"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "916115b2d43eb46bdde430074cfbac8fa3ee8c0c87d2ba942b5edd4d5bed266e"
+          "content" : "e8fcc9d93303a5a0c19b1a62fd35768850e2fdcbf56c1cf416cd036d858a4421"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "b8729b607cc811e4e1d774a981881ba6931e4f4abd12954d7999db66a5a2a7dddeadda194832c1711b8d634837b3e73bf846e4f30c9f8ca5e643f8d07a0daec7"
+          "content" : "2cb4c35e8a41c7a5218b4886d03783434349f12522ff92f170a8f46f760a06cd3ffd6096cfbf2b5a65b57fcd436366e811091c1f5e17427f6040b1afcc7c7fdf"
         }
       ],
       "licenses" : [
@@ -2514,7 +2580,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/network.ike.tooling/ike-build-standards@285?classifier=site-theme&type=zip",
+      "purl" : "pkg:maven/network.ike.tooling/ike-build-standards@286?classifier=site-theme&type=zip",
       "externalReferences" : [
         {
           "type" : "website",
@@ -2532,45 +2598,45 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/network.ike.tooling/ike-build-standards@285?classifier=built-with&type=zip",
+      "bom-ref" : "pkg:maven/network.ike.tooling/ike-build-standards@286?classifier=built-with&type=zip",
       "publisher" : "IKE Network",
       "group" : "network.ike.tooling",
       "name" : "ike-build-standards",
-      "version" : "285",
+      "version" : "286",
       "description" : "Versioned Claude instruction files for IKE projects. Modular standards (Maven, Java, IKE-specific) distributed as a classified Maven artifact.",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "4f4b054ff7b9fe6d7babfdd45c36640a"
+          "content" : "ed624d46a584b40edef6331f63d7a7bb"
         },
         {
           "alg" : "SHA-1",
-          "content" : "97e55280ff75ff96c7553ddc412e1d4c7464e83d"
+          "content" : "21ba5152f7ac9b4c208baa1b9b4ec56408c69b76"
         },
         {
           "alg" : "SHA-256",
-          "content" : "788b20221f475a390d86dd0dd474b4674059049f808cb6e73fc13969950d68e9"
+          "content" : "2da30c0f249628f8885c230b806145eb186322bd310804fe54ec4a9182623b48"
         },
         {
           "alg" : "SHA-512",
-          "content" : "dedb096656758fcf1abf54f457bffa3ab11127207e3b78aa9490c7ca098da6ac1b9881549b88bc4d996cf78c113476b6eee6b8e3117d6baf7c34975b329548d6"
+          "content" : "3e9f091325d603d7a16882bb1ecffaf5871e4f0199a7ff1adbe98934a71a4861e956bf63aa94660f77a7f8d4255272499600d718ae72df64729db674545c6725"
         },
         {
           "alg" : "SHA-384",
-          "content" : "06df52a0b58392857821d11d44ce0db186d77531ce777da71f9b359a79d415b5a845edc1d80777bdfa146f3052257312"
+          "content" : "d6f501317519dfae743b83485a0bd46bf7fc5841ec0e691b258e556bc2cd6c5711065d8d2a3778572f4d774f09f76e17"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "ef423a48300668d95b4ec5c0dc340f2c6638b372c2f79fccfc704d6f7116cb924496563397b64029f8d70949b57d12e6"
+          "content" : "971c49246feba1c3b0a28f8ea08733963959d8662669051b867c59252902ba34de01d4e9cf143fa90fb2803813b9f7b2"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "82a1187ae87a15da422fe7e7477319934eff30a70169f74fe0c90499325e2bcb"
+          "content" : "7fa0fa4e4f8444a8d4eaf1eb059cc72c9ad88612c0ba6a00418a2ff674d9ce6a"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "210c72c238c3f124bb2b786274a5c42fd36f5344e71f2bb669d5ce01cc780e4ac31b7d8d950c899117dcf6379998ce057248bc5996542918acd8ba0c94f4a5c0"
+          "content" : "cdd581d71be7918df31c46add2e2fa7b8887db13c6bf00be4227a35a86ceee4da47f00f38556ea81026149642ac13ae12f9378af7b388f70d1845164f94bf38c"
         }
       ],
       "licenses" : [
@@ -2580,7 +2646,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/network.ike.tooling/ike-build-standards@285?classifier=built-with&type=zip",
+      "purl" : "pkg:maven/network.ike.tooling/ike-build-standards@286?classifier=built-with&type=zip",
       "externalReferences" : [
         {
           "type" : "website",
@@ -2599,21 +2665,26 @@
   ],
   "dependencies" : [
     {
-      "ref" : "pkg:maven/network.ike.docs/koncept-asciidoc-extension@150?type=jar",
+      "ref" : "pkg:maven/network.ike.docs/koncept-asciidoc-extension@151?type=jar",
       "dependsOn" : [
-        "pkg:maven/network.ike.docs/koncept-core@150?type=jar",
+        "pkg:maven/network.ike.docs/koncept-core@151?type=jar",
+        "pkg:maven/network.ike.docs/source-coloring-core@151?type=jar",
         "pkg:maven/org.asciidoctor/asciidoctorj@3.0.1?type=jar",
         "pkg:maven/org.jruby/jruby@10.0.3.0?type=jar",
         "pkg:maven/org.yaml/snakeyaml@2.2?type=jar",
         "pkg:maven/org.slf4j/slf4j-api@2.0.12?type=jar",
         "pkg:maven/com.sparrowwallet/toucan@0.9.0?type=jar",
         "pkg:maven/network.ike/ike-base-parent@15?classifier=site-theme&type=zip",
-        "pkg:maven/network.ike.tooling/ike-build-standards@285?classifier=site-theme&type=zip",
-        "pkg:maven/network.ike.tooling/ike-build-standards@285?classifier=built-with&type=zip"
+        "pkg:maven/network.ike.tooling/ike-build-standards@286?classifier=site-theme&type=zip",
+        "pkg:maven/network.ike.tooling/ike-build-standards@286?classifier=built-with&type=zip"
       ]
     },
     {
-      "ref" : "pkg:maven/network.ike.docs/koncept-core@150?type=jar",
+      "ref" : "pkg:maven/network.ike.docs/koncept-core@151?type=jar",
+      "dependsOn" : [ ]
+    },
+    {
+      "ref" : "pkg:maven/network.ike.docs/source-coloring-core@151?type=jar",
       "dependsOn" : [ ]
     },
     {
@@ -2812,11 +2883,11 @@
       "dependsOn" : [ ]
     },
     {
-      "ref" : "pkg:maven/network.ike.tooling/ike-build-standards@285?classifier=site-theme&type=zip",
+      "ref" : "pkg:maven/network.ike.tooling/ike-build-standards@286?classifier=site-theme&type=zip",
       "dependsOn" : [ ]
     },
     {
-      "ref" : "pkg:maven/network.ike.tooling/ike-build-standards@285?classifier=built-with&type=zip",
+      "ref" : "pkg:maven/network.ike.tooling/ike-build-standards@286?classifier=built-with&type=zip",
       "dependsOn" : [ ]
     }
   ]

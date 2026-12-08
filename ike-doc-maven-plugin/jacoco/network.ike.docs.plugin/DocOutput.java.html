@@ -9,44 +9,43 @@ import java.util.List;
 /**
  * The outputs {@code idoc:asciidoc} writes, one AsciiDoc conversion each.
  *
- * &lt;p&gt;The first eight are the eight {@code asciidoctor-maven-plugin}
+ * &lt;p&gt;The first seven are seven of the eight {@code asciidoctor-maven-plugin}
  * executions of ike-platform's {@code doc-pipeline} profile, with the same
  * folder names under the output directory, so every step after the
  * conversion reads what it read before (IKE-Network/ike-issues#1440).
+ * The eighth, PDF by Prawn, is retired (IKE-Network/ike-issues#1442).
  * {@link #TYPST} is this goal's own.
  */
-<span class="fc" id="L18">enum DocOutput {</span>
+<span class="fc" id="L19">enum DocOutput {</span>
 
     /** HTML, every document. */
-<span class="fc" id="L21">    HTML(&quot;html&quot;, Backend.HTML, false, &quot;html5&quot;),</span>
+<span class="fc" id="L22">    HTML(&quot;html&quot;, Backend.HTML, false, &quot;html5&quot;),</span>
     /** HTML of the source document alone, with images inlined. */
-<span class="fc" id="L23">    HTML_SINGLE(&quot;html-single&quot;, Backend.HTML, true, &quot;html5&quot;),</span>
-    /** PDF by Prawn, the source document alone. */
-<span class="fc" id="L25">    PRAWN(&quot;pdf-prawn&quot;, Backend.PDF, true, &quot;prawn&quot;),</span>
+<span class="fc" id="L24">    HTML_SINGLE(&quot;html-single&quot;, Backend.HTML, true, &quot;html5&quot;),</span>
     /** HTML for Prince to print. */
-<span class="fc" id="L27">    PRINT_HTML_PRINCE(&quot;pdf-html-prince&quot;, Backend.HTML, false, &quot;prince&quot;),</span>
+<span class="fc" id="L26">    PRINT_HTML_PRINCE(&quot;pdf-html-prince&quot;, Backend.HTML, false, &quot;prince&quot;),</span>
     /** HTML for Antenna House to print. */
-<span class="fc" id="L29">    PRINT_HTML_AH(&quot;pdf-html-ah&quot;, Backend.HTML, false, &quot;ah&quot;),</span>
+<span class="fc" id="L28">    PRINT_HTML_AH(&quot;pdf-html-ah&quot;, Backend.HTML, false, &quot;ah&quot;),</span>
     /** HTML for WeasyPrint to print. */
-<span class="fc" id="L31">    PRINT_HTML_WEASYPRINT(&quot;pdf-html-weasyprint&quot;, Backend.HTML, false, &quot;weasyprint&quot;),</span>
+<span class="fc" id="L30">    PRINT_HTML_WEASYPRINT(&quot;pdf-html-weasyprint&quot;, Backend.HTML, false, &quot;weasyprint&quot;),</span>
     /** DocBook for the XSL-FO path to XEP. */
-<span class="fc" id="L33">    DOCBOOK_XEP(&quot;docbook-xep&quot;, Backend.DOCBOOK, false, &quot;xep&quot;),</span>
+<span class="fc" id="L32">    DOCBOOK_XEP(&quot;docbook-xep&quot;, Backend.DOCBOOK, false, &quot;xep&quot;),</span>
     /** DocBook for the XSL-FO path to FOP. */
-<span class="fc" id="L35">    DOCBOOK_FOP(&quot;docbook-fop&quot;, Backend.DOCBOOK, false, &quot;fop&quot;),</span>
+<span class="fc" id="L34">    DOCBOOK_FOP(&quot;docbook-fop&quot;, Backend.DOCBOOK, false, &quot;fop&quot;),</span>
     /** Typst source for {@code typst compile}. */
-<span class="fc" id="L37">    TYPST(&quot;typst&quot;, Backend.TYPST, false, &quot;typst&quot;);</span>
+<span class="fc" id="L36">    TYPST(&quot;typst&quot;, Backend.TYPST, false, &quot;typst&quot;);</span>
 
     private final String folder;
     private final Backend backend;
     private final boolean sourceDocumentOnly;
     private final String renderer;
 
-<span class="fc" id="L44">    DocOutput(String folder, Backend backend, boolean sourceDocumentOnly, String renderer) {</span>
-<span class="fc" id="L45">        this.folder = folder;</span>
-<span class="fc" id="L46">        this.backend = backend;</span>
-<span class="fc" id="L47">        this.sourceDocumentOnly = sourceDocumentOnly;</span>
-<span class="fc" id="L48">        this.renderer = renderer;</span>
-<span class="fc" id="L49">    }</span>
+<span class="fc" id="L43">    DocOutput(String folder, Backend backend, boolean sourceDocumentOnly, String renderer) {</span>
+<span class="fc" id="L44">        this.folder = folder;</span>
+<span class="fc" id="L45">        this.backend = backend;</span>
+<span class="fc" id="L46">        this.sourceDocumentOnly = sourceDocumentOnly;</span>
+<span class="fc" id="L47">        this.renderer = renderer;</span>
+<span class="fc" id="L48">    }</span>
 
     /**
      * The folder under the output directory this output is written to.
@@ -54,7 +53,7 @@ import java.util.List;
      * @return the folder name
      */
     String folder() {
-<span class="fc" id="L57">        return folder;</span>
+<span class="fc" id="L56">        return folder;</span>
     }
 
     /**
@@ -63,7 +62,7 @@ import java.util.List;
      * @return the backend
      */
     Backend backend() {
-<span class="fc" id="L66">        return backend;</span>
+<span class="fc" id="L65">        return backend;</span>
     }
 
     /**
@@ -73,7 +72,7 @@ import java.util.List;
      * @return true for the single-document outputs
      */
     boolean sourceDocumentOnly() {
-<span class="fc" id="L76">        return sourceDocumentOnly;</span>
+<span class="fc" id="L75">        return sourceDocumentOnly;</span>
     }
 
     /**
@@ -83,7 +82,7 @@ import java.util.List;
      * @return the renderer name
      */
     String renderer() {
-<span class="fc" id="L86">        return renderer;</span>
+<span class="fc" id="L85">        return renderer;</span>
     }
 
     /**
@@ -93,21 +92,19 @@ import java.util.List;
      * @return true for the three print HTML outputs
      */
     boolean printHtml() {
-<span class="fc bfc" id="L96" title="All 6 branches covered.">        return this == PRINT_HTML_PRINCE || this == PRINT_HTML_AH || this == PRINT_HTML_WEASYPRINT;</span>
+<span class="fc bfc" id="L95" title="All 6 branches covered.">        return this == PRINT_HTML_PRINCE || this == PRINT_HTML_AH || this == PRINT_HTML_WEASYPRINT;</span>
     }
 
     /**
-     * The postprocessors this output runs. Prawn runs none: a postprocessor
-     * on its backend fails in JRuby. Typst keeps the glossary alone, as
-     * before this goal took over the profile's outputs.
+     * The postprocessors this output runs. Typst keeps the glossary alone,
+     * as before this goal took over the profile's outputs.
      *
      * @return the postprocessor classes, in registration order
      */
     List&lt;Class&lt;? extends Postprocessor&gt;&gt; postprocessors() {
-<span class="fc bfc" id="L107" title="All 3 branches covered.">        return switch (this) {</span>
-<span class="fc" id="L108">            case PRAWN -&gt; List.of();</span>
-<span class="fc" id="L109">            case TYPST -&gt; List.of(KonceptGlossaryProcessor.class);</span>
-<span class="fc" id="L110">            default -&gt; List.of(KonceptGlossaryProcessor.class, EmptyParagraphPostprocessor.class);</span>
+<span class="fc bfc" id="L105" title="All 2 branches covered.">        return switch (this) {</span>
+<span class="fc" id="L106">            case TYPST -&gt; List.of(KonceptGlossaryProcessor.class);</span>
+<span class="fc" id="L107">            default -&gt; List.of(KonceptGlossaryProcessor.class, EmptyParagraphPostprocessor.class);</span>
         };
     }
 }

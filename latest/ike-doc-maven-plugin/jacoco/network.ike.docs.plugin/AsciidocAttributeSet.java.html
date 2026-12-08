@@ -36,14 +36,11 @@ final class AsciidocAttributeSet {
      * @param diagramServerUrl  the Kroki server
      * @param htmlToc           the table of contents of the browser HTML outputs
      * @param tocLevels         the table of contents depth of the HTML outputs
-     * @param pdfThemeDir       the Prawn theme directory
-     * @param pdfTheme          the Prawn theme name
-     * @param pdfFontsDir       the Prawn font directory
      * @param typstRoot         the root {@code typst compile} is given
      * @param projectProperties the project's properties
      * @param configured        the attributes configured in the POM, or null
      */
-<span class="fc" id="L46">    record Settings(String projectVersion,</span>
+<span class="fc" id="L43">    record Settings(String projectVersion,</span>
                     String projectName,
                     File sourceDirectory,
                     File outputDirectory,
@@ -51,9 +48,6 @@ final class AsciidocAttributeSet {
                     String diagramServerUrl,
                     String htmlToc,
                     int tocLevels,
-                    File pdfThemeDir,
-                    String pdfTheme,
-                    File pdfFontsDir,
                     File typstRoot,
                     Map&lt;String, String&gt; projectProperties,
                     Map&lt;String, String&gt; configured) {
@@ -67,11 +61,11 @@ final class AsciidocAttributeSet {
      * @return attribute name to value; a null value unsets the attribute
      */
     static Map&lt;String, Object&gt; forOutput(DocOutput output, Settings settings) {
-<span class="fc" id="L70">        Map&lt;String, Object&gt; attributes = new LinkedHashMap&lt;&gt;(shared(settings));</span>
-<span class="fc" id="L71">        attributes.putAll(fromProperties(settings.projectProperties()));</span>
-<span class="fc" id="L72">        attributes.putAll(fromConfiguration(settings.configured()));</span>
-<span class="fc" id="L73">        attributes.putAll(ofOutput(output, settings));</span>
-<span class="fc" id="L74">        return attributes;</span>
+<span class="fc" id="L64">        Map&lt;String, Object&gt; attributes = new LinkedHashMap&lt;&gt;(shared(settings));</span>
+<span class="fc" id="L65">        attributes.putAll(fromProperties(settings.projectProperties()));</span>
+<span class="fc" id="L66">        attributes.putAll(fromConfiguration(settings.configured()));</span>
+<span class="fc" id="L67">        attributes.putAll(ofOutput(output, settings));</span>
+<span class="fc" id="L68">        return attributes;</span>
     }
 
     /**
@@ -81,25 +75,31 @@ final class AsciidocAttributeSet {
      * @return attribute name to value
      */
     static Map&lt;String, Object&gt; shared(Settings s) {
-<span class="fc" id="L84">        Map&lt;String, Object&gt; a = new LinkedHashMap&lt;&gt;();</span>
-<span class="fc" id="L85">        a.put(&quot;project-version&quot;, s.projectVersion());</span>
-<span class="fc" id="L86">        a.put(&quot;project-name&quot;, s.projectName());</span>
-<span class="fc" id="L87">        a.put(&quot;generated&quot;, new File(s.outputDirectory().getAbsoluteFile().getParentFile(),</span>
-<span class="fc" id="L88">                &quot;generated-sources/asciidoc&quot;).getPath());</span>
-<span class="fc" id="L89">        a.put(&quot;resources&quot;, new File(s.sourceDirectory().getAbsoluteFile().getParentFile(),</span>
-<span class="fc" id="L90">                &quot;resources&quot;).getPath());</span>
-<span class="fc" id="L91">        a.put(&quot;docinfodir&quot;, s.sharedDocinfoDir().getAbsolutePath());</span>
-<span class="fc" id="L92">        a.put(&quot;source-highlighter&quot;, &quot;coderay&quot;);</span>
-<span class="fc" id="L93">        a.put(&quot;coderay-linenums-mode&quot;, &quot;table&quot;);</span>
-<span class="fc" id="L94">        a.put(&quot;icons&quot;, &quot;font&quot;);</span>
-<span class="fc" id="L95">        a.put(&quot;sectanchors&quot;, &quot;&quot;);</span>
-<span class="fc" id="L96">        a.put(&quot;idprefix&quot;, &quot;&quot;);</span>
-<span class="fc" id="L97">        a.put(&quot;idseparator&quot;, &quot;-&quot;);</span>
-<span class="fc" id="L98">        a.put(&quot;docinfo&quot;, &quot;shared&quot;);</span>
-<span class="fc" id="L99">        a.put(&quot;diagram-server-url&quot;, s.diagramServerUrl());</span>
-<span class="fc" id="L100">        a.put(&quot;diagram-server-type&quot;, &quot;kroki_io&quot;);</span>
-<span class="fc" id="L101">        a.put(&quot;diagram-format&quot;, &quot;svg&quot;);</span>
-<span class="fc" id="L102">        a.put(&quot;diagram-svg-type&quot;, &quot;inline&quot;);</span>
+<span class="fc" id="L78">        Map&lt;String, Object&gt; a = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L79">        a.put(&quot;project-version&quot;, s.projectVersion());</span>
+<span class="fc" id="L80">        a.put(&quot;project-name&quot;, s.projectName());</span>
+<span class="fc" id="L81">        a.put(&quot;generated&quot;, new File(s.outputDirectory().getAbsoluteFile().getParentFile(),</span>
+<span class="fc" id="L82">                &quot;generated-sources/asciidoc&quot;).getPath());</span>
+<span class="fc" id="L83">        a.put(&quot;resources&quot;, new File(s.sourceDirectory().getAbsoluteFile().getParentFile(),</span>
+<span class="fc" id="L84">                &quot;resources&quot;).getPath());</span>
+<span class="fc" id="L85">        a.put(&quot;docinfodir&quot;, s.sharedDocinfoDir().getAbsolutePath());</span>
+        // The ike highlighter colors source blocks in Java with the tokenizers Komet colors an IKE
+        // Document's text with, in place of CodeRay in JRuby (IKE-Network/ike-issues#1442).
+<span class="fc" id="L88">        a.put(&quot;source-highlighter&quot;, &quot;ike&quot;);</span>
+<span class="fc" id="L89">        a.put(&quot;icons&quot;, &quot;font&quot;);</span>
+<span class="fc" id="L90">        a.put(&quot;sectanchors&quot;, &quot;&quot;);</span>
+<span class="fc" id="L91">        a.put(&quot;idprefix&quot;, &quot;&quot;);</span>
+<span class="fc" id="L92">        a.put(&quot;idseparator&quot;, &quot;-&quot;);</span>
+<span class="fc" id="L93">        a.put(&quot;docinfo&quot;, &quot;shared&quot;);</span>
+<span class="fc" id="L94">        a.put(&quot;diagram-server-url&quot;, s.diagramServerUrl());</span>
+<span class="fc" id="L95">        a.put(&quot;diagram-server-type&quot;, &quot;kroki_io&quot;);</span>
+<span class="fc" id="L96">        a.put(&quot;diagram-format&quot;, &quot;svg&quot;);</span>
+<span class="fc" id="L97">        a.put(&quot;diagram-svg-type&quot;, &quot;inline&quot;);</span>
+        // Not the profile's: the drawings the Kroki server made, kept beside the
+        // outputs so a rebuild asks again only for a diagram that changed
+        // (IKE-Network/ike-issues#1442).
+<span class="fc" id="L101">        a.put(&quot;diagram-cachedir&quot;, new File(s.outputDirectory().getAbsoluteFile().getParentFile(),</span>
+<span class="fc" id="L102">                &quot;diagram-cache&quot;).getPath());</span>
 <span class="fc" id="L103">        a.put(&quot;allow-uri-read&quot;, &quot;&quot;);</span>
         // Not the profile's: Asciidoctor names each reference to an attribute
         // that has no value, which the output checks no longer look for. The
@@ -158,7 +158,7 @@ final class AsciidocAttributeSet {
      */
     static Map&lt;String, Object&gt; ofOutput(DocOutput output, Settings s) {
 <span class="fc" id="L160">        Map&lt;String, Object&gt; a = new LinkedHashMap&lt;&gt;();</span>
-<span class="pc bpc" id="L161" title="1 of 5 branches missed.">        switch (output.backend()) {</span>
+<span class="pc bpc" id="L161" title="1 of 4 branches missed.">        switch (output.backend()) {</span>
             case HTML -&gt; {
 <span class="fc bfc" id="L163" title="All 2 branches covered.">                a.put(&quot;toc&quot;, output.printHtml() ? &quot;auto&quot; : s.htmlToc());</span>
 <span class="fc" id="L164">                a.put(&quot;toclevels&quot;, String.valueOf(s.tocLevels()));</span>
@@ -167,22 +167,14 @@ final class AsciidocAttributeSet {
 <span class="fc" id="L167">                    a.put(&quot;data-uri&quot;, &quot;&quot;);</span>
                 }
             }
-            case PDF -&gt; {
-<span class="fc" id="L171">                a.put(&quot;pdf-themesdir&quot;, s.pdfThemeDir().getAbsolutePath());</span>
-<span class="fc" id="L172">                a.put(&quot;pdf-theme&quot;, s.pdfTheme());</span>
-<span class="fc" id="L173">                a.put(&quot;pdf-fontsdir&quot;, s.pdfFontsDir().getAbsolutePath());</span>
-<span class="fc" id="L174">                a.put(&quot;allow-uri-read&quot;, &quot;&quot;);</span>
-<span class="fc" id="L175">                a.put(&quot;media&quot;, &quot;prepress&quot;);</span>
-<span class="fc" id="L176">                a.put(&quot;optimize&quot;, &quot;&quot;);</span>
-<span class="fc" id="L177">            }</span>
             case DOCBOOK -&gt; {
-<span class="fc" id="L179">                a.put(&quot;doctype&quot;, &quot;book&quot;);</span>
-<span class="fc" id="L180">                a.put(&quot;allow-uri-read&quot;, &quot;&quot;);</span>
-<span class="fc" id="L181">            }</span>
-<span class="fc" id="L182">            case TYPST -&gt; a.put(&quot;typst-root&quot;, s.typstRoot().getAbsolutePath());</span>
+<span class="fc" id="L171">                a.put(&quot;doctype&quot;, &quot;book&quot;);</span>
+<span class="fc" id="L172">                a.put(&quot;allow-uri-read&quot;, &quot;&quot;);</span>
+<span class="fc" id="L173">            }</span>
+<span class="fc" id="L174">            case TYPST -&gt; a.put(&quot;typst-root&quot;, s.typstRoot().getAbsolutePath());</span>
         }
-<span class="fc" id="L184">        a.put(&quot;ike-pdf-renderer&quot;, output.renderer());</span>
-<span class="fc" id="L185">        return a;</span>
+<span class="fc" id="L176">        a.put(&quot;ike-pdf-renderer&quot;, output.renderer());</span>
+<span class="fc" id="L177">        return a;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

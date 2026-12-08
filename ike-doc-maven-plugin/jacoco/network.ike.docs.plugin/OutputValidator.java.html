@@ -75,66 +75,61 @@ public class OutputValidator {
         }
 
 <span class="fc" id="L77">        List&lt;Issue&gt; issues = new ArrayList&lt;&gt;();</span>
-<span class="pc bpc" id="L78" title="1 of 4 branches missed.">        String extension = switch (backend) {</span>
+<span class="fc bfc" id="L78" title="All 3 branches covered.">        String extension = switch (backend) {</span>
 <span class="fc" id="L79">            case HTML -&gt; &quot;*.html&quot;;</span>
 <span class="fc" id="L80">            case DOCBOOK -&gt; &quot;*.xml&quot;;</span>
-<span class="nc" id="L81">            case PDF -&gt; null; // binary — skip</span>
-<span class="fc" id="L82">            case TYPST -&gt; &quot;*.typ&quot;;</span>
+<span class="fc" id="L81">            case TYPST -&gt; &quot;*.typ&quot;;</span>
         };
 
-<span class="pc bpc" id="L85" title="1 of 2 branches missed.">        if (extension == null) {</span>
-<span class="nc" id="L86">            return issues;</span>
-        }
+<span class="fc" id="L84">        PathMatcher matcher = outputDir.getFileSystem().getPathMatcher(&quot;glob:&quot; + extension);</span>
 
-<span class="fc" id="L89">        PathMatcher matcher = outputDir.getFileSystem().getPathMatcher(&quot;glob:&quot; + extension);</span>
-
-<span class="fc" id="L91">        Files.walkFileTree(outputDir, new SimpleFileVisitor&lt;&gt;() {</span>
+<span class="fc" id="L86">        Files.walkFileTree(outputDir, new SimpleFileVisitor&lt;&gt;() {</span>
             @Override
             public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
-<span class="fc bfc" id="L94" title="All 2 branches covered.">                if (matcher.matches(file.getFileName())) {</span>
-<span class="fc" id="L95">                    validateFile(file, backend, issues);</span>
+<span class="fc bfc" id="L89" title="All 2 branches covered.">                if (matcher.matches(file.getFileName())) {</span>
+<span class="fc" id="L90">                    validateFile(file, backend, issues);</span>
                 }
-<span class="fc" id="L97">                return FileVisitResult.CONTINUE;</span>
+<span class="fc" id="L92">                return FileVisitResult.CONTINUE;</span>
             }
         });
 
-<span class="fc" id="L101">        return issues;</span>
+<span class="fc" id="L96">        return issues;</span>
     }
 
     private void validateFile(Path file, Backend backend, List&lt;Issue&gt; issues) throws IOException {
-<span class="fc" id="L105">        List&lt;String&gt; lines = Files.readAllLines(file);</span>
+<span class="fc" id="L100">        List&lt;String&gt; lines = Files.readAllLines(file);</span>
 
-<span class="fc bfc" id="L107" title="All 2 branches covered.">        for (int i = 0; i &lt; lines.size(); i++) {</span>
-<span class="fc" id="L108">            String line = lines.get(i);</span>
-<span class="fc" id="L109">            int lineNum = i + 1;</span>
+<span class="fc bfc" id="L102" title="All 2 branches covered.">        for (int i = 0; i &lt; lines.size(); i++) {</span>
+<span class="fc" id="L103">            String line = lines.get(i);</span>
+<span class="fc" id="L104">            int lineNum = i + 1;</span>
 
             // Unresolved include directives
-<span class="fc bfc" id="L112" title="All 2 branches covered.">            if (line.contains(UNRESOLVED_INCLUDE)) {</span>
-<span class="fc" id="L113">                issues.add(new Issue(file, lineNum, Severity.ERROR,</span>
+<span class="fc bfc" id="L107" title="All 2 branches covered.">            if (line.contains(UNRESOLVED_INCLUDE)) {</span>
+<span class="fc" id="L108">                issues.add(new Issue(file, lineNum, Severity.ERROR,</span>
                         &quot;Unresolved include directive&quot;));
             }
 
             // Broken cross-references
-<span class="pc bpc" id="L118" title="1 of 2 branches missed.">            if (line.contains(BROKEN_XREF)) {</span>
-<span class="nc" id="L119">                issues.add(new Issue(file, lineNum, Severity.ERROR,</span>
+<span class="pc bpc" id="L113" title="1 of 2 branches missed.">            if (line.contains(BROKEN_XREF)) {</span>
+<span class="nc" id="L114">                issues.add(new Issue(file, lineNum, Severity.ERROR,</span>
                         &quot;Broken cross-reference&quot;));
             }
 
             // Missing images (HTML only)
-<span class="fc bfc" id="L124" title="All 2 branches covered.">            if (backend == Backend.HTML) {</span>
-<span class="fc" id="L125">                Matcher imgMatcher = IMG_SRC.matcher(line);</span>
-<span class="fc bfc" id="L126" title="All 2 branches covered.">                while (imgMatcher.find()) {</span>
-<span class="fc" id="L127">                    String src = imgMatcher.group(1);</span>
-<span class="pc bpc" id="L128" title="1 of 4 branches missed.">                    if (!src.startsWith(&quot;data:&quot;) &amp;&amp; !src.startsWith(&quot;http&quot;)) {</span>
-<span class="fc" id="L129">                        Path imgPath = file.getParent().resolve(src);</span>
-<span class="pc bpc" id="L130" title="1 of 2 branches missed.">                        if (!Files.exists(imgPath)) {</span>
-<span class="nc" id="L131">                            issues.add(new Issue(file, lineNum, Severity.WARNING,</span>
+<span class="fc bfc" id="L119" title="All 2 branches covered.">            if (backend == Backend.HTML) {</span>
+<span class="fc" id="L120">                Matcher imgMatcher = IMG_SRC.matcher(line);</span>
+<span class="fc bfc" id="L121" title="All 2 branches covered.">                while (imgMatcher.find()) {</span>
+<span class="fc" id="L122">                    String src = imgMatcher.group(1);</span>
+<span class="pc bpc" id="L123" title="1 of 4 branches missed.">                    if (!src.startsWith(&quot;data:&quot;) &amp;&amp; !src.startsWith(&quot;http&quot;)) {</span>
+<span class="fc" id="L124">                        Path imgPath = file.getParent().resolve(src);</span>
+<span class="pc bpc" id="L125" title="1 of 2 branches missed.">                        if (!Files.exists(imgPath)) {</span>
+<span class="nc" id="L126">                            issues.add(new Issue(file, lineNum, Severity.WARNING,</span>
                                     &quot;Missing image: &quot; + src));
                         }
                     }
-<span class="fc" id="L135">                }</span>
+<span class="fc" id="L130">                }</span>
             }
         }
-<span class="fc" id="L138">    }</span>
+<span class="fc" id="L133">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>
