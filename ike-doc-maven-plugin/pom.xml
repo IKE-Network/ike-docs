@@ -142,22 +142,17 @@
             <version>2.3</version>
         </dependency>
 
-        <!-- ── AsciidoctorJ toolchain (idoc:asciidoc, idoc:render-pdf) ── -->
+        <!-- AsciidoctorJ 4 in Java (IKE-Network/ike-issues#1421): its
+             interface, and its Java implementation at run time. Nothing in
+             the documentation build needs Ruby any more. -->
         <dependency>
             <groupId>org.asciidoctor</groupId>
-            <artifactId>asciidoctorj</artifactId>
-            <version>${asciidoctorj.version}</version>
-            <exclusions>
-                <exclusion>
-                    <groupId>org.jruby</groupId>
-                    <artifactId>jruby-base</artifactId>
-                </exclusion>
-            </exclusions>
+            <artifactId>asciidoctorj-api</artifactId>
         </dependency>
         <dependency>
-            <groupId>org.jruby</groupId>
-            <artifactId>jruby</artifactId>
-            <version>${jruby.version}</version>
+            <groupId>org.asciidoctor</groupId>
+            <artifactId>asciidoctorj-java</artifactId>
+            <scope>runtime</scope>
         </dependency>
         <!-- Koncept inline macro + glossary postprocessor — intra-reactor
              sibling in ike-docs. The old reverse-dep cycle on

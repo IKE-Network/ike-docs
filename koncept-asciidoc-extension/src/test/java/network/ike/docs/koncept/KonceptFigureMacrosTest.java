@@ -22,8 +22,8 @@ class KonceptFigureMacrosTest {
     @BeforeAll
     static void setup() {
         asciidoctor = Asciidoctor.Factory.create();
-        asciidoctor.javaExtensionRegistry().blockMacro(KonceptIdenticonFigureBlockMacro.class);
-        asciidoctor.javaExtensionRegistry().blockMacro(KonceptBadgeAnatomyBlockMacro.class);
+        asciidoctor.getExtensionRegistry().blockMacro(KonceptIdenticonFigureBlockMacro.class);
+        asciidoctor.getExtensionRegistry().blockMacro(KonceptBadgeAnatomyBlockMacro.class);
     }
 
     @Test

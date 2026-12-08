@@ -158,9 +158,9 @@ class DecisionTreeBlockRenderingTest {
     @BeforeAll
     static void setup() {
         asciidoctor = Asciidoctor.Factory.create();
-        asciidoctor.javaExtensionRegistry().block(DecisionTreeBlockProcessor.class);
-        asciidoctor.javaExtensionRegistry().inlineMacro(KonceptInlineMacro.class);
-        asciidoctor.javaConverterRegistry().register(PassthroughConverter.class);
+        asciidoctor.getExtensionRegistry().block(DecisionTreeBlockProcessor.class);
+        asciidoctor.getExtensionRegistry().inlineMacro(KonceptInlineMacro.class);
+        asciidoctor.getConverterRegistry().register(PassthroughConverter.class);
     }
 
     /**

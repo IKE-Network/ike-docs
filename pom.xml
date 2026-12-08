@@ -157,8 +157,19 @@
 
         <!-- ── AsciiDoc Toolchain Versions ────────────────────────────── -->
         <asciidoctor-maven-plugin.version>3.2.0</asciidoctor-maven-plugin.version>
+        <!-- AsciidoctorJ 3 and JRuby: only the asciidoctor-maven-plugin
+             configuration below names them, which the Maven site reads.
+             The documentation build runs on AsciidoctorJ 4 in Java. -->
         <asciidoctorj.version>3.0.1</asciidoctorj.version>
         <jruby.version>10.0.3.0</jruby.version>
+        <!-- AsciidoctorJ 4, its interface and its Java implementation
+             (IKE-Network/ike-issues#1421). AsciidoctorJ 4.0.0 is not
+             released, so this is the IKE build of asciidoctor/asciidoctorj
+             main at commit 6d3de8e7ce (2026-12-06), built on JDK 21 as
+             upstream builds it, with only the version changed. Maven sorts
+             4.0.0-alpha-ike-1 below 4.0.0-alpha.1, so any upstream 4.0.0
+             release is newer. Move to 4.0.0 when it is released. -->
+        <asciidoctorj4.version>4.0.0-alpha-ike-1</asciidoctorj4.version>
 
         <!-- Diagram Tool Configuration — Kroki server -->
         <kroki.server.url>https://kroki.komet.sh</kroki.server.url>
@@ -232,6 +243,24 @@
         <assertj.version>3.27.3</assertj.version>
         <mockito.version>5.14.2</mockito.version>
     </properties>
+
+    <!-- The interface and the Java implementation of AsciidoctorJ 4 at one
+         version in every module. Never the JRuby implementation beside
+         them (IKE-Network/ike-issues#1421). -->
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.asciidoctor</groupId>
+                <artifactId>asciidoctorj-api</artifactId>
+                <version>${asciidoctorj4.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.asciidoctor</groupId>
+                <artifactId>asciidoctorj-java</artifactId>
+                <version>${asciidoctorj4.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
 
     <!-- ════════════════════════════════════════════════════════════════ -->
     <!-- Dependency version management is declared inline in ike-parent.  -->

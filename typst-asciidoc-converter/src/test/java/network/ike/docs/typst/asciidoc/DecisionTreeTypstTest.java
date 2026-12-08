@@ -116,9 +116,9 @@ class DecisionTreeTypstTest {
     @BeforeAll
     static void setup() {
         asciidoctor = Asciidoctor.Factory.create();
-        asciidoctor.javaConverterRegistry().register(TypstConverter.class);
-        asciidoctor.javaExtensionRegistry().block(DecisionTreeBlockProcessor.class);
-        asciidoctor.javaExtensionRegistry().inlineMacro(KonceptInlineMacro.class);
+        asciidoctor.getConverterRegistry().register(TypstConverter.class);
+        asciidoctor.getExtensionRegistry().block(DecisionTreeBlockProcessor.class);
+        asciidoctor.getExtensionRegistry().inlineMacro(KonceptInlineMacro.class);
     }
 
     @AfterAll

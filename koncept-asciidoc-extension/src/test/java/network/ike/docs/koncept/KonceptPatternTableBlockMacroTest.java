@@ -24,8 +24,8 @@ class KonceptPatternTableBlockMacroTest {
     @BeforeAll
     static void setup() {
         asciidoctor = Asciidoctor.Factory.create();
-        asciidoctor.javaExtensionRegistry().inlineMacro(KonceptInlineMacro.class);
-        asciidoctor.javaExtensionRegistry().blockMacro(KonceptPatternTableBlockMacro.class);
+        asciidoctor.getExtensionRegistry().inlineMacro(KonceptInlineMacro.class);
+        asciidoctor.getExtensionRegistry().blockMacro(KonceptPatternTableBlockMacro.class);
     }
 
     @Test

@@ -195,11 +195,11 @@ class GraphletModelBlockRenderingTest {
     @BeforeAll
     static void setup() {
         asciidoctor = Asciidoctor.Factory.create();
-        asciidoctor.javaExtensionRegistry().block(AnfBlockProcessor.class);
-        asciidoctor.javaExtensionRegistry().block(GraphletModelBlockProcessor.class);
-        asciidoctor.javaExtensionRegistry().block(DecisionTreeBlockProcessor.class);
-        asciidoctor.javaExtensionRegistry().block(TornadoBlockProcessor.class);
-        asciidoctor.javaExtensionRegistry().inlineMacro(KonceptInlineMacro.class);
+        asciidoctor.getExtensionRegistry().block(AnfBlockProcessor.class);
+        asciidoctor.getExtensionRegistry().block(GraphletModelBlockProcessor.class);
+        asciidoctor.getExtensionRegistry().block(DecisionTreeBlockProcessor.class);
+        asciidoctor.getExtensionRegistry().block(TornadoBlockProcessor.class);
+        asciidoctor.getExtensionRegistry().inlineMacro(KonceptInlineMacro.class);
     }
 
     @Test

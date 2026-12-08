@@ -22,7 +22,7 @@ class KonceptSigilInlineMacroTest {
     @BeforeAll
     static void setup() {
         asciidoctor = Asciidoctor.Factory.create();
-        asciidoctor.javaExtensionRegistry().inlineMacro(KonceptSigilInlineMacro.class);
+        asciidoctor.getExtensionRegistry().inlineMacro(KonceptSigilInlineMacro.class);
     }
 
     @Test

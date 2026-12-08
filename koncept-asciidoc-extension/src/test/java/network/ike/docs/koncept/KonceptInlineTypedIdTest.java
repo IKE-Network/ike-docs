@@ -41,7 +41,7 @@ class KonceptInlineTypedIdTest {
     @BeforeAll
     static void setup() {
         asciidoctor = Asciidoctor.Factory.create();
-        asciidoctor.javaExtensionRegistry()
+        asciidoctor.getExtensionRegistry()
                 .inlineMacro(KonceptInlineMacro.class)
                 .postprocessor(KonceptGlossaryProcessor.class);
     }

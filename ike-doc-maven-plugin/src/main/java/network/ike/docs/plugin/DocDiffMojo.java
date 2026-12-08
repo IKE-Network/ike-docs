@@ -613,8 +613,8 @@ public class DocDiffMojo implements org.apache.maven.api.plugin.Mojo {
     private void renderPacket(Path masterFile) {
         try (Asciidoctor asciidoctor = Asciidoctor.Factory.create()) {
             asciidoctor.registerLogHandler(new AsciidocMojo.MavenLogHandler(getLog()));
-            asciidoctor.javaExtensionRegistry().inlineMacro(KonceptInlineMacro.class);
-            asciidoctor.javaExtensionRegistry()
+            asciidoctor.getExtensionRegistry().inlineMacro(KonceptInlineMacro.class);
+            asciidoctor.getExtensionRegistry()
                     .block(PlantUmlBlockProcessor.class)
                     .block(GraphvizBlockProcessor.class);
             IkeSourceHighlighter.register(asciidoctor);

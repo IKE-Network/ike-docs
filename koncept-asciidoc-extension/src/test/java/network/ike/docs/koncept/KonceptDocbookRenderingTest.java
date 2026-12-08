@@ -27,7 +27,7 @@ class KonceptDocbookRenderingTest {
     @BeforeAll
     static void setup() {
         asciidoctor = Asciidoctor.Factory.create();
-        asciidoctor.javaExtensionRegistry().inlineMacro(KonceptInlineMacro.class);
+        asciidoctor.getExtensionRegistry().inlineMacro(KonceptInlineMacro.class);
     }
 
     @AfterAll

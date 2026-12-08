@@ -20,7 +20,7 @@ import network.ike.docs.koncept.DecisionTreeSource.Concept;
 import network.ike.docs.koncept.DecisionTreeSource.Node;
 import network.ike.docs.koncept.DecisionTreeSource.Parsed;
 import org.asciidoctor.ast.Block;
-import org.asciidoctor.ast.ContentModel;
+import org.asciidoctor.extension.ContentModel;
 import org.asciidoctor.ast.Document;
 import org.asciidoctor.ast.StructuralNode;
 import org.asciidoctor.extension.BlockProcessor;

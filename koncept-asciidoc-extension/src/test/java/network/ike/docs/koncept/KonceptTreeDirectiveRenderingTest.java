@@ -26,7 +26,7 @@ class KonceptTreeDirectiveRenderingTest {
     @BeforeAll
     static void setup() {
         asciidoctor = Asciidoctor.Factory.create();
-        asciidoctor.javaExtensionRegistry().block(KonceptTreeBlockProcessor.class);
+        asciidoctor.getExtensionRegistry().block(KonceptTreeBlockProcessor.class);
     }
 
     @Test

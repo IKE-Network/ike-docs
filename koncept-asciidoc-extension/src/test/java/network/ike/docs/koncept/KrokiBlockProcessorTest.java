@@ -107,7 +107,7 @@ class KrokiBlockProcessorTest {
     void createAsciidoctor() {
         requests.clear();
         asciidoctor = Asciidoctor.Factory.create();
-        asciidoctor.javaExtensionRegistry()
+        asciidoctor.getExtensionRegistry()
                 .block(PlantUmlBlockProcessor.class)
                 .block(GraphvizBlockProcessor.class);
         asciidoctor.registerLogHandler(log::add);

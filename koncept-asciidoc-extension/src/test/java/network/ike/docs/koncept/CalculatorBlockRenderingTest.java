@@ -158,10 +158,10 @@ class CalculatorBlockRenderingTest {
     @BeforeAll
     static void setup() {
         asciidoctor = Asciidoctor.Factory.create();
-        asciidoctor.javaExtensionRegistry().block(CalculatorBlockProcessor.class);
-        asciidoctor.javaExtensionRegistry().block(CalculateBlockProcessor.class);
-        asciidoctor.javaExtensionRegistry().block(DecisionTreeBlockProcessor.class);
-        asciidoctor.javaExtensionRegistry().inlineMacro(KonceptInlineMacro.class);
+        asciidoctor.getExtensionRegistry().block(CalculatorBlockProcessor.class);
+        asciidoctor.getExtensionRegistry().block(CalculateBlockProcessor.class);
+        asciidoctor.getExtensionRegistry().block(DecisionTreeBlockProcessor.class);
+        asciidoctor.getExtensionRegistry().inlineMacro(KonceptInlineMacro.class);
     }
 
     private static CalculatorSource.Calculator pce() {

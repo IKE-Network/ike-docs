@@ -55,7 +55,7 @@ public class KonceptInlineMacro extends InlineMacroProcessor {
     /**
      * Static registry keyed by Document identity. Uses WeakHashMap so entries
      * are garbage-collected when the Document is no longer referenced.
-     * AsciidoctorJ 3.0 does not preserve Java objects in document attributes,
+     * AsciidoctorJ 3 did not preserve Java objects in document attributes,
      * so a static map is used for inter-extension communication.
      */
     private static final Map<Document, Map<String, KonceptEntry>> REGISTRIES =

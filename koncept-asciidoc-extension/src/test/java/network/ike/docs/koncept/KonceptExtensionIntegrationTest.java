@@ -25,7 +25,7 @@ class KonceptExtensionIntegrationTest {
         // html5 family (IKE-Network/ike-issues#877); the postprocessor early-returns for
         // that combination, so comprehensiveGlossary_listsAllKnownKoncepts needs both
         // registered to see real production behavior.
-        asciidoctor.javaExtensionRegistry()
+        asciidoctor.getExtensionRegistry()
                 .inlineMacro(KonceptInlineMacro.class)
                 .treeprocessor(KonceptGlossaryTreeprocessor.class)
                 .postprocessor(KonceptGlossaryProcessor.class);

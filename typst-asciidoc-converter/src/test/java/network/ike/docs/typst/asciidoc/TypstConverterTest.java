@@ -39,8 +39,8 @@ class TypstConverterTest {
     @BeforeAll
     static void setup() {
         asciidoctor = Asciidoctor.Factory.create();
-        asciidoctor.javaConverterRegistry().register(TypstConverter.class);
-        asciidoctor.javaExtensionRegistry().inlineMacro(KonceptInlineMacro.class);
+        asciidoctor.getConverterRegistry().register(TypstConverter.class);
+        asciidoctor.getExtensionRegistry().inlineMacro(KonceptInlineMacro.class);
     }
 
     @AfterAll
@@ -273,6 +273,6 @@ class TypstConverterTest {
         asciidoctor.convertFile(source.toFile(), Options.builder()
                 .backend("typst").standalone(true).safe(SafeMode.UNSAFE).toDir(dir.toFile()).build());
         assertTrue(java.nio.file.Files.exists(dir.resolve("topic.typ")), "topic.typ written beside the source");
-        assertEquals(TypstConverter.class, asciidoctor.javaConverterRegistry().resolve("typst"));
+        assertEquals(TypstConverter.class, asciidoctor.getConverterRegistry().resolve("typst"));
     }
 }

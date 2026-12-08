@@ -26,7 +26,7 @@ class KonceptGlossaryTreeprocessorTest {
     @BeforeAll
     static void setup() {
         asciidoctor = Asciidoctor.Factory.create();
-        asciidoctor.javaExtensionRegistry()
+        asciidoctor.getExtensionRegistry()
                 .inlineMacro(KonceptInlineMacro.class)
                 .treeprocessor(KonceptGlossaryTreeprocessor.class)
                 .postprocessor(KonceptGlossaryProcessor.class);

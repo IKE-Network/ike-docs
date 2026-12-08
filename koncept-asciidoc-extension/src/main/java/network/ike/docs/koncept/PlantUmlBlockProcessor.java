@@ -15,7 +15,7 @@
  */
 package network.ike.docs.koncept;
 
-import org.asciidoctor.ast.ContentModel;
+import org.asciidoctor.extension.ContentModel;
 import org.asciidoctor.extension.Contexts;
 import org.asciidoctor.extension.Name;
 import org.asciidoctor.extension.PositionalAttributes;

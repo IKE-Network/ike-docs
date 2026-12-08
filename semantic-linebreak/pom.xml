@@ -82,25 +82,17 @@
             <version>${project.version}</version>
         </dependency>
 
-        <!-- AsciidoctorJ — version from root POM properties -->
+        <!-- AsciidoctorJ 4 in Java judges that a rewritten topic renders as
+             before (IKE-Network/ike-issues#1421): its interface, and its Java
+             implementation at run time. -->
         <dependency>
             <groupId>org.asciidoctor</groupId>
-            <artifactId>asciidoctorj</artifactId>
-            <version>${asciidoctorj.version}</version>
-            <exclusions>
-                <exclusion>
-                    <groupId>org.jruby</groupId>
-                    <artifactId>jruby-base</artifactId>
-                </exclusion>
-            </exclusions>
+            <artifactId>asciidoctorj-api</artifactId>
         </dependency>
-
-        <!-- JRuby 10.x — replaces sun.misc.Unsafe with VarHandle APIs (JDK 21+).
-             Overrides the transitive jruby-base 9.x from asciidoctorj. -->
         <dependency>
-            <groupId>org.jruby</groupId>
-            <artifactId>jruby</artifactId>
-            <version>${jruby.version}</version>
+            <groupId>org.asciidoctor</groupId>
+            <artifactId>asciidoctorj-java</artifactId>
+            <scope>runtime</scope>
         </dependency>
 
         <!-- IKE Build Standards — Claude instruction files.

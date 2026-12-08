@@ -54,7 +54,7 @@ class KonceptTreePrintRenderingTest {
         asciidoctor = Asciidoctor.Factory.create();
         // Both are needed: the block lays out the rows, the inline macro renders each node's
         // identicon per backend (exactly as the full pipeline registers them).
-        asciidoctor.javaExtensionRegistry()
+        asciidoctor.getExtensionRegistry()
                 .block(KonceptTreeBlockProcessor.class)
                 .inlineMacro(KonceptInlineMacro.class);
     }

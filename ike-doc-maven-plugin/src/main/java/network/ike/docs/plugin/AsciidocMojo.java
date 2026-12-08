@@ -265,7 +265,7 @@ public class AsciidocMojo implements org.apache.maven.api.plugin.Mojo {
 
         getLog().info("ike:asciidoc — source: " + sourceDirectory);
 
-        // Suppress JRuby/AsciidoctorJ java.util.logging output to stderr.
+        // Suppress AsciidoctorJ's java.util.logging output to stderr.
         // Our LogHandler routes messages through Maven's logger instead.
         Logger asciidoctorLogger = Logger.getLogger("asciidoctor");
         asciidoctorLogger.setUseParentHandlers(false);
@@ -283,17 +283,17 @@ public class AsciidocMojo implements org.apache.maven.api.plugin.Mojo {
             // Asciidoctor is created. These three are registered here as well,
             // so the goal does not depend on ServiceLoader visibility inside
             // the plugin realm. They stay for the whole run.
-            asciidoctor.javaExtensionRegistry()
+            asciidoctor.getExtensionRegistry()
                     .inlineMacro(KonceptInlineMacro.class);
-            asciidoctor.javaConverterRegistry().register(TypstConverter.class);
+            asciidoctor.getConverterRegistry().register(TypstConverter.class);
             // The [koncept-tree] block (indented Koncept chips;
             // IKE-Network/ike-issues#827). Declines to a literal block outside
             // the html5 family.
-            asciidoctor.javaExtensionRegistry()
+            asciidoctor.getExtensionRegistry()
                     .block(KonceptTreeBlockProcessor.class);
             // The [plantuml] and [graphviz] blocks, drawn by the Kroki server
             // (IKE-Network/ike-issues#1442).
-            asciidoctor.javaExtensionRegistry()
+            asciidoctor.getExtensionRegistry()
                     .block(PlantUmlBlockProcessor.class)
                     .block(GraphvizBlockProcessor.class);
             // The ike source highlighter the shared attributes choose
@@ -622,7 +622,8 @@ public class AsciidocMojo implements org.apache.maven.api.plugin.Mojo {
 
     /**
      * Routes AsciidoctorJ log messages through Maven's logger. Eliminates the
-     * raw {@code [WARNING] [stderr] SEVERE:} output from JRuby.
+     * raw {@code [WARNING] [stderr] SEVERE:} output of the Java logger
+     * {@code asciidoctor}.
      *
      * <p>Asciidoctor's warnings and errors are Maven warnings: they never
      * fail the build, so a build that passes shows no errors (KEC,

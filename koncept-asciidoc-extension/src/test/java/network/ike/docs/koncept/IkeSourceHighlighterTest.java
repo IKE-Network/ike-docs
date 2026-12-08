@@ -79,7 +79,7 @@ class IkeSourceHighlighterTest {
                 || html.contains("<span class=\"tk-attribute-value\">\"x\"</span>"), html);
         assertTrue(html.contains("<span class=\"tk-escape\">&amp;lt;</span>"), html);
         assertTrue(html.contains("<code data-lang=\"nginx\">server { listen 80; }</code>"), html);
-        assertTrue(html.contains("<pre class=\"ike highlight\"><code data-lang=\"\">a &lt;b&gt; &amp; c // <b class=\"conum\">(1)</b></code></pre>"), html);
+        assertTrue(html.contains("<pre class=\"ike highlight\"><code>a &lt;b&gt; &amp; c // <b class=\"conum\">(1)</b></code></pre>"), html);
         int head = html.indexOf("</head>");
         int style = html.indexOf("pre.ike{background:#f7f7f8}");
         assertTrue(style > 0 && style < head, "the stylesheet is in the head");
@@ -97,7 +97,7 @@ class IkeSourceHighlighterTest {
     @Test
     void aSourceBlockWithNoLanguageStillGetsTheStylesheet() {
         String html = convert("= One\n:source-highlighter: ike\n\n[source]\n----\nplain\n----\n", Attributes.builder().build());
-        assertTrue(html.contains("<code data-lang=\"\">plain</code>"), html);
+        assertTrue(html.contains("<pre class=\"ike highlight\"><code>plain</code></pre>"), html);
         assertTrue(html.contains("pre.ike{background"), html);
     }
 

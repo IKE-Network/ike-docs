@@ -17,7 +17,7 @@ package network.ike.docs.koncept;
 
 import network.ike.docs.koncept.DecisionTreeSource.Node;
 import network.ike.docs.koncept.DecisionTreeSource.Parsed;
-import org.asciidoctor.ast.ContentModel;
+import org.asciidoctor.extension.ContentModel;
 import org.asciidoctor.ast.Document;
 import org.asciidoctor.ast.StructuralNode;
 import org.asciidoctor.extension.BlockProcessor;

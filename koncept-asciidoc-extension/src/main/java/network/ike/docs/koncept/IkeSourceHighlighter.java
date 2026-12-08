@@ -59,14 +59,14 @@ public class IkeSourceHighlighter implements Highlighter, StylesheetWriter {
     }
 
     /**
-     * Registers the highlighter with an Asciidoctor under its name, with the tree processor that keeps a source
-     * block with no language away from it ({@link SourceWithoutLanguageTreeprocessor}).
+     * Registers the highlighter with an Asciidoctor under its name. A source block with no language comes to it
+     * as any other and is left plain: the tree processor that gave such a block an empty language on AsciidoctorJ 3
+     * is not needed on the Java implementation of AsciidoctorJ 4 (IKE-Network/ike-issues#1421).
      *
      * @param asciidoctor the Asciidoctor to register with
      */
     public static void register(Asciidoctor asciidoctor) {
-        asciidoctor.syntaxHighlighterRegistry().register(IkeSourceHighlighter.class, NAME);
-        asciidoctor.javaExtensionRegistry().treeprocessor(SourceWithoutLanguageTreeprocessor.class);
+        asciidoctor.getSyntaxHighlighterRegistry().register(IkeSourceHighlighter.class, NAME);
     }
 
     /**

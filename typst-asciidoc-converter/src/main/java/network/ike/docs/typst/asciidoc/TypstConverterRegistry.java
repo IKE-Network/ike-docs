@@ -16,7 +16,7 @@
 package network.ike.docs.typst.asciidoc;
 
 import org.asciidoctor.Asciidoctor;
-import org.asciidoctor.jruby.converter.spi.ConverterRegistry;
+import org.asciidoctor.converter.spi.ConverterRegistry;
 
 /**
  * SPI registration of the {@code typst} backend, so any AsciidoctorJ instance
@@ -30,6 +30,6 @@ public class TypstConverterRegistry implements ConverterRegistry {
 
     @Override
     public void register(Asciidoctor asciidoctor) {
-        asciidoctor.javaConverterRegistry().register(TypstConverter.class);
+        asciidoctor.getConverterRegistry().register(TypstConverter.class);
     }
 }
