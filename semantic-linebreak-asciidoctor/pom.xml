@@ -43,7 +43,7 @@
         <dependency>
             <groupId>network.ike.docs</groupId>
             <artifactId>semantic-linebreak-core</artifactId>
-            <version>${project.version}</version>
+            <version>153</version>
         </dependency>
 
         <!-- AsciidoctorJ 4 (IKE-Network/ike-issues#1421): its interface, and its Java implementation at run time,

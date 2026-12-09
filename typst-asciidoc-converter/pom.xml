@@ -72,7 +72,7 @@
         <dependency>
             <groupId>network.ike.docs</groupId>
             <artifactId>koncept-asciidoc-extension</artifactId>
-            <version>${project.version}</version>
+            <version>153</version>
             <scope>test</scope>
         </dependency>
         <dependency>

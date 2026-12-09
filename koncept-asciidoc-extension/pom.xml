@@ -50,7 +50,7 @@
         <dependency>
             <groupId>network.ike.docs</groupId>
             <artifactId>koncept-core</artifactId>
-            <version>${project.version}</version>
+            <version>153</version>
         </dependency>
 
         <!-- The source coloring of IKE documents (IKE-Network/ike-issues#1442): the tokenizers and the
@@ -58,7 +58,7 @@
         <dependency>
             <groupId>network.ike.docs</groupId>
             <artifactId>source-coloring-core</artifactId>
-            <version>${project.version}</version>
+            <version>153</version>
         </dependency>
 
         <!-- AsciidoctorJ 4's interface, provided by the plugin that runs the
@@ -168,9 +168,9 @@
                     <doclint>all,-missing</doclint>
                     <quiet>true</quiet>
                     <show>protected</show>
-                    <doctitle>Koncept AsciiDoc Extension ${project.version} API</doctitle>
+                    <doctitle>Koncept AsciiDoc Extension 153 API</doctitle>
                     <windowtitle>Koncept Extension API</windowtitle>
-                    <header>&lt;b&gt;Koncept Extension&lt;/b&gt; ${project.version}</header>
+                    <header>&lt;b&gt;Koncept Extension&lt;/b&gt; 153</header>
                     <bottom>
                         Copyright &amp;copy; 2025 IKE Network.
                         Licensed under the Apache License, Version 2.0.
