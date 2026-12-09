@@ -18,8 +18,8 @@ import java.util.Map;
  * Asciidoctor parser decides what is prose). The engine touches only the passages the authority names, and gives back
  * any change after which the authority sees the document differently.
  *
- * <p>The Maven tool implements it with AsciidoctorJ; Komet will, once the Java implementation of AsciidoctorJ 4 is
- * released.
+ * <p>{@code semantic-linebreak-asciidoctor} implements it on the Java implementation of AsciidoctorJ 4, for the Maven
+ * tool and Komet alike.
  */
 public interface ProseAuthority {
 

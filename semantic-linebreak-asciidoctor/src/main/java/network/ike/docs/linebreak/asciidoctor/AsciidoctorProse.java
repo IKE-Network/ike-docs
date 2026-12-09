@@ -1,4 +1,4 @@
-package network.ike.tools.linebreak;
+package network.ike.docs.linebreak.asciidoctor;
 
 import network.ike.docs.linebreak.ProseAuthority;
 import org.asciidoctor.Asciidoctor;
@@ -24,7 +24,8 @@ import java.util.logging.Logger;
 /**
  * Asciidoctor as the authority on what a document's prose is and on what a reader sees
  * (design-2026-12-04-semantic-line-breaks, decision 7). It runs on the Java implementation of AsciidoctorJ 4
- * (KEC, 2026-12-04; IKE-Network/ike-issues#1421).
+ * (KEC, 2026-12-04; IKE-Network/ike-issues#1421). The Maven tool and Komet both use it, so a document breaks the same
+ * way in the documentation build and in Komet.
  *
  * <p>Asciidoctor gives the first line of a block and its lines of text, and nothing about where the block ends. A
  * passage is confirmed only when the file's lines from that first line on are exactly its lines of text, so a

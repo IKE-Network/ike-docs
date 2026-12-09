@@ -82,17 +82,13 @@
             <version>${project.version}</version>
         </dependency>
 
-        <!-- AsciidoctorJ 4 in Java judges that a rewritten topic renders as
-             before (IKE-Network/ike-issues#1421): its interface, and its Java
-             implementation at run time. -->
+        <!-- Asciidoctor as the authority on what is prose and on what a reader
+             sees, on the Java implementation of AsciidoctorJ 4
+             (IKE-Network/ike-issues#1421); Komet uses the same module. -->
         <dependency>
-            <groupId>org.asciidoctor</groupId>
-            <artifactId>asciidoctorj-api</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.asciidoctor</groupId>
-            <artifactId>asciidoctorj-java</artifactId>
-            <scope>runtime</scope>
+            <groupId>network.ike.docs</groupId>
+            <artifactId>semantic-linebreak-asciidoctor</artifactId>
+            <version>${project.version}</version>
         </dependency>
 
         <!-- IKE Build Standards — Claude instruction files.

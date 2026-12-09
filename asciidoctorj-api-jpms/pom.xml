@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ~ Copyright 2026 IKE Network
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~     http://www.apache.org/licenses/LICENSE-2.0
+  -->
+<project xmlns="http://maven.apache.org/POM/4.1.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.1.0
+                             http://maven.apache.org/xsd/maven-4.1.0.xsd">
+    <modelVersion>4.1.0</modelVersion>
+
+    <parent>
+        <groupId>network.ike.docs</groupId>
+        <artifactId>ike-docs</artifactId>
+    </parent>
+
+    <artifactId>asciidoctorj-api-jpms</artifactId>
+    <packaging>jar</packaging>
+
+    <name>AsciidoctorJ API JPMS</name>
+    <url>https://github.com/IKE-Network/ike-docs</url>
+    <description>
+        AsciidoctorJ 4's interface (org.asciidoctor:asciidoctorj-api, the IKE build of upstream's head), unchanged,
+        with a module descriptor added, as the dev.ikm.jpms jars add one to a library that has none. Upstream's jar is
+        an automatic module, and an automatic module reads every module of its layer and the layers below; in Komet's
+        plugin layer that made the whole layer fail, because some modules are in both the boot image and plugins/
+        (IKE-Network/ike-issues#1439). The descriptor names the module as upstream's jar names itself,
+        org.asciidoctor.asciidoctorj.api. Komet stages this jar; the doc build's Maven tools keep upstream's.
+    </description>
+
+    <properties>
+        <!-- The descriptor is compiled for Java 21, as semantic-linebreak-asciidoctor, which requires this module.
+             Upstream's classes stay as they were built: for Java 11. -->
+        <java.version>21</java.version>
+        <!-- The classes are upstream's, which this module's build does not test: coverage of them says nothing. -->
+        <ike.skip.jacoco>true</ike.skip.jacoco>
+    </properties>
+
+    <dependencies>
+        <!-- The jar wrapped: unpacked into target/classes below. Optional, so it is not passed on, since its
+             classes are this jar's; at run time, so it stays off the path the descriptor is compiled on, where it
+             would be a second module of the same name. It is named, so the SBOM lists what this jar carries. -->
+        <dependency>
+            <groupId>org.asciidoctor</groupId>
+            <artifactId>asciidoctorj-api</artifactId>
+            <scope>runtime</scope>
+            <optional>true</optional>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- Upstream's classes, before src/main/java/module-info.java is compiled beside them: javac checks
+                 the packages the descriptor exports against the classes it finds in its output directory.
+                 Upstream's manifest is left out, so the jar plugin writes this jar's own. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>unpack-asciidoctorj-api</id>
+                        <phase>generate-resources</phase>
+                        <goals><goal>unpack-dependencies</goal></goals>
+                        <configuration>
+                            <includeArtifactIds>asciidoctorj-api</includeArtifactIds>
+                            <excludes>META-INF/MANIFEST.MF</excludes>
+                            <outputDirectory>${project.build.outputDirectory}</outputDirectory>
+                            <overWriteReleases>true</overWriteReleases>
+                            <overWriteSnapshots>true</overWriteSnapshots>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+        <pluginManagement>
+            <plugins>
+                <!-- Only the descriptor is compiled. No annotation processing: upstream's package-info classes
+                     carry OSGi bundle annotations, which the processor ike-docs gives every module cannot read. -->
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <configuration>
+                        <proc>none</proc>
+                    </configuration>
+                </plugin>
+                <!-- javadoc reads the descriptor with upstream's classes beside it, as javac finds them: the javadoc
+                     plugin patches its source path into the module, so that path names target/classes too; without
+                     them every package the descriptor exports "does not exist". No enable-preview: the module is
+                     Java 21, as in semantic-linebreak-core. -->
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-javadoc-plugin</artifactId>
+                    <configuration>
+                        <sourcepath>${project.build.sourceDirectory}${path.separator}${project.build.outputDirectory}</sourcepath>
+                        <additionalOptions combine.self="override"/>
+                    </configuration>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+</project>

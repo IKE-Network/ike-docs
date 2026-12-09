@@ -2,6 +2,7 @@ package network.ike.tools.linebreak;
 
 import network.ike.docs.linebreak.DocumentForm;
 import network.ike.docs.linebreak.ProseAuthority;
+import network.ike.docs.linebreak.asciidoctor.AsciidoctorProse;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
