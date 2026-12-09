@@ -79,7 +79,7 @@
         <dependency>
             <groupId>network.ike.docs</groupId>
             <artifactId>semantic-linebreak-core</artifactId>
-            <version>153</version>
+            <version>${project.version}</version>
         </dependency>
 
         <!-- Asciidoctor as the authority on what is prose and on what a reader
@@ -88,7 +88,7 @@
         <dependency>
             <groupId>network.ike.docs</groupId>
             <artifactId>semantic-linebreak-asciidoctor</artifactId>
-            <version>153</version>
+            <version>${project.version}</version>
         </dependency>
 
         <!-- IKE Build Standards — Claude instruction files.

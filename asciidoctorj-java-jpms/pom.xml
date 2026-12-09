@@ -45,7 +45,7 @@
         <dependency>
             <groupId>network.ike.docs</groupId>
             <artifactId>asciidoctorj-api-jpms</artifactId>
-            <version>153</version>
+            <version>${project.version}</version>
         </dependency>
 
         <!-- The jar wrapped: unpacked into target/classes below, as in asciidoctorj-api-jpms: optional and at run
