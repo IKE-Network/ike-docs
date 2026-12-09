@@ -1,0 +1,772 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="stylesheet" href="jacoco-resources/ike-theme.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DocDiffMojo.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><a href="../index.html" style="font-weight:bold;margin-right:8px">← Project Site</a> | <span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">IKE Doc Maven Plugin</a> &gt; <a href="index.source.html" class="el_package">network.ike.docs.plugin</a> &gt; <span class="el_source">DocDiffMojo.java</span></div><h1>DocDiffMojo.java</h1><pre class="source lang-java linenums">package network.ike.docs.plugin;
+
+import network.ike.docs.koncept.GraphvizBlockProcessor;
+import network.ike.docs.koncept.IkeSourceHighlighter;
+import network.ike.docs.koncept.KonceptInlineMacro;
+import network.ike.docs.koncept.PlantUmlBlockProcessor;
+import network.ike.docs.plugin.diff.AdocDiffMarker;
+import network.ike.docs.plugin.diff.ChangeManifest;
+import network.ike.docs.plugin.diff.ChangeStatus;
+import network.ike.docs.plugin.diff.GitSource;
+import network.ike.docs.plugin.diff.PacketAssembler;
+import network.ike.docs.plugin.diff.RegistryDelta;
+import network.ike.docs.plugin.diff.RegistryIndex;
+import network.ike.docs.plugin.diff.StampRegistry;
+import org.apache.maven.api.plugin.MojoException;
+import org.apache.maven.api.plugin.annotations.Mojo;
+import org.apache.maven.api.plugin.annotations.Parameter;
+import org.asciidoctor.Asciidoctor;
+import org.asciidoctor.Attributes;
+import org.asciidoctor.AttributesBuilder;
+import org.asciidoctor.Options;
+import org.asciidoctor.SafeMode;
+
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Generate and render a doc-diff &lt;em&gt;review packet&lt;/em&gt;: every changed
+ * AsciiDoc fragment between two refs (or a ref and the working tree),
+ * marked inline with {@code [.diff-ins]}/{@code [.diff-del]} roles and
+ * composed into a book with a cover summary, Record of Changes, Change
+ * Glossary, Change Index, registry delta, and assembly scaffolding
+ * diffs (ike-issues#648, #649, #650; design note
+ * {@code dev-doc-diff-pipeline} in ike-lab-documents).
+ *
+ * &lt;p&gt;The goal works at the Maven subproject level and adapts to the
+ * module it runs in:
+ *
+ * &lt;ul&gt;
+ *   &lt;li&gt;&lt;b&gt;Topics-library module&lt;/b&gt; (its source root holds a
+ *       {@code topics/} directory of fragments): the corpus packet —
+ *       every changed fragment, the full registry delta including each
+ *       assembly's membership changes, and the module's own
+ *       scaffolding. The registry on each side is generated from the
+ *       {@code :topic-*:} headers as they stand on that side, exactly
+ *       as {@code idoc:topic-registry} would; no hand-kept registry
+ *       file is read.&lt;/li&gt;
+ *   &lt;li&gt;&lt;b&gt;Assembly module&lt;/b&gt;: the packet is the &lt;em&gt;projection&lt;/em&gt;
+ *       of the corpus diff onto this assembly — changed topics
+ *       intersected with the topics the assembly's {@code include::}
+ *       lines name (assembly id defaults to the artifactId, which by
+ *       convention is the module directory), plus the module's own
+ *       master-file scaffolding diff and a membership delta for just
+ *       this assembly. Topics deleted in range are reported by the
+ *       membership delta rather than projected.&lt;/li&gt;
+ *   &lt;li&gt;&lt;b&gt;Other modules&lt;/b&gt;: no source directory → skipped silently;
+ *       no changes → skipped with a note. Invoking the goal from the
+ *       aggregator therefore produces a packet for every subproject
+ *       able to generate one.&lt;/li&gt;
+ * &lt;/ul&gt;
+ *
+ * &lt;p&gt;Typical invocations:
+ *
+ * &lt;pre&gt;
+ *   mvn idoc:diff                                  # HEAD vs working tree
+ *   mvn idoc:diff -Dike.diff.from=v1.2.3           # tag vs working tree
+ *   mvn idoc:diff -Dike.diff.from=A -Dike.diff.to=B  # any two commits
+ * &lt;/pre&gt;
+ *
+ * &lt;p&gt;Change entities come from {@code changes.yaml} — looked up first
+ * beside the module pom, then at the repository work-tree root. For
+ * commit-to-commit comparisons without one, they are derived by
+ * grouping the range's commits on their {@code Refs:}/{@code Fixes:}
+ * trailers (ike-issues#652); a working-tree comparison without one gets
+ * a single synthetic &quot;uncommitted changes&quot; entity.
+ *
+ * &lt;p&gt;Both sides' content always renders through the &lt;em&gt;current&lt;/em&gt;
+ * toolchain — the diff is of knowledge, never of the renderer. Deleted
+ * fragments are listed on the cover and in the registry delta rather
+ * than rendered struck-through (v1 decision per #649). Diagrams render
+ * through the pipeline's Kroki recipe; a changed diagram carries its
+ * source delta and the previous rendering. Files a marked topic pulls
+ * in by relative {@code include::} — diagram sources, shared snippets —
+ * are staged beside it under the same flat naming and the include
+ * re-pointed, so an include that resolves from the source tree
+ * resolves from the packet too (ike-issues#1096).
+ *
+ * &lt;p&gt;Outputs under {@code target/doc-diff/}: {@code asciidoc/} (the
+ * generated packet sources), {@code html/}, {@code pdf-html/} (the print
+ * HTML) and {@code pdf/}, which Prince prints from the print HTML with
+ * {@code ike-print.css}, the stylesheet that styles the diff roles
+ * (IKE-Network/ike-issues#1442). Skip rendering with
+ * {@code -Dike.diff.render=false}.
+ *
+ * @see &lt;a href=&quot;https://github.com/IKE-Network/ike-issues/issues/648&quot;&gt;ike-issues#648&lt;/a&gt;
+ */
+@Mojo(name = &quot;diff&quot;)
+<span class="nc" id="L111">public class DocDiffMojo implements org.apache.maven.api.plugin.Mojo {</span>
+
+
+    @org.apache.maven.api.di.Inject
+    private org.apache.maven.api.plugin.Log log;
+
+    /**
+     * Access the Maven logger.
+     *
+     * @return the logger
+     */
+<span class="nc" id="L122">    protected org.apache.maven.api.plugin.Log getLog() { return log; }</span>
+
+    /** The from side: any committish. */
+    @Parameter(property = &quot;ike.diff.from&quot;, defaultValue = &quot;HEAD&quot;)
+    String from;
+
+    /** The to side: any committish, or {@code WORKTREE} for the working tree. */
+    @Parameter(property = &quot;ike.diff.to&quot;, defaultValue = GitSource.WORKTREE)
+    String to;
+
+    /** The module's AsciiDoc source root. */
+    @Parameter(property = &quot;ike.diff.sourceDirectory&quot;,
+               defaultValue = &quot;${project.basedir}/src/docs/asciidoc&quot;)
+    File sourceDirectory;
+
+    /**
+     * Assembly id used for projection when this module is an assembly;
+     * by IKE naming convention this is the artifactId.
+     */
+    @Parameter(property = &quot;ike.diff.assemblyId&quot;, defaultValue = &quot;${project.artifactId}&quot;)
+    String assemblyId;
+
+    /**
+     * Optional comma-separated topic filter for a tighter packet —
+     * topic ids (resolved through the registry) or path suffixes. When
+     * set, only matching topics are marked; scaffolding and membership
+     * sections are unaffected. Meant for share-scoped excerpts; for a
+     * scope you reuse, register a small assembly instead and let the
+     * projection do this permanently.
+     */
+    @Parameter(property = &quot;ike.diff.topics&quot;)
+    String topics;
+
+    /** Authored change manifest; optional (see class javadoc). */
+    @Parameter(property = &quot;ike.diff.changesFile&quot;,
+               defaultValue = &quot;${project.basedir}/changes.yaml&quot;)
+    File changesFile;
+
+    /** Output root for generated sources and renders. */
+    @Parameter(property = &quot;ike.diff.outputDirectory&quot;,
+               defaultValue = &quot;${project.build.directory}/doc-diff&quot;)
+    File outputDirectory;
+
+    /**
+     * Print stylesheet for the PDF, which styles the diff roles. By default
+     * the one a pipeline build unpacks from ike-doc-resources; when it is not
+     * there, the copy on the plugin's classpath.
+     */
+    @Parameter(property = &quot;ike.diff.printStylesheet&quot;,
+               defaultValue = &quot;${project.build.directory}/ike-doc-resources/theme/ike-print.css&quot;)
+    File printStylesheet;
+
+    /**
+     * Fonts the print stylesheet names, copied beside the print HTML when
+     * the folder is there; otherwise Prince uses its own fonts.
+     */
+    @Parameter(property = &quot;ike.diff.fontsDir&quot;,
+               defaultValue = &quot;${project.build.directory}/fonts&quot;)
+    File fontsDir;
+
+    /** The Prince program that prints the PDF. */
+    @Parameter(property = &quot;ike.diff.prince&quot;, defaultValue = &quot;prince&quot;)
+    String princeExecutable;
+
+    /** Render HTML and PDF after generating sources. */
+    @Parameter(property = &quot;ike.diff.render&quot;, defaultValue = &quot;true&quot;)
+    boolean render;
+
+    /**
+     * Kroki diagram server URL — same property the pipeline render
+     * uses, so one override controls both goals.
+     */
+    @Parameter(property = &quot;ike.asciidoc.diagramServerUrl&quot;,
+               defaultValue = &quot;https://kroki.komet.sh&quot;)
+    String diagramServerUrl;
+
+    /** Title of the generated packet document. */
+    @Parameter(property = &quot;ike.diff.title&quot;,
+               defaultValue = &quot;Documentation Review Packet&quot;)
+    String title;
+
+    /**
+     * Stamp each change boundary with its provenance coordinate as a
+     * reusable endnote (ike-issues#656); auto-suppressed when the whole
+     * packet carries a single stamp, which is then stated on the cover.
+     */
+    @Parameter(property = &quot;ike.diff.stamps&quot;, defaultValue = &quot;true&quot;)
+    boolean stamps;
+
+    @Override
+    public void execute() throws MojoException {
+<span class="nc bnc" id="L213" title="All 4 branches missed.">        if (sourceDirectory == null || !sourceDirectory.isDirectory()) {</span>
+<span class="nc" id="L214">            getLog().info(&quot;idoc:diff: no src/docs/asciidoc in this module — skipping&quot;);</span>
+<span class="nc" id="L215">            return;</span>
+        }
+<span class="nc" id="L217">        try (GitSource git = GitSource.open(sourceDirectory.toPath().getParent())) {</span>
+<span class="nc" id="L218">            Path workTree = git.workTree();</span>
+<span class="nc" id="L219">            Path srcAbs = sourceDirectory.toPath().toAbsolutePath().normalize();</span>
+<span class="nc bnc" id="L220" title="All 2 branches missed.">            if (!srcAbs.startsWith(workTree)) {</span>
+<span class="nc" id="L221">                throw new MojoException(&quot;sourceDirectory is outside the git work tree: &quot; + srcAbs);</span>
+            }
+<span class="nc" id="L223">            String srcRel = workTree.relativize(srcAbs).toString().replace(File.separatorChar, '/');</span>
+
+<span class="nc bnc" id="L225" title="All 2 branches missed.">            boolean corpus = !git.listFiles(to, srcRel + &quot;/topics&quot;, &quot;.adoc&quot;).isEmpty();</span>
+<span class="nc bnc" id="L226" title="All 2 branches missed.">            String registryRoot = corpus ? srcRel : RegistryIndex.findRoot(git, to);</span>
+<span class="nc" id="L227">            RegistryIndex toIndex = RegistryIndex.load(git, to, registryRoot);</span>
+
+<span class="nc" id="L229">            List&lt;GitSource.Change&gt; own = git.changes(from, to, srcRel + &quot;/&quot;, &quot;.adoc&quot;);</span>
+<span class="nc bnc" id="L230" title="All 4 branches missed.">            String topicsPrefix = (corpus ? srcRel : registryRoot) == null</span>
+<span class="nc" id="L231">                    ? srcRel + &quot;/topics/&quot;</span>
+<span class="nc bnc" id="L232" title="All 2 branches missed.">                    : (corpus ? srcRel : registryRoot) + &quot;/topics/&quot;;</span>
+
+            List&lt;GitSource.Change&gt; markCandidates;
+            List&lt;GitSource.Change&gt; scaffoldCandidates;
+<span class="nc" id="L236">            String membershipDelta = null;</span>
+<span class="nc" id="L237">            String packetTitle = title;</span>
+
+<span class="nc bnc" id="L239" title="All 2 branches missed.">            if (corpus) {</span>
+<span class="nc" id="L240">                markCandidates = own.stream()</span>
+<span class="nc" id="L241">                        .filter(c -&gt; c.displayPath().startsWith(topicsPrefix)).toList();</span>
+<span class="nc" id="L242">                scaffoldCandidates = own.stream()</span>
+<span class="nc bnc" id="L243" title="All 2 branches missed.">                        .filter(c -&gt; !c.displayPath().startsWith(topicsPrefix)).toList();</span>
+<span class="nc bnc" id="L244" title="All 2 branches missed.">            } else if (registryRoot != null) {</span>
+<span class="nc" id="L245">                List&lt;String&gt; refs = toIndex.assemblyRefs(assemblyId);</span>
+<span class="nc bnc" id="L246" title="All 2 branches missed.">                if (refs == null) {</span>
+<span class="nc" id="L247">                    getLog().warn(&quot;idoc:diff: assembly '&quot; + assemblyId</span>
+                            + &quot;' includes no topic from &quot; + registryRoot
+                            + &quot; — scaffolding-only packet&quot;);
+<span class="nc" id="L250">                    markCandidates = List.of();</span>
+                } else {
+<span class="nc" id="L252">                    Set&lt;String&gt; included = new LinkedHashSet&lt;&gt;();</span>
+<span class="nc bnc" id="L253" title="All 2 branches missed.">                    for (String ref : refs) {</span>
+<span class="nc" id="L254">                        String file = toIndex.topicFile(ref);</span>
+<span class="nc bnc" id="L255" title="All 2 branches missed.">                        if (file != null) {</span>
+<span class="nc" id="L256">                            included.add(registryRoot + &quot;/&quot; + file);</span>
+                        }
+<span class="nc" id="L258">                    }</span>
+<span class="nc" id="L259">                    markCandidates = git.changes(from, to, topicsPrefix, &quot;.adoc&quot;).stream()</span>
+<span class="nc bnc" id="L260" title="All 2 branches missed.">                            .filter(c -&gt; c.status() != ChangeStatus.DELETED)</span>
+<span class="nc" id="L261">                            .filter(c -&gt; included.contains(c.displayPath()))</span>
+<span class="nc" id="L262">                            .toList();</span>
+<span class="nc" id="L263">                    membershipDelta = RegistryIndex.membershipDelta(</span>
+<span class="nc" id="L264">                            RegistryIndex.load(git, from, registryRoot), toIndex,</span>
+                            from, to, assemblyId);
+<span class="nc" id="L266">                    packetTitle = title + &quot; — &quot; + assemblyId;</span>
+                }
+<span class="nc" id="L268">                scaffoldCandidates = own;</span>
+<span class="nc" id="L269">            } else {</span>
+<span class="nc" id="L270">                markCandidates = own.stream()</span>
+<span class="nc" id="L271">                        .filter(c -&gt; c.displayPath().startsWith(topicsPrefix)).toList();</span>
+<span class="nc" id="L272">                scaffoldCandidates = own.stream()</span>
+<span class="nc bnc" id="L273" title="All 2 branches missed.">                        .filter(c -&gt; !c.displayPath().startsWith(topicsPrefix)).toList();</span>
+            }
+
+<span class="nc bnc" id="L276" title="All 4 branches missed.">            if (topics != null &amp;&amp; !topics.isBlank()) {</span>
+<span class="nc" id="L277">                Set&lt;String&gt; wanted = new LinkedHashSet&lt;&gt;();</span>
+<span class="nc bnc" id="L278" title="All 2 branches missed.">                for (String token : topics.split(&quot;,&quot;)) {</span>
+<span class="nc" id="L279">                    String t = token.strip();</span>
+<span class="nc" id="L280">                    String file = toIndex.topicFile(t);</span>
+<span class="nc bnc" id="L281" title="All 2 branches missed.">                    wanted.add(file != null ? registryRoot + &quot;/&quot; + file : t);</span>
+                }
+<span class="nc" id="L283">                markCandidates = markCandidates.stream()</span>
+<span class="nc" id="L284">                        .filter(c -&gt; wanted.stream().anyMatch(</span>
+<span class="nc bnc" id="L285" title="All 4 branches missed.">                                w -&gt; c.displayPath().equals(w) || c.displayPath().endsWith(w)))</span>
+<span class="nc" id="L286">                        .toList();</span>
+<span class="nc" id="L287">                getLog().info(&quot;idoc:diff topic filter active: &quot; + markCandidates.size()</span>
+                        + &quot; of the changed topics match &quot; + topics);
+            }
+
+<span class="nc" id="L291">            Path diffDir = outputDirectory.toPath().resolve(&quot;asciidoc/_diff&quot;);</span>
+<span class="nc" id="L292">            Files.createDirectories(diffDir);</span>
+
+<span class="nc" id="L294">            ChangeManifest manifest = resolveManifest(git, markCandidates, own);</span>
+
+            // Stamp registry (#656): one stamp per range commit plus one
+            // for uncommitted content; suppressed when only one exists.
+<span class="nc bnc" id="L298" title="All 2 branches missed.">            String stampToEnd = GitSource.WORKTREE.equals(to) ? &quot;HEAD&quot; : to;</span>
+<span class="nc" id="L299">            List&lt;GitSource.CommitMeta&gt; rangeCommits = git.commitsBetween(from, stampToEnd);</span>
+<span class="nc" id="L300">            Set&lt;String&gt; rangeIds = new LinkedHashSet&lt;&gt;();</span>
+<span class="nc" id="L301">            rangeCommits.forEach(c -&gt; rangeIds.add(c.id()));</span>
+<span class="nc bnc" id="L302" title="All 2 branches missed.">            boolean hasUncommitted = GitSource.WORKTREE.equals(to)</span>
+<span class="nc bnc" id="L303" title="All 2 branches missed.">                    &amp;&amp; !git.changes(&quot;HEAD&quot;, GitSource.WORKTREE, &quot;&quot;, &quot;.adoc&quot;).isEmpty();</span>
+<span class="nc" id="L304">            StampRegistry stampRegistry = new StampRegistry(rangeCommits, git.branch(),</span>
+<span class="nc" id="L305">                    git.userName(), java.time.LocalDate.now().toString(),</span>
+<span class="nc bnc" id="L306" title="All 2 branches missed.">                    from + &quot;..&quot; + (GitSource.WORKTREE.equals(to) ? &quot;worktree&quot; : to));</span>
+<span class="nc bnc" id="L307" title="All 4 branches missed.">            boolean stampsOn = stamps &amp;&amp; stampRegistry.multipleStampsPossible(hasUncommitted);</span>
+<span class="nc" id="L308">            List&lt;PacketAssembler.TopicEntry&gt; topics = new ArrayList&lt;&gt;();</span>
+<span class="nc" id="L309">            List&lt;String&gt; deleted = new ArrayList&lt;&gt;();</span>
+<span class="nc" id="L310">            List&lt;PacketAssembler.ScaffoldEntry&gt; scaffolds = new ArrayList&lt;&gt;();</span>
+<span class="nc" id="L311">            List&lt;List&lt;String&gt;&gt; anchorsByChange = new ArrayList&lt;&gt;();</span>
+<span class="nc" id="L312">            manifest.changes().forEach(c -&gt; anchorsByChange.add(new ArrayList&lt;&gt;()));</span>
+
+            // Include staging (#1096): a marked topic's include of another
+            // marked topic resolves to that topic's marked copy; anything
+            // else is staged once, on first sight, from the to side.
+<span class="nc" id="L317">            Set&lt;String&gt; markedPaths = new LinkedHashSet&lt;&gt;();</span>
+<span class="nc" id="L318">            markCandidates.stream()</span>
+<span class="nc bnc" id="L319" title="All 2 branches missed.">                    .filter(c -&gt; c.status() != ChangeStatus.DELETED)</span>
+<span class="nc" id="L320">                    .forEach(c -&gt; markedPaths.add(c.newPath()));</span>
+<span class="nc" id="L321">            Map&lt;String, String&gt; stagedIncludes = new LinkedHashMap&lt;&gt;();</span>
+
+<span class="nc bnc" id="L323" title="All 2 branches missed.">            for (GitSource.Change c : markCandidates) {</span>
+<span class="nc bnc" id="L324" title="All 2 branches missed.">                if (c.status() == ChangeStatus.DELETED) {</span>
+<span class="nc" id="L325">                    deleted.add(c.displayPath());</span>
+<span class="nc" id="L326">                    continue;</span>
+                }
+<span class="nc" id="L328">                List&lt;String&gt; newLines = lines(git.read(to, c.newPath()));</span>
+<span class="nc bnc" id="L329" title="All 2 branches missed.">                List&lt;String&gt; oldLines = c.status() == ChangeStatus.ADDED</span>
+<span class="nc" id="L330">                        ? List.of() : lines(git.read(from, c.oldPath()));</span>
+<span class="nc" id="L331">                AdocDiffMarker.StampSource stampSource = null;</span>
+<span class="nc" id="L332">                String addedStampRef = null;</span>
+<span class="nc bnc" id="L333" title="All 2 branches missed.">                if (stampsOn) {</span>
+<span class="nc" id="L334">                    String domain = domainOf(c.displayPath(), topicsPrefix);</span>
+<span class="nc" id="L335">                    List&lt;String&gt; lineIds = git.blameInRange(to, c.newPath(), rangeIds);</span>
+                    // blameInRange speaks precisely: a commit id, UNCOMMITTED,
+                    // or null (out of range / indexing gap) — null falls to the
+                    // coarse range stamp, never to uncommitted.
+<span class="nc" id="L339">                    boolean rangeEmpty = rangeCommits.isEmpty();</span>
+<span class="nc" id="L340">                    stampSource = new AdocDiffMarker.StampSource() {</span>
+                        @Override
+                        public String activeRef(int newLineIndex) {
+<span class="nc bnc" id="L343" title="All 4 branches missed.">                            String id = newLineIndex &gt;= 0 &amp;&amp; newLineIndex &lt; lineIds.size()</span>
+<span class="nc" id="L344">                                    ? lineIds.get(newLineIndex) : null;</span>
+<span class="nc" id="L345">                            return stampRegistry.footnote(id,</span>
+                                    StampRegistry.Status.ACTIVE, domain);
+                        }
+
+                        @Override
+                        public String inactiveRef() {
+                            // A pure deletion is attributable only coarsely:
+                            // to the range when one exists, else to the
+                            // working tree.
+<span class="nc" id="L354">                            return stampRegistry.footnote(</span>
+<span class="nc bnc" id="L355" title="All 2 branches missed.">                                    rangeEmpty ? GitSource.UNCOMMITTED : null,</span>
+                                    StampRegistry.Status.INACTIVE, domain);
+                        }
+                    };
+<span class="nc bnc" id="L359" title="All 2 branches missed.">                    if (c.status() == ChangeStatus.ADDED) {</span>
+<span class="nc" id="L360">                        addedStampRef = stampRegistry.footnote(</span>
+<span class="nc bnc" id="L361" title="All 2 branches missed.">                                lineIds.isEmpty() ? null : lineIds.get(0),</span>
+                                StampRegistry.Status.ACTIVE, domain);
+                    }
+                }
+<span class="nc bnc" id="L365" title="All 2 branches missed.">                AdocDiffMarker.MarkResult result = c.status() == ChangeStatus.ADDED</span>
+<span class="nc" id="L366">                        ? AdocDiffMarker.markAdded(newLines, from, addedStampRef)</span>
+<span class="nc" id="L367">                        : AdocDiffMarker.mark(oldLines, newLines, stampSource);</span>
+<span class="nc" id="L368">                String outName = stagedName(c.displayPath(), topicsPrefix);</span>
+<span class="nc" id="L369">                List&lt;String&gt; owners = ownerTitles(manifest, c.displayPath(), anchorsByChange, result);</span>
+<span class="nc" id="L370">                List&lt;String&gt; marked = PacketAssembler.injectChangeTerms(result.lines(), owners);</span>
+<span class="nc bnc" id="L371" title="All 2 branches missed.">                if (!oldLines.isEmpty()) {</span>
+<span class="nc" id="L372">                    marked = AdocDiffMarker.withDiagramHistory(oldLines, marked);</span>
+                }
+<span class="nc" id="L374">                marked = stageIncludes(git, marked, c.newPath(), topicsPrefix,</span>
+                        markedPaths, stagedIncludes, diffDir);
+<span class="nc" id="L376">                Files.writeString(diffDir.resolve(outName),</span>
+<span class="nc" id="L377">                        String.join(&quot;\n&quot;, marked) + &quot;\n&quot;, StandardCharsets.UTF_8);</span>
+<span class="nc" id="L378">                topics.add(new PacketAssembler.TopicEntry(c, outName, result));</span>
+<span class="nc" id="L379">                getLog().info(&quot;idoc:diff marked &quot; + c.displayPath() + &quot; (+&quot; + result.insWords()</span>
+<span class="nc" id="L380">                        + &quot;/-&quot; + result.delWords() + &quot;, &quot; + result.notes().size() + &quot; notes)&quot;);</span>
+<span class="nc" id="L381">            }</span>
+
+<span class="nc bnc" id="L383" title="All 2 branches missed.">            for (GitSource.Change c : scaffoldCandidates) {</span>
+<span class="nc bnc" id="L384" title="All 2 branches missed.">                if (c.status() == ChangeStatus.DELETED) {</span>
+<span class="nc" id="L385">                    deleted.add(c.displayPath());</span>
+<span class="nc" id="L386">                    continue;</span>
+                }
+<span class="nc bnc" id="L388" title="All 2 branches missed.">                List&lt;String&gt; oldLines = c.oldPath() == null</span>
+<span class="nc" id="L389">                        ? List.of() : lines(git.read(from, c.oldPath()));</span>
+<span class="nc" id="L390">                scaffolds.add(new PacketAssembler.ScaffoldEntry(c.displayPath(),</span>
+<span class="nc" id="L391">                        PacketAssembler.unifiedDiff(c.displayPath(), oldLines,</span>
+<span class="nc" id="L392">                                lines(git.read(to, c.newPath())))));</span>
+<span class="nc" id="L393">            }</span>
+
+            boolean hasRegistry;
+<span class="nc bnc" id="L396" title="All 2 branches missed.">            if (corpus) {</span>
+<span class="nc" id="L397">                hasRegistry = writeRegistryDelta(git, srcRel, toIndex, diffDir);</span>
+<span class="nc bnc" id="L398" title="All 4 branches missed.">            } else if (membershipDelta != null &amp;&amp; !membershipDelta.isEmpty()) {</span>
+<span class="nc" id="L399">                Files.writeString(diffDir.resolve(&quot;registry-delta.adoc&quot;),</span>
+                        membershipDelta, StandardCharsets.UTF_8);
+<span class="nc" id="L401">                hasRegistry = true;</span>
+            } else {
+<span class="nc" id="L403">                hasRegistry = false;</span>
+            }
+
+<span class="nc bnc" id="L406" title="All 8 branches missed.">            if (topics.isEmpty() &amp;&amp; deleted.isEmpty() &amp;&amp; scaffolds.isEmpty() &amp;&amp; !hasRegistry) {</span>
+<span class="nc" id="L407">                getLog().info(&quot;idoc:diff: no documentation changes between &quot; + from + &quot; and &quot;</span>
+<span class="nc bnc" id="L408" title="All 2 branches missed.">                        + (GitSource.WORKTREE.equals(to) ? &quot;the working tree&quot; : to)</span>
+                        + &quot; for this module — skipping packet&quot;);
+<span class="nc" id="L410">                return;</span>
+            }
+
+<span class="nc bnc" id="L413" title="All 4 branches missed.">            String singleStampLine = (stamps &amp;&amp; !stampsOn)</span>
+<span class="nc" id="L414">                    ? stampRegistry.singleStampLine(&quot;(packet)&quot;) : null;</span>
+<span class="nc" id="L415">            String master = PacketAssembler.masterDoc(packetTitle, from,</span>
+<span class="nc bnc" id="L416" title="All 2 branches missed.">                    GitSource.WORKTREE.equals(to) ? &quot;working tree&quot; : to,</span>
+                    topics, deleted, manifest, anchorsByChange, hasRegistry, scaffolds,
+<span class="nc" id="L418">                    singleStampLine, stampRegistry.usedStamps());</span>
+<span class="nc" id="L419">            Path masterFile = outputDirectory.toPath().resolve(&quot;asciidoc/review-packet.adoc&quot;);</span>
+<span class="nc" id="L420">            Files.writeString(masterFile, master, StandardCharsets.UTF_8);</span>
+<span class="nc" id="L421">            getLog().info(&quot;idoc:diff packet: &quot; + topics.size() + &quot; marked topics, &quot;</span>
+<span class="nc" id="L422">                    + deleted.size() + &quot; deleted, &quot; + scaffolds.size()</span>
+<span class="nc" id="L423">                    + &quot; scaffolding diffs, &quot; + manifest.changes().size() + &quot; change entities&quot;</span>
+<span class="nc bnc" id="L424" title="All 4 branches missed.">                    + (corpus ? &quot; [corpus]&quot; : membershipDelta != null</span>
+<span class="nc" id="L425">                            ? &quot; [assembly &quot; + assemblyId + &quot;]&quot; : &quot;&quot;));</span>
+
+<span class="nc bnc" id="L427" title="All 2 branches missed.">            if (render) {</span>
+<span class="nc" id="L428">                renderPacket(masterFile);</span>
+            }
+<span class="nc bnc" id="L430" title="All 2 branches missed.">        } catch (IOException e) {</span>
+<span class="nc" id="L431">            throw new MojoException(&quot;idoc:diff failed: &quot; + e.getMessage(), e);</span>
+<span class="nc" id="L432">        } catch (UncheckedIOException e) {</span>
+<span class="nc" id="L433">            throw new MojoException(&quot;idoc:diff failed: &quot; + e.getCause().getMessage(), e.getCause());</span>
+<span class="nc" id="L434">        }</span>
+<span class="nc" id="L435">    }</span>
+
+    /**
+     * The flat file name a repository path takes under {@code _diff/}:
+     * the path below the topics prefix with its separators folded to
+     * dashes — the same rule for a marked topic and for a file it
+     * includes, so an include of a marked topic lands on the marked
+     * copy. A path outside the topics tree folds its whole
+     * repository-relative form, which keeps it clear of topic names.
+     *
+     * @param path         the repository-relative path
+     * @param topicsPrefix the topics tree prefix
+     * @return the staged file name
+     */
+    private static String stagedName(String path, String topicsPrefix) {
+<span class="nc bnc" id="L450" title="All 2 branches missed.">        String rel = path.startsWith(topicsPrefix) ? path.substring(topicsPrefix.length()) : path;</span>
+<span class="nc" id="L451">        return rel.replace('/', '-');</span>
+    }
+
+    /**
+     * Re-point a staged fragment's relative includes at staged copies
+     * and write any copy not yet present (ike-issues#1096). Each target
+     * is read from the to side, staged under its
+     * {@link #stagedName flat name}, and scanned for includes of its
+     * own before it is written, so nested includes stage too. A target
+     * that is itself a marked topic is only re-pointed — its marked
+     * copy is the staged file. A target absent on the to side is
+     * reported and its include left as written, so the render names
+     * the source path the author will recognise.
+     *
+     * @param git            repository access
+     * @param lines          the fragment as it will be written
+     * @param sourcePath     the fragment's repository-relative path
+     * @param topicsPrefix   the topics tree prefix
+     * @param markedPaths    to-side paths of every marked topic
+     * @param staged         repository path → staged name of every
+     *                       include written so far (updated)
+     * @param diffDir        the staging directory
+     * @return the fragment with its includes re-pointed
+     * @throws IOException on repository access or write failure
+     */
+    private List&lt;String&gt; stageIncludes(GitSource git, List&lt;String&gt; lines, String sourcePath,
+                                       String topicsPrefix, Set&lt;String&gt; markedPaths,
+                                       Map&lt;String, String&gt; staged, Path diffDir)
+            throws IOException {
+<span class="nc" id="L480">        Map&lt;String, String&gt; pending = new LinkedHashMap&lt;&gt;();</span>
+<span class="nc" id="L481">        PacketAssembler.IncludeRewrite rewrite = PacketAssembler.rewriteIncludes(</span>
+                lines, sourcePath, path -&gt; {
+<span class="nc" id="L483">                    String name = stagedName(path, topicsPrefix);</span>
+<span class="nc bnc" id="L484" title="All 4 branches missed.">                    if (markedPaths.contains(path) || staged.containsKey(path)</span>
+<span class="nc bnc" id="L485" title="All 2 branches missed.">                            || pending.containsKey(path)) {</span>
+<span class="nc" id="L486">                        return name;</span>
+                    }
+                    String text;
+                    try {
+<span class="nc" id="L490">                        text = git.read(to, path);</span>
+<span class="nc" id="L491">                    } catch (IOException e) {</span>
+<span class="nc" id="L492">                        throw new UncheckedIOException(e);</span>
+<span class="nc" id="L493">                    }</span>
+<span class="nc bnc" id="L494" title="All 2 branches missed.">                    if (text == null) {</span>
+<span class="nc" id="L495">                        getLog().warn(&quot;idoc:diff: &quot; + sourcePath + &quot; includes &quot; + path</span>
+                                + &quot;, which is absent on the to side — include left as written&quot;);
+<span class="nc" id="L497">                        return null;</span>
+                    }
+<span class="nc" id="L499">                    pending.put(path, text);</span>
+<span class="nc" id="L500">                    return name;</span>
+                });
+<span class="nc bnc" id="L502" title="All 2 branches missed.">        for (Map.Entry&lt;String, String&gt; e : pending.entrySet()) {</span>
+<span class="nc" id="L503">            String path = e.getKey();</span>
+<span class="nc" id="L504">            String name = stagedName(path, topicsPrefix);</span>
+            // Registered before the recursive scan so an include cycle
+            // terminates.
+<span class="nc" id="L507">            staged.put(path, name);</span>
+<span class="nc" id="L508">            List&lt;String&gt; nested = stageIncludes(git, lines(e.getValue()), path, topicsPrefix,</span>
+                    markedPaths, staged, diffDir);
+<span class="nc" id="L510">            Files.writeString(diffDir.resolve(name), String.join(&quot;\n&quot;, nested),</span>
+                    StandardCharsets.UTF_8);
+<span class="nc" id="L512">            getLog().info(&quot;idoc:diff staged include &quot; + path + &quot; -&gt; _diff/&quot; + name);</span>
+<span class="nc" id="L513">        }</span>
+<span class="nc" id="L514">        return rewrite.lines();</span>
+    }
+
+    /**
+     * The topic's domain — the STAMP module analogue — from its path
+     * under the topics prefix.
+     *
+     * @param displayPath  the repository-relative topic path
+     * @param topicsPrefix the topics tree prefix
+     * @return the domain directory name, or {@code &quot;(doc)&quot;} when the
+     *         path has no domain segment
+     */
+    private static String domainOf(String displayPath, String topicsPrefix) {
+<span class="nc bnc" id="L527" title="All 2 branches missed.">        if (!displayPath.startsWith(topicsPrefix)) {</span>
+<span class="nc" id="L528">            return &quot;(doc)&quot;;</span>
+        }
+<span class="nc" id="L530">        String rest = displayPath.substring(topicsPrefix.length());</span>
+<span class="nc" id="L531">        int slash = rest.indexOf('/');</span>
+<span class="nc bnc" id="L532" title="All 2 branches missed.">        return slash &gt; 0 ? rest.substring(0, slash) : &quot;(doc)&quot;;</span>
+    }
+
+    private ChangeManifest resolveManifest(GitSource git, List&lt;GitSource.Change&gt; marked,
+                                           List&lt;GitSource.Change&gt; own) throws IOException {
+<span class="nc bnc" id="L537" title="All 4 branches missed.">        if (changesFile != null &amp;&amp; changesFile.isFile()) {</span>
+<span class="nc" id="L538">            return ChangeManifest.load(changesFile.toPath());</span>
+        }
+<span class="nc" id="L540">        Path repoManifest = git.workTree().resolve(&quot;changes.yaml&quot;);</span>
+<span class="nc bnc" id="L541" title="All 2 branches missed.">        if (Files.isRegularFile(repoManifest)) {</span>
+<span class="nc" id="L542">            return ChangeManifest.load(repoManifest);</span>
+        }
+<span class="nc bnc" id="L544" title="All 2 branches missed.">        if (!GitSource.WORKTREE.equals(to)) {</span>
+<span class="nc" id="L545">            return ChangeManifest.derive(git.commitsBetween(from, to));</span>
+        }
+        // Working-tree review without an authored manifest: derive entities
+        // from any committed part of the range (from..HEAD), then append one
+        // synthetic entity for the uncommitted remainder (HEAD..WORKTREE).
+<span class="nc" id="L550">        List&lt;GitSource.CommitMeta&gt; committed = git.commitsBetween(from, &quot;HEAD&quot;);</span>
+<span class="nc" id="L551">        Set&lt;String&gt; uncommitted = new LinkedHashSet&lt;&gt;();</span>
+<span class="nc" id="L552">        git.changes(&quot;HEAD&quot;, GitSource.WORKTREE, &quot;&quot;, &quot;.adoc&quot;)</span>
+<span class="nc" id="L553">                .forEach(c -&gt; uncommitted.add(c.displayPath()));</span>
+<span class="nc bnc" id="L554" title="All 4 branches missed.">        if (committed.isEmpty() &amp;&amp; uncommitted.isEmpty()) {</span>
+<span class="nc" id="L555">            Set&lt;String&gt; files = new LinkedHashSet&lt;&gt;();</span>
+<span class="nc" id="L556">            marked.forEach(c -&gt; files.add(c.displayPath()));</span>
+<span class="nc" id="L557">            own.forEach(c -&gt; files.add(c.displayPath()));</span>
+<span class="nc" id="L558">            uncommitted.addAll(files);</span>
+        }
+<span class="nc" id="L560">        Path yaml = Files.createTempFile(&quot;doc-diff-synthetic&quot;, &quot;.yaml&quot;);</span>
+        try {
+<span class="nc" id="L562">            StringBuilder sb = new StringBuilder(&quot;changes:\n&quot;);</span>
+<span class="nc bnc" id="L563" title="All 2 branches missed.">            if (!uncommitted.isEmpty()) {</span>
+<span class="nc" id="L564">                sb.append(&quot;  - id: chg-uncommitted\n&quot;)</span>
+<span class="nc" id="L565">                        .append(&quot;    title: \&quot;Uncommitted changes\&quot;\n&quot;)</span>
+<span class="nc" id="L566">                        .append(&quot;    description: &gt;\n&quot;)</span>
+<span class="nc" id="L567">                        .append(&quot;      Working-tree changes not yet committed on top of HEAD.\n&quot;)</span>
+<span class="nc" id="L568">                        .append(&quot;    files:\n&quot;);</span>
+<span class="nc" id="L569">                uncommitted.forEach(f -&gt; sb.append(&quot;      - &quot;).append(f).append('\n'));</span>
+            }
+<span class="nc" id="L571">            Files.writeString(yaml, sb.toString(), StandardCharsets.UTF_8);</span>
+<span class="nc" id="L572">            ChangeManifest synthetic = ChangeManifest.load(yaml);</span>
+<span class="nc bnc" id="L573" title="All 2 branches missed.">            if (committed.isEmpty()) {</span>
+<span class="nc" id="L574">                return synthetic;</span>
+            }
+<span class="nc" id="L576">            List&lt;ChangeManifest.ChangeEntity&gt; merged =</span>
+<span class="nc" id="L577">                    new ArrayList&lt;&gt;(ChangeManifest.derive(committed).changes());</span>
+<span class="nc" id="L578">            merged.addAll(synthetic.changes());</span>
+<span class="nc" id="L579">            return ChangeManifest.of(merged);</span>
+        } finally {
+<span class="nc" id="L581">            Files.deleteIfExists(yaml);</span>
+        }
+    }
+
+    private List&lt;String&gt; ownerTitles(ChangeManifest manifest, String path,
+                                     List&lt;List&lt;String&gt;&gt; anchorsByChange,
+                                     AdocDiffMarker.MarkResult result) {
+<span class="nc" id="L588">        List&lt;String&gt; owners = new ArrayList&lt;&gt;();</span>
+<span class="nc" id="L589">        String anchor = PacketAssembler.anchorOf(result.lines());</span>
+<span class="nc" id="L590">        List&lt;ChangeManifest.ChangeEntity&gt; changes = manifest.changes();</span>
+<span class="nc bnc" id="L591" title="All 2 branches missed.">        for (int i = 0; i &lt; changes.size(); i++) {</span>
+<span class="nc bnc" id="L592" title="All 2 branches missed.">            if (changes.get(i).files().contains(path)) {</span>
+<span class="nc" id="L593">                owners.add(changes.get(i).title());</span>
+<span class="nc bnc" id="L594" title="All 2 branches missed.">                if (anchor != null) {</span>
+<span class="nc" id="L595">                    anchorsByChange.get(i).add(anchor);</span>
+                }
+            }
+        }
+<span class="nc" id="L599">        return owners;</span>
+    }
+
+    private boolean writeRegistryDelta(GitSource git, String srcRel, RegistryIndex toIndex,
+                                       Path diffDir) throws IOException {
+<span class="nc" id="L604">        String delta = new RegistryDelta(from, to)</span>
+<span class="nc" id="L605">                .render(RegistryIndex.load(git, from, srcRel), toIndex);</span>
+<span class="nc bnc" id="L606" title="All 2 branches missed.">        if (delta.isEmpty()) {</span>
+<span class="nc" id="L607">            return false;</span>
+        }
+<span class="nc" id="L609">        Files.writeString(diffDir.resolve(&quot;registry-delta.adoc&quot;), delta, StandardCharsets.UTF_8);</span>
+<span class="nc" id="L610">        return true;</span>
+    }
+
+    private void renderPacket(Path masterFile) {
+<span class="nc" id="L614">        try (Asciidoctor asciidoctor = Asciidoctor.Factory.create()) {</span>
+<span class="nc" id="L615">            asciidoctor.registerLogHandler(new AsciidocMojo.MavenLogHandler(getLog()));</span>
+<span class="nc" id="L616">            asciidoctor.getExtensionRegistry().inlineMacro(KonceptInlineMacro.class);</span>
+<span class="nc" id="L617">            asciidoctor.getExtensionRegistry()</span>
+<span class="nc" id="L618">                    .block(PlantUmlBlockProcessor.class)</span>
+<span class="nc" id="L619">                    .block(GraphvizBlockProcessor.class);</span>
+<span class="nc" id="L620">            IkeSourceHighlighter.register(asciidoctor);</span>
+
+<span class="nc" id="L622">            Path htmlDir = outputDirectory.toPath().resolve(&quot;html&quot;);</span>
+<span class="nc" id="L623">            convert(asciidoctor, masterFile, &quot;html5&quot;, htmlDir, baseAttributes().build());</span>
+
+            // The print HTML, as the pipeline's pdf-html-prince output writes it.
+<span class="nc" id="L626">            Path printDir = outputDirectory.toPath().resolve(&quot;pdf-html&quot;);</span>
+<span class="nc" id="L627">            AttributesBuilder printAttrs = baseAttributes()</span>
+<span class="nc" id="L628">                    .attribute(&quot;toc&quot;, &quot;auto&quot;)</span>
+<span class="nc" id="L629">                    .attribute(&quot;ike-pdf-renderer&quot;, &quot;prince&quot;);</span>
+<span class="nc bnc" id="L630" title="All 2 branches missed.">            if (convert(asciidoctor, masterFile, &quot;html5&quot;, printDir, printAttrs.build())) {</span>
+<span class="nc" id="L631">                Path printHtml = printDir.resolve(baseName(masterFile) + &quot;.html&quot;);</span>
+<span class="nc" id="L632">                printPdf(printHtml, outputDirectory.toPath().resolve(&quot;pdf&quot;));</span>
+            }
+        }
+<span class="nc" id="L635">    }</span>
+
+    /**
+     * Print the packet's PDF with Prince from its print HTML. The print
+     * stylesheet, and its fonts when the build has them, are placed beside
+     * the HTML, where the stylesheet's relative font paths look for them.
+     * Without Prince the PDF is left out and the HTML remains.
+     *
+     * @param printHtml the print HTML
+     * @param pdfDir    the folder the PDF is written to
+     */
+    private void printPdf(Path printHtml, Path pdfDir) {
+<span class="nc" id="L647">        Path printDir = printHtml.getParent();</span>
+        try {
+<span class="nc" id="L649">            Path css = provisionPrintStylesheet(printDir);</span>
+<span class="nc bnc" id="L650" title="All 4 branches missed.">            if (fontsDir != null &amp;&amp; fontsDir.isDirectory()) {</span>
+<span class="nc" id="L651">                copyTree(fontsDir.toPath(), printDir.resolve(&quot;fonts&quot;));</span>
+            }
+<span class="nc" id="L653">            Files.createDirectories(pdfDir);</span>
+<span class="nc" id="L654">            Path pdf = pdfDir.resolve(baseName(printHtml) + &quot;.pdf&quot;);</span>
+<span class="nc" id="L655">            Path log = outputDirectory.toPath().resolve(&quot;prince.log&quot;);</span>
+<span class="nc" id="L656">            List&lt;String&gt; command = new ArrayList&lt;&gt;(List.of(</span>
+<span class="nc" id="L657">                    princeExecutable, &quot;--silent&quot;, printHtml.toString()));</span>
+<span class="nc bnc" id="L658" title="All 2 branches missed.">            if (css != null) {</span>
+<span class="nc" id="L659">                command.add(&quot;--style&quot;);</span>
+<span class="nc" id="L660">                command.add(css.toString());</span>
+            }
+<span class="nc" id="L662">            command.add(&quot;--output&quot;);</span>
+<span class="nc" id="L663">            command.add(pdf.toString());</span>
+<span class="nc" id="L664">            Process process = new ProcessBuilder(command)</span>
+<span class="nc" id="L665">                    .redirectErrorStream(true)</span>
+<span class="nc" id="L666">                    .redirectOutput(log.toFile())</span>
+<span class="nc" id="L667">                    .start();</span>
+<span class="nc" id="L668">            int exit = process.waitFor();</span>
+<span class="nc bnc" id="L669" title="All 2 branches missed.">            if (exit == 0) {</span>
+<span class="nc" id="L670">                getLog().info(&quot;idoc:diff printed the PDF with Prince -&gt; &quot; + pdfDir);</span>
+            } else {
+<span class="nc" id="L672">                getLog().error(&quot;idoc:diff: Prince ended with exit code &quot; + exit</span>
+                        + &quot;; see &quot; + log + &quot;. The HTML is at &quot; + printHtml);
+            }
+<span class="nc" id="L675">        } catch (IOException e) {</span>
+<span class="nc" id="L676">            getLog().warn(&quot;idoc:diff: no PDF, Prince could not be run as '&quot; + princeExecutable</span>
+<span class="nc" id="L677">                    + &quot;' (&quot; + e.getMessage() + &quot;). The HTML is at &quot; + printHtml);</span>
+<span class="nc" id="L678">        } catch (InterruptedException e) {</span>
+<span class="nc" id="L679">            Thread.currentThread().interrupt();</span>
+<span class="nc" id="L680">            getLog().warn(&quot;idoc:diff: interrupted while Prince printed &quot; + printHtml);</span>
+<span class="nc" id="L681">        }</span>
+<span class="nc" id="L682">    }</span>
+
+    /**
+     * Place the print stylesheet in the print HTML's folder: the configured
+     * one when it is there, otherwise the copy on the plugin's classpath
+     * (ike-doc-resources), so a bare {@code mvn idoc:diff} on a fresh
+     * checkout still styles the diff roles (ike-issues#649).
+     *
+     * @param printDir the print HTML's folder
+     * @return the stylesheet, or {@code null} when none could be placed
+     * @throws IOException if the stylesheet cannot be written
+     */
+    private Path provisionPrintStylesheet(Path printDir) throws IOException {
+<span class="nc" id="L695">        Path target = printDir.resolve(&quot;ike-print.css&quot;);</span>
+<span class="nc bnc" id="L696" title="All 4 branches missed.">        if (printStylesheet != null &amp;&amp; printStylesheet.isFile()) {</span>
+<span class="nc" id="L697">            Files.copy(printStylesheet.toPath(), target, StandardCopyOption.REPLACE_EXISTING);</span>
+<span class="nc" id="L698">            return target;</span>
+        }
+<span class="nc" id="L700">        try (InputStream in = DocDiffMojo.class.getResourceAsStream(&quot;/theme/ike-print.css&quot;)) {</span>
+<span class="nc bnc" id="L701" title="All 2 branches missed.">            if (in == null) {</span>
+<span class="nc" id="L702">                getLog().warn(&quot;idoc:diff: ike-print.css is not on the plugin classpath;&quot;</span>
+                        + &quot; the PDF is printed without it&quot;);
+<span class="nc" id="L704">                return null;</span>
+            }
+<span class="nc" id="L706">            Files.copy(in, target, StandardCopyOption.REPLACE_EXISTING);</span>
+<span class="nc" id="L707">            return target;</span>
+<span class="nc bnc" id="L708" title="All 2 branches missed.">        }</span>
+    }
+
+    private static void copyTree(Path from, Path to) throws IOException {
+<span class="nc" id="L712">        try (var paths = Files.walk(from)) {</span>
+<span class="nc bnc" id="L713" title="All 2 branches missed.">            for (Path source : (Iterable&lt;Path&gt;) paths::iterator) {</span>
+<span class="nc" id="L714">                Path dest = to.resolve(from.relativize(source).toString());</span>
+<span class="nc bnc" id="L715" title="All 2 branches missed.">                if (Files.isDirectory(source)) {</span>
+<span class="nc" id="L716">                    Files.createDirectories(dest);</span>
+                } else {
+<span class="nc" id="L718">                    Files.copy(source, dest, StandardCopyOption.REPLACE_EXISTING);</span>
+                }
+<span class="nc" id="L720">            }</span>
+        }
+<span class="nc" id="L722">    }</span>
+
+    private static String baseName(Path file) {
+<span class="nc" id="L725">        String name = file.getFileName().toString();</span>
+<span class="nc" id="L726">        int dot = name.lastIndexOf('.');</span>
+<span class="nc bnc" id="L727" title="All 2 branches missed.">        return dot &lt; 0 ? name : name.substring(0, dot);</span>
+    }
+
+    private AttributesBuilder baseAttributes() {
+<span class="nc" id="L731">        return Attributes.builder()</span>
+<span class="nc" id="L732">                .attribute(&quot;toc&quot;, &quot;left&quot;)</span>
+<span class="nc" id="L733">                .attribute(&quot;toclevels&quot;, &quot;1&quot;)</span>
+<span class="nc" id="L734">                .attribute(&quot;icons&quot;, &quot;font&quot;)</span>
+<span class="nc" id="L735">                .attribute(&quot;source-highlighter&quot;, &quot;ike&quot;)</span>
+<span class="nc" id="L736">                .attribute(&quot;allow-uri-read&quot;, &quot;true&quot;)</span>
+                // Diagram rendering — same recipe as the pipeline render
+                // (Kroki server, inline SVG; IKE-Network/ike-issues#1442).
+<span class="nc" id="L739">                .attribute(&quot;diagram-server-url&quot;, diagramServerUrl)</span>
+<span class="nc" id="L740">                .attribute(&quot;diagram-server-type&quot;, &quot;kroki_io&quot;)</span>
+<span class="nc" id="L741">                .attribute(&quot;diagram-format&quot;, &quot;svg&quot;)</span>
+<span class="nc" id="L742">                .attribute(&quot;diagram-svg-type&quot;, &quot;inline&quot;);</span>
+    }
+
+    private boolean convert(Asciidoctor asciidoctor, Path masterFile, String backend,
+                            Path outDir, Attributes attrs) {
+        try {
+<span class="nc" id="L748">            Files.createDirectories(outDir);</span>
+<span class="nc" id="L749">            Options options = Options.builder()</span>
+<span class="nc" id="L750">                    .backend(backend)</span>
+<span class="nc" id="L751">                    .safe(SafeMode.UNSAFE)</span>
+<span class="nc" id="L752">                    .baseDir(masterFile.getParent().toFile())</span>
+<span class="nc" id="L753">                    .toDir(outDir.toFile())</span>
+<span class="nc" id="L754">                    .mkDirs(true)</span>
+<span class="nc" id="L755">                    .standalone(true)</span>
+<span class="nc" id="L756">                    .attributes(attrs)</span>
+<span class="nc" id="L757">                    .build();</span>
+<span class="nc" id="L758">            asciidoctor.convertFile(masterFile.toFile(), options);</span>
+<span class="nc" id="L759">            getLog().info(&quot;idoc:diff rendered &quot; + backend + &quot; -&gt; &quot; + outDir);</span>
+<span class="nc" id="L760">            return true;</span>
+<span class="nc" id="L761">        } catch (RuntimeException | IOException e) {</span>
+<span class="nc" id="L762">            getLog().error(&quot;idoc:diff &quot; + backend + &quot; render failed — packet sources remain at &quot;</span>
+<span class="nc" id="L763">                    + masterFile.getParent() + &quot;: &quot; + e.getMessage());</span>
+<span class="nc" id="L764">            return false;</span>
+        }
+    }
+
+    private static List&lt;String&gt; lines(String text) {
+<span class="nc bnc" id="L769" title="All 2 branches missed.">        return text == null ? List.of() : Arrays.asList(text.split(&quot;\n&quot;, -1));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<bom serialNumber="urn:uuid:1697c4fc-d590-3055-87b6-dccc7bb697f2" version="1" xmlns="http://cyclonedx.org/schema/bom/1.6">
+<bom serialNumber="urn:uuid:0822fbbd-099a-3f37-8fe8-bad97e95be8b" version="1" xmlns="http://cyclonedx.org/schema/bom/1.6">
   <metadata>
     <lifecycles>
       <lifecycle>
@@ -27,11 +27,11 @@
         </component>
       </components>
     </tools>
-    <component type="library" bom-ref="pkg:maven/network.ike.docs/koncept-asciidoc-extension@152?type=jar">
+    <component type="library" bom-ref="pkg:maven/network.ike.docs/koncept-asciidoc-extension@153?type=jar">
       <publisher>IKE Network</publisher>
       <group>network.ike.docs</group>
       <name>koncept-asciidoc-extension</name>
-      <version>152</version>
+      <version>153</version>
       <description>AsciidoctorJ extension providing inline Koncept markup (k:ConceptName[])
         with SVG badge rendering and auto-generated Referenced Koncepts glossary
         with description logic axiom display.</description>
@@ -40,7 +40,7 @@
           <id>Apache-2.0</id>
         </license>
       </licenses>
-      <purl>pkg:maven/network.ike.docs/koncept-asciidoc-extension@152?type=jar</purl>
+      <purl>pkg:maven/network.ike.docs/koncept-asciidoc-extension@153?type=jar</purl>
       <externalReferences>
         <reference type="website">
           <url>https://github.com/IKE-Network/ike-docs</url>
@@ -60,31 +60,31 @@
     </properties>
   </metadata>
   <components>
-    <component type="library" bom-ref="pkg:maven/network.ike.docs/koncept-core@152?type=jar">
+    <component type="library" bom-ref="pkg:maven/network.ike.docs/koncept-core@153?type=jar">
       <publisher>IKE Network</publisher>
       <group>network.ike.docs</group>
       <name>koncept-core</name>
-      <version>152</version>
+      <version>153</version>
       <description>Rendering-agnostic Koncept core (ike-issues#623): the shared, JavaFX-free component-kind
         scheme (KonceptKind) and the locked stamp-sigil pentagon geometry (StampSigilGeometry),
         consumed by the koncept AsciiDoc extension and — downstream in the release cascade — by Komet.</description>
       <scope>required</scope>
       <hashes>
-        <hash alg="MD5">8134c8de52cbf0dc465a15f8beeaa910</hash>
-        <hash alg="SHA-1">934d0328628e6b9f51dfbd6709e3c93e1fcbee1d</hash>
-        <hash alg="SHA-256">35b562d0abc66fc44bdde63d78f1783c3212e13194d07802d2de89cf66d4e2be</hash>
-        <hash alg="SHA-512">8a8d9bf300f8bbf40a7ee901bafbd6cb0ba6737574ab0a11221bc2506e1420a01e7be49b4d43dccdff576ce745e5168a7707114ca69551ecf13413209c563b29</hash>
-        <hash alg="SHA-384">ff00991167568ba73e3396ec71abe0951a48440d147ecf75a9d2c044786940415ce2a891eba296e6d2b093fa66f839ec</hash>
-        <hash alg="SHA3-384">26f6a826f6dcb022cd983fdeffed60887d886a887771f76a5a23cc43170ea40d6b8a5b5eff0d903cb804caa62e6019b3</hash>
-        <hash alg="SHA3-256">45b19f077e02a4092f43876c0699f065d25673d55483a0852f5e6c6cf6c2176c</hash>
-        <hash alg="SHA3-512">0fbddcf0b4866e4ae6d2c51d8e7dda8ac8b16805f69eaed58185f4eb1b6a9f0daeec15782b00626d1b03b398ecd868fd4711a8b88e61969362eca2098af0591f</hash>
+        <hash alg="MD5">8065da5e0227be1ac3c371a474a5d6b0</hash>
+        <hash alg="SHA-1">b4a57de13fb883531ce8c9d0e5f33fb37d22f528</hash>
+        <hash alg="SHA-256">806d49ca1e35cbe913adbcd581b88b2740014ed86c7f6e23b984f8b7922ac98e</hash>
+        <hash alg="SHA-512">d624feab08b12ad8d65c488525e96aade48a9bf94dbd8cc7aa106795422ea0c7dcb8cdb44c2ef935db994a9f609b691bd371270d7b7affc9ef9f1a69f93a22aa</hash>
+        <hash alg="SHA-384">9009b2bb2dfe228343d3c24e75d07088e1666cb051602e997b2b666b7ab72f09cc341b6ec730c94efe8a99994bdc97ae</hash>
+        <hash alg="SHA3-384">280e0b3050eeb119de52d169dae70d436a0a6b365a7ca48e099d4998197601a6729c335cd7042bb6f3c007ee87bef162</hash>
+        <hash alg="SHA3-256">30d5513b2fe9149db223ced3cca015cdef11a1c950763d9e70ed7a1b96c58cc6</hash>
+        <hash alg="SHA3-512">ed4b243cb80b2fff0cc7f15afaee3cea2dec08f047ecd06d61b6e2031cdfbe768c2f027ef8bba2c6e1f55fa5382e7163ef3bd5131545fdca7fc8638da34b9831</hash>
       </hashes>
       <licenses>
         <license>
           <id>Apache-2.0</id>
         </license>
       </licenses>
-      <purl>pkg:maven/network.ike.docs/koncept-core@152?type=jar</purl>
+      <purl>pkg:maven/network.ike.docs/koncept-core@153?type=jar</purl>
       <externalReferences>
         <reference type="website">
           <url>https://github.com/IKE-Network/ike-docs</url>
@@ -97,32 +97,32 @@
         </reference>
       </externalReferences>
     </component>
-    <component type="library" bom-ref="pkg:maven/network.ike.docs/source-coloring-core@152?type=jar">
+    <component type="library" bom-ref="pkg:maven/network.ike.docs/source-coloring-core@153?type=jar">
       <publisher>IKE Network</publisher>
       <group>network.ike.docs</group>
       <name>source-coloring-core</name>
-      <version>152</version>
+      <version>153</version>
       <description>The one source coloring for IKE documents (IKE-Network/ike-issues#1442): tokenizers for the languages of
         source blocks and for AsciiDoc itself, with one palette. The doc build draws its tokens as HTML spans; Komet
         draws them as colored runs in the text view of an IKE Document. Plain Java with no dependencies, compiled
         for Java 21, so that the Maven tool and Komet can both load it.</description>
       <scope>required</scope>
       <hashes>
-        <hash alg="MD5">6f7c32efaeebcec5e20798a5f6415c59</hash>
-        <hash alg="SHA-1">e265b31e72e24bbabcd4409ba7e3d6adcadc882f</hash>
-        <hash alg="SHA-256">115a76e1efe26cabe1cdd9664653bb5f4e0261aafc630038b02af6f9bf8d00bc</hash>
-        <hash alg="SHA-512">203b7b754133b59d163e6fcecc8a6072718baa0332fda62a5127b4340951d5e732982c04cb7c98e86cb9c72fa1507afd990cc7d6d583d0c9746775d3cc9fe290</hash>
-        <hash alg="SHA-384">147a5670de16b77460987377737577b595114dd4c35025301aaf90d63d4a4b4b7f1d58c32ace1429eab59f5157d57874</hash>
-        <hash alg="SHA3-384">012417af25ec0c01050934e64afa022d5eeb0feb02a0907a1f34eca63652636bd7a850ff1eecbe8d4091b6544c5beb5f</hash>
-        <hash alg="SHA3-256">a3ebbad6566d01ff76da233d708b320ad34f4fdcee5c43787239a12e0bf65021</hash>
-        <hash alg="SHA3-512">53dde96f11b3024745cc80c332f3619b303e94546d34e48d8ed06204fe648bb82914c4c26a91b655272f2080826b4925813a26cc13987c74899610838f67e526</hash>
+        <hash alg="MD5">fc0b8ce3b6ad70141503a2faa3bfa02c</hash>
+        <hash alg="SHA-1">8732693dc98b53a1ecf384899d6648aa8c82a75c</hash>
+        <hash alg="SHA-256">b6039a57045646dbd5c00f4918194231fc5b69e0e813958d3807c6d3f09c1b98</hash>
+        <hash alg="SHA-512">6f3c27ebdc172d5b544977b96a5d2d04da147b6f4e978f5271991daf1df6fe149395de8008072797fde563b2ea0769949cf2a25c4a88070192814cad8bbd201b</hash>
+        <hash alg="SHA-384">1e729886c0ee5dbd5efdf457812606005eaaa1eecdc5b2ffcf95b172ea0df97fd538a3287251eda0a9ade1eca6f38e98</hash>
+        <hash alg="SHA3-384">d10cfef30e2737bab49e29b2a89c2879ccf714f41aa2042282792ffddf3b012585e07ca677029a92b21879b52c6fece0</hash>
+        <hash alg="SHA3-256">90a358d2f11fb3db7340bfb56267da8eb822d7106a17acf4ef75d62a4f62d50c</hash>
+        <hash alg="SHA3-512">3fc2fedabe07c52c4b3b3bdf217ee490d6dfea9b9d3613bf08673af62fd426f5e8294aa7ae0e41eff4f95c5105a1ee9b5df69c85c867985a35e950011b6aeba8</hash>
       </hashes>
       <licenses>
         <license>
           <id>Apache-2.0</id>
         </license>
       </licenses>
-      <purl>pkg:maven/network.ike.docs/source-coloring-core@152?type=jar</purl>
+      <purl>pkg:maven/network.ike.docs/source-coloring-core@153?type=jar</purl>
       <externalReferences>
         <reference type="website">
           <url>https://github.com/IKE-Network/ike-docs</url>
@@ -384,9 +384,9 @@
     </component>
   </components>
   <dependencies>
-    <dependency ref="pkg:maven/network.ike.docs/koncept-asciidoc-extension@152?type=jar">
-      <dependency ref="pkg:maven/network.ike.docs/koncept-core@152?type=jar"/>
-      <dependency ref="pkg:maven/network.ike.docs/source-coloring-core@152?type=jar"/>
+    <dependency ref="pkg:maven/network.ike.docs/koncept-asciidoc-extension@153?type=jar">
+      <dependency ref="pkg:maven/network.ike.docs/koncept-core@153?type=jar"/>
+      <dependency ref="pkg:maven/network.ike.docs/source-coloring-core@153?type=jar"/>
       <dependency ref="pkg:maven/org.asciidoctor/asciidoctorj-api@4.0.0-alpha-ike-1?type=jar"/>
       <dependency ref="pkg:maven/org.yaml/snakeyaml@2.2?type=jar"/>
       <dependency ref="pkg:maven/org.slf4j/slf4j-api@2.0.12?type=jar"/>
@@ -395,8 +395,8 @@
       <dependency ref="pkg:maven/network.ike.tooling/ike-build-standards@286?classifier=site-theme&amp;type=zip"/>
       <dependency ref="pkg:maven/network.ike.tooling/ike-build-standards@286?classifier=built-with&amp;type=zip"/>
     </dependency>
-    <dependency ref="pkg:maven/network.ike.docs/koncept-core@152?type=jar"/>
-    <dependency ref="pkg:maven/network.ike.docs/source-coloring-core@152?type=jar"/>
+    <dependency ref="pkg:maven/network.ike.docs/koncept-core@153?type=jar"/>
+    <dependency ref="pkg:maven/network.ike.docs/source-coloring-core@153?type=jar"/>
     <dependency ref="pkg:maven/org.asciidoctor/asciidoctorj-api@4.0.0-alpha-ike-1?type=jar"/>
     <dependency ref="pkg:maven/org.yaml/snakeyaml@2.2?type=jar"/>
     <dependency ref="pkg:maven/org.slf4j/slf4j-api@2.0.12?type=jar"/>

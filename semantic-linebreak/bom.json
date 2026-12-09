@@ -1,7 +1,7 @@
 {
   "bomFormat" : "CycloneDX",
   "specVersion" : "1.6",
-  "serialNumber" : "urn:uuid:3bbcce28-0905-3dda-b0de-2728f44cee2e",
+  "serialNumber" : "urn:uuid:dc970f58-e42c-37d6-a020-f3e3485c105e",
   "version" : 1,
   "metadata" : {
     "lifecycles" : [
@@ -57,11 +57,11 @@
     },
     "component" : {
       "type" : "library",
-      "bom-ref" : "pkg:maven/network.ike.docs/semantic-linebreak@152?type=maven-plugin",
+      "bom-ref" : "pkg:maven/network.ike.docs/semantic-linebreak@153?type=maven-plugin",
       "publisher" : "IKE Network",
       "group" : "network.ike.docs",
       "name" : "semantic-linebreak",
-      "version" : "152",
+      "version" : "153",
       "description" : "Maven plugin that puts AsciiDoc prose in the one form of semantic line breaks, with Asciidoctor deciding what is prose",
       "licenses" : [
         {
@@ -70,7 +70,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/network.ike.docs/semantic-linebreak@152?type=maven-plugin",
+      "purl" : "pkg:maven/network.ike.docs/semantic-linebreak@153?type=maven-plugin",
       "externalReferences" : [
         {
           "type" : "website",
@@ -884,45 +884,45 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/network.ike.docs/semantic-linebreak-core@152?type=jar",
+      "bom-ref" : "pkg:maven/network.ike.docs/semantic-linebreak-core@153?type=jar",
       "publisher" : "IKE Network",
       "group" : "network.ike.docs",
       "name" : "semantic-linebreak-core",
-      "version" : "152",
+      "version" : "153",
       "description" : "The one engine for semantic line breaks in AsciiDoc prose (design-2026-12-04-semantic-line-breaks): the IKE dialect reader Komet uses to read an IKE Document, moved here from stamp-adoc-core as it was, and the rules of the one form. Plain Java with no dependencies, compiled for Java 21, so that the Maven tool, Komet and the IntelliJ plugin can all load it.",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "146485092a2943c2005a3d7e5d186074"
+          "content" : "b5989490e4f2f273ca0863addccf860f"
         },
         {
           "alg" : "SHA-1",
-          "content" : "575ea5045e5f0d87e78686c2b67c6359891591f5"
+          "content" : "57adec7ebc35bcf85f9e47850383716e3421edc6"
         },
         {
           "alg" : "SHA-256",
-          "content" : "aae86bc9f65185016b0fb7c997aa721827c963e3d99bcca061104c3cb506856f"
+          "content" : "6fa621a4f8b08a02f29b0e32598356506445f6960d3cc2619558f308e4a517e2"
         },
         {
           "alg" : "SHA-512",
-          "content" : "874e596be6d6cb111747eec1a5fcc8810aa8f00bf87a8a342e024a78616e83c365c0b894c13b621add0cdb031d028ef9c1272ee3cb6011c8dc1c691baddc6bf5"
+          "content" : "e8209efa473d5db5b312e3953f6af0ed0adf31391b214fdd228026090a5747711e53332b50f9fd7ee111ed4b50d5fc39dc0583d3a223eb0e650e17e97c1699d2"
         },
         {
           "alg" : "SHA-384",
-          "content" : "d0d578eca328b63fb4148017f0d125a39e6f9814fd2a8a45106015d7814a3acd3b461d6c0b5efbe2386045bce1f3ae21"
+          "content" : "1c5d4e7bdaac84cfb1d4638625a8102a7e205ab377f309d98acc5280cbf7f774f56e556c8f5cf670e4dee923053b8717"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "62b3a88efcb6efba1a798aba2059f5d25376a2bf8d72854d9f2f0fd26fbb597717addb23d726c2b4f924471decc775a9"
+          "content" : "d72fb6def47ebdfcad3e7622d26bcb5f3a20a153cadec7b03ad30edcf0f6f028531bb8e12c889a47344e24fbe4a468ea"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "3e30ddab046fc9d4376029fc087114a5bb6c34d30ec4f8c6b5224519fbe13ba3"
+          "content" : "31c8d3e49e88ff06bbe9c54712979ef7f794ff54d0b6e9724d8e0e049089c9fb"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "c13cf55d4d8843b5b5129a32aafa3101e81174f32974e28a569638a91ff598439c7e3e938c426e97b710087fb585e0fffe0cb49bf5fcedee9d0495d1b22c3693"
+          "content" : "e4f3b50abb2c830b094a8189e4b95ec75b7ef57d4efd5c1a3177e3cb968508706962545f11e2b1d83343c52286c27097cf78b0e71fcd1786c2bc3764d078fa14"
         }
       ],
       "licenses" : [
@@ -932,7 +932,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/network.ike.docs/semantic-linebreak-core@152?type=jar",
+      "purl" : "pkg:maven/network.ike.docs/semantic-linebreak-core@153?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -945,6 +945,72 @@
         {
           "type" : "vcs",
           "url" : "https://github.com/IKE-Network/ike-docs/semantic-linebreak-core"
+        }
+      ]
+    },
+    {
+      "type" : "library",
+      "bom-ref" : "pkg:maven/network.ike.docs/semantic-linebreak-asciidoctor@153?type=jar",
+      "publisher" : "IKE Network",
+      "group" : "network.ike.docs",
+      "name" : "semantic-linebreak-asciidoctor",
+      "version" : "153",
+      "description" : "Asciidoctor as the authority the one engine of semantic line breaks asks what a document's prose is and whether a change leaves its render as it was (design-2026-12-04-semantic-line-breaks, decision 7), on the Java implementation of AsciidoctorJ 4. The Maven tool and Komet both use it, so a document breaks the same way in the documentation build and in Komet. No JRuby.",
+      "scope" : "required",
+      "hashes" : [
+        {
+          "alg" : "MD5",
+          "content" : "4ec12b17b6c1fdc89e00ee2b8ec54c77"
+        },
+        {
+          "alg" : "SHA-1",
+          "content" : "f22e0f7b95d86ddbcde3d9cf2f85e87f237a44b4"
+        },
+        {
+          "alg" : "SHA-256",
+          "content" : "c2cad559e3c798544f6942a47223424295eeda04a56f15830bf07667c084c5bc"
+        },
+        {
+          "alg" : "SHA-512",
+          "content" : "efb5cdc14dfb95d25eef4741df60a123f968fdc39e32197d264b8c65eb5b1d4b64a1136112a6b57d11385b044ee38eb68051c1e020ea8d42581df321acee5dae"
+        },
+        {
+          "alg" : "SHA-384",
+          "content" : "d37403e0ea45155a6c6d6c2a63cb40359eacc1cb0659323fc5bd21f82bce6063f4857536873e3eafc6debc8141d1be9c"
+        },
+        {
+          "alg" : "SHA3-384",
+          "content" : "98ac8319539b43efa4db0b5480a77b0aeb2c181bce37521dbd8488df962b8400c8346eedf3c96577d32f7813612a7102"
+        },
+        {
+          "alg" : "SHA3-256",
+          "content" : "d298e8d4f925815b98464dde49a550076c7f086f5e62b22bbbf27ee57f52f3f0"
+        },
+        {
+          "alg" : "SHA3-512",
+          "content" : "d4f9a17b0b2b281e94aca542b59a9a79609995422eaca4366e9824942d94114114193f59a55a9f052cacbec12b5d8269925ede5519da6075369ebf3a0ad53528"
+        }
+      ],
+      "licenses" : [
+        {
+          "license" : {
+            "id" : "Apache-2.0"
+          }
+        }
+      ],
+      "purl" : "pkg:maven/network.ike.docs/semantic-linebreak-asciidoctor@153?type=jar",
+      "externalReferences" : [
+        {
+          "type" : "website",
+          "url" : "https://github.com/IKE-Network/ike-docs"
+        },
+        {
+          "type" : "distribution-intake",
+          "url" : "https://nexus.tinkar.org/repository/ike-staging/"
+        },
+        {
+          "type" : "vcs",
+          "url" : "https://github.com/IKE-Network/ike-docs/semantic-linebreak-asciidoctor"
         }
       ]
     },
@@ -1337,13 +1403,12 @@
   ],
   "dependencies" : [
     {
-      "ref" : "pkg:maven/network.ike.docs/semantic-linebreak@152?type=maven-plugin",
+      "ref" : "pkg:maven/network.ike.docs/semantic-linebreak@153?type=maven-plugin",
       "dependsOn" : [
         "pkg:maven/org.apache.maven/maven-plugin-api@3.9.9?type=jar",
         "pkg:maven/org.apache.maven.plugin-tools/maven-plugin-annotations@3.15.1?type=jar",
-        "pkg:maven/network.ike.docs/semantic-linebreak-core@152?type=jar",
-        "pkg:maven/org.asciidoctor/asciidoctorj-api@4.0.0-alpha-ike-1?type=jar",
-        "pkg:maven/org.asciidoctor/asciidoctorj-java@4.0.0-alpha-ike-1?type=jar",
+        "pkg:maven/network.ike.docs/semantic-linebreak-core@153?type=jar",
+        "pkg:maven/network.ike.docs/semantic-linebreak-asciidoctor@153?type=jar",
         "pkg:maven/network.ike.tooling/ike-build-standards@286?classifier=claude&type=zip",
         "pkg:maven/network.ike/ike-base-parent@15?classifier=site-theme&type=zip",
         "pkg:maven/network.ike.tooling/ike-build-standards@286?classifier=site-theme&type=zip",
@@ -1407,8 +1472,16 @@
       "dependsOn" : [ ]
     },
     {
-      "ref" : "pkg:maven/network.ike.docs/semantic-linebreak-core@152?type=jar",
+      "ref" : "pkg:maven/network.ike.docs/semantic-linebreak-core@153?type=jar",
       "dependsOn" : [ ]
+    },
+    {
+      "ref" : "pkg:maven/network.ike.docs/semantic-linebreak-asciidoctor@153?type=jar",
+      "dependsOn" : [
+        "pkg:maven/network.ike.docs/semantic-linebreak-core@153?type=jar",
+        "pkg:maven/org.asciidoctor/asciidoctorj-api@4.0.0-alpha-ike-1?type=jar",
+        "pkg:maven/org.asciidoctor/asciidoctorj-java@4.0.0-alpha-ike-1?type=jar"
+      ]
     },
     {
       "ref" : "pkg:maven/org.asciidoctor/asciidoctorj-api@4.0.0-alpha-ike-1?type=jar",

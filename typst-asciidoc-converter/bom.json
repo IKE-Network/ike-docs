@@ -1,7 +1,7 @@
 {
   "bomFormat" : "CycloneDX",
   "specVersion" : "1.6",
-  "serialNumber" : "urn:uuid:4e366583-8198-34d7-a3b8-e0421ef8a1c1",
+  "serialNumber" : "urn:uuid:60919294-b174-3c01-bf14-d7a56b6b5206",
   "version" : 1,
   "metadata" : {
     "lifecycles" : [
@@ -57,11 +57,11 @@
     },
     "component" : {
       "type" : "library",
-      "bom-ref" : "pkg:maven/network.ike.docs/typst-asciidoc-converter@152?type=jar",
+      "bom-ref" : "pkg:maven/network.ike.docs/typst-asciidoc-converter@153?type=jar",
       "publisher" : "IKE Network",
       "group" : "network.ike.docs",
       "name" : "typst-asciidoc-converter",
-      "version" : "152",
+      "version" : "153",
       "description" : "AsciidoctorJ converter for the `typst` backend: walks the Asciidoctor AST and emits Typst source (.typ) for the Typst print target (IKE-Network/ike-issues#1307, design topic dev-document-surface-pages). The network.ike.docs.typst package is the seed of the shared Typst writer library (document setup, text escaping) that Komet's block-model writer will consume as well.",
       "licenses" : [
         {
@@ -70,7 +70,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/network.ike.docs/typst-asciidoc-converter@152?type=jar",
+      "purl" : "pkg:maven/network.ike.docs/typst-asciidoc-converter@153?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -299,7 +299,7 @@
   ],
   "dependencies" : [
     {
-      "ref" : "pkg:maven/network.ike.docs/typst-asciidoc-converter@152?type=jar",
+      "ref" : "pkg:maven/network.ike.docs/typst-asciidoc-converter@153?type=jar",
       "dependsOn" : [
         "pkg:maven/org.asciidoctor/asciidoctorj-api@4.0.0-alpha-ike-1?type=jar",
         "pkg:maven/org.slf4j/slf4j-api@2.0.12?type=jar",
