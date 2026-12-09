@@ -613,8 +613,8 @@ import java.util.Set;
     private void renderPacket(Path masterFile) {
 <span class="nc" id="L614">        try (Asciidoctor asciidoctor = Asciidoctor.Factory.create()) {</span>
 <span class="nc" id="L615">            asciidoctor.registerLogHandler(new AsciidocMojo.MavenLogHandler(getLog()));</span>
-<span class="nc" id="L616">            asciidoctor.javaExtensionRegistry().inlineMacro(KonceptInlineMacro.class);</span>
-<span class="nc" id="L617">            asciidoctor.javaExtensionRegistry()</span>
+<span class="nc" id="L616">            asciidoctor.getExtensionRegistry().inlineMacro(KonceptInlineMacro.class);</span>
+<span class="nc" id="L617">            asciidoctor.getExtensionRegistry()</span>
 <span class="nc" id="L618">                    .block(PlantUmlBlockProcessor.class)</span>
 <span class="nc" id="L619">                    .block(GraphvizBlockProcessor.class);</span>
 <span class="nc" id="L620">            IkeSourceHighlighter.register(asciidoctor);</span>

@@ -1,0 +1,808 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bom serialNumber="urn:uuid:3bbcce28-0905-3dda-b0de-2728f44cee2e" version="1" xmlns="http://cyclonedx.org/schema/bom/1.6">
+  <metadata>
+    <lifecycles>
+      <lifecycle>
+        <phase>build</phase>
+      </lifecycle>
+    </lifecycles>
+    <tools>
+      <components>
+        <component type="library">
+          <author>OWASP Foundation</author>
+          <group>org.cyclonedx</group>
+          <name>cyclonedx-maven-plugin</name>
+          <version>2.9.0</version>
+          <description>CycloneDX Maven plugin</description>
+          <hashes>
+            <hash alg="MD5">dfaeab7ec837ce07874e2ee66fdc57d3</hash>
+            <hash alg="SHA-1">8bab47bafc8183d0a5f37790ff55ed05ead1ae2d</hash>
+            <hash alg="SHA-256">67117e03eae4a03ca8bab3add044995f4899aa21798a2510b8265ef8101e90ac</hash>
+            <hash alg="SHA-512">ae6b706516bb76da806b7854aef9e348fa593f5159ae9d693ad38942165c0ebc0846d977a477f6029612d43468fd2cd73a5aa253c228a94fb8d184e0acefc3d2</hash>
+            <hash alg="SHA-384">ee872354d8b0dcd6f9835a913b3aaba70d9365a46043be78020183282a1e9fca812e969246cbe31d642541591b46648b</hash>
+            <hash alg="SHA3-384">e5167f9e7ceba3b7b4d1900c404543907868745334bedc69cdf79c271727148413033a3b1426b733b7549e612e44adee</hash>
+            <hash alg="SHA3-256">41fc0bc2275f354e2c7da01041ce73ce677364799cba53920a180aa5d4571c63</hash>
+            <hash alg="SHA3-512">ed7f97900b09b818dbc0b8a23c00a2843e1bc34e2e8eb5b6df52533af0a15b721de6f7d5c2fd9352b8d4fde768e080053b40a16f0f9f04c336fe9b44abe83fc0</hash>
+          </hashes>
+        </component>
+      </components>
+    </tools>
+    <component type="library" bom-ref="pkg:maven/network.ike.docs/semantic-linebreak@152?type=maven-plugin">
+      <publisher>IKE Network</publisher>
+      <group>network.ike.docs</group>
+      <name>semantic-linebreak</name>
+      <version>152</version>
+      <description>Maven plugin that puts AsciiDoc prose in the one form of semantic line breaks, with Asciidoctor deciding what is prose</description>
+      <licenses>
+        <license>
+          <id>Apache-2.0</id>
+        </license>
+      </licenses>
+      <purl>pkg:maven/network.ike.docs/semantic-linebreak@152?type=maven-plugin</purl>
+      <externalReferences>
+        <reference type="website">
+          <url>https://github.com/IKE-Network/ike-docs</url>
+        </reference>
+        <reference type="distribution-intake">
+          <url>https://nexus.tinkar.org/repository/ike-staging/</url>
+        </reference>
+        <reference type="vcs">
+          <url>https://github.com/IKE-Network/ike-docs/semantic-linebreak</url>
+        </reference>
+      </externalReferences>
+    </component>
+    <properties>
+      <property name="maven.goal">makeBom</property>
+      <property name="maven.scopes">compile,provided,runtime,system</property>
+      <property name="cdx:reproducible">enabled</property>
+    </properties>
+  </metadata>
+  <components>
+    <component type="library" bom-ref="pkg:maven/org.apache.maven/maven-plugin-api@3.9.9?type=jar">
+      <publisher>The Apache Software Foundation</publisher>
+      <group>org.apache.maven</group>
+      <name>maven-plugin-api</name>
+      <version>3.9.9</version>
+      <description>The API for plugins - Mojos - development.</description>
+      <scope>required</scope>
+      <hashes>
+        <hash alg="MD5">0bf1ae393ffac0c034ce8f3a4b7fc406</hash>
+        <hash alg="SHA-1">7e06aef37b14f8452928e5efaa88bcf2ee8aed02</hash>
+        <hash alg="SHA-256">2b491d38db45b0e8eef522e8f7889a3366e546e58b376b07fcb56e34c424e932</hash>
+        <hash alg="SHA-512">3a0286021fbf19aebe2d97aacbd5691b06cd67e2f6654e6f6547ce38218b5e4c9d9facfc607268265b954ba05859c80985f3198d10d4d889a123356f0f35ef90</hash>
+        <hash alg="SHA-384">d364cf7b256ebcd92f0ac1de5bf6efba62e79d4a81785c0dbb84460f94ffdfc2924b7c353b87672439939f73a4a0a450</hash>
+        <hash alg="SHA3-384">d30cbf2827560a6915584babc075ffb8dea6a2103913538c7af08d04bbebe72a1245bd66e9f2e79d896219afdafa16aa</hash>
+        <hash alg="SHA3-256">8d7a01a97cf5e477e400026f541fdbcd79836ce1fd56dc677877c4239d0c6272</hash>
+        <hash alg="SHA3-512">6ce393b9eb900424f9121ebfad7322fe52b430b52febdff316118926183061bece7d6a7f16703a26b0aefe8f2bcef6e74e7e8937007a0ec7537a96c2f38cffb4</hash>
+      </hashes>
+      <licenses>
+        <license>
+          <id>Apache-2.0</id>
+          <url>https://www.apache.org/licenses/LICENSE-2.0</url>
+        </license>
+      </licenses>
+      <purl>pkg:maven/org.apache.maven/maven-plugin-api@3.9.9?type=jar</purl>
+      <externalReferences>
+        <reference type="website">
+          <url>https://maven.apache.org/ref/3.9.9/maven-plugin-api/</url>
+        </reference>
+        <reference type="build-system">
+          <url>https://ci-maven.apache.org/job/Maven/job/maven-box/job/maven/</url>
+        </reference>
+        <reference type="distribution">
+          <url>https://maven.apache.org/download.html</url>
+        </reference>
+        <reference type="distribution-intake">
+          <url>https://repository.apache.org/service/local/staging/deploy/maven2</url>
+        </reference>
+        <reference type="issue-tracker">
+          <url>https://issues.apache.org/jira/browse/MNG</url>
+        </reference>
+        <reference type="mailing-list">
+          <url>https://lists.apache.org/list.html?users@maven.apache.org</url>
+        </reference>
+        <reference type="vcs">
+          <url>https://github.com/apache/maven/tree/maven-3.9.9/maven-plugin-api</url>
+        </reference>
+      </externalReferences>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.apache.maven/maven-model@3.9.9?type=jar">
+      <publisher>The Apache Software Foundation</publisher>
+      <group>org.apache.maven</group>
+      <name>maven-model</name>
+      <version>3.9.9</version>
+      <description>Model for Maven POM (Project Object Model)</description>
+      <scope>required</scope>
+      <hashes>
+        <hash alg="MD5">813d4aceaaa8e16f8a83c95a96afa22c</hash>
+        <hash alg="SHA-1">585bff8f220ddc1c08c5263b7dee26c49fc7df94</hash>
+        <hash alg="SHA-256">8f59b0a16fe9c933be749a60ae0705a0cb337bb5abaf38801b40b740ff775727</hash>
+        <hash alg="SHA-512">a775b5ec120e1de0bc891cf3dc148193a5e357aed06d0c9a289ea21a55c7fa7053b04fdde3a7e0d29a19f6e01023f74e511e39e0cd6568d3a6f8d27734058ee1</hash>
+        <hash alg="SHA-384">410645fc18300eff25914a1519ee3bda627cff86df984b14ff5e0346031fcd339aaaa4994ea980c0665d206b0dacd4c6</hash>
+        <hash alg="SHA3-384">5dda2fbf976bb1cb95b42e86a94622f73ecb4ad2cf0db0959b401ae169a7c2a0a54366a8a8f9b492f0d6c069260db834</hash>
+        <hash alg="SHA3-256">3ab286c7fee20c98f7282627c64a53cbd2ddb2717a88e9e157d6207dc7dabff4</hash>
+        <hash alg="SHA3-512">073490b65457dd3ac3d8437874478d7e150fb72a48703340e4e2b608f6ed7badd7c33f388f9c43acc5c4d260ae2672c78404864724d920fa0501a017fd58fa6c</hash>
+      </hashes>
+      <licenses>
+        <license>
+          <id>Apache-2.0</id>
+          <url>https://www.apache.org/licenses/LICENSE-2.0</url>
+        </license>
+      </licenses>
+      <purl>pkg:maven/org.apache.maven/maven-model@3.9.9?type=jar</purl>
+      <externalReferences>
+        <reference type="website">
+          <url>https://maven.apache.org/ref/3.9.9/maven-model/</url>
+        </reference>
+        <reference type="build-system">
+          <url>https://ci-maven.apache.org/job/Maven/job/maven-box/job/maven/</url>
+        </reference>
+        <reference type="distribution">
+          <url>https://maven.apache.org/download.html</url>
+        </reference>
+        <reference type="distribution-intake">
+          <url>https://repository.apache.org/service/local/staging/deploy/maven2</url>
+        </reference>
+        <reference type="issue-tracker">
+          <url>https://issues.apache.org/jira/browse/MNG</url>
+        </reference>
+        <reference type="mailing-list">
+          <url>https://lists.apache.org/list.html?users@maven.apache.org</url>
+        </reference>
+        <reference type="vcs">
+          <url>https://github.com/apache/maven/tree/maven-3.9.9/maven-model</url>
+        </reference>
+      </externalReferences>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.apache.maven/maven-artifact@3.9.9?type=jar">
+      <publisher>The Apache Software Foundation</publisher>
+      <group>org.apache.maven</group>
+      <name>maven-artifact</name>
+      <version>3.9.9</version>
+      <description>Maven is a software build management and
+    comprehension tool. Based on the concept of a project object model:
+    builds, dependency management, documentation creation, site
+    publication, and distribution publication are all controlled from
+    the declarative file. Maven can be extended by plugins to utilise a
+    number of other development tools for reporting or the build
+    process.</description>
+      <scope>required</scope>
+      <hashes>
+        <hash alg="MD5">fcb27c2b8225edec3f2356973fa39e98</hash>
+        <hash alg="SHA-1">a130ec431ef32e12a4424f9b074735bb58e15d2d</hash>
+        <hash alg="SHA-256">30f015d1c1a393e19c18cd4f43532089c36d4ca328608ce3dda78b74d3d31515</hash>
+        <hash alg="SHA-512">d9ef181d2d7284c3c4bd1537171cfd1d6e1fd2f365293b71515f039d6951ab1bf40af5240e3b47229c54aaf967078da0d8dfaf79c5f2406ed4966b9a4ac0db92</hash>
+        <hash alg="SHA-384">40186026f8d4b7fecbb7ac283128efb3667aa12ef39d12ecb3c4c9a1c424b90693ff16412b891ac0109432ad1482418e</hash>
+        <hash alg="SHA3-384">aa018d441ce753b0b8091622e734d84a45114022a5bb806880e5016ecd4afcbb5e1c4b3054d56a8b1dca131c70c72a0e</hash>
+        <hash alg="SHA3-256">6c4faabeae8bbba3746f11b27ba1222b35c3de5ce434e04b8aa1df6b4572a4dc</hash>
+        <hash alg="SHA3-512">02c324849c45463d233dfee4dc36e0f41d1983cd24fb13f92890b764f12b84d76d4e36fc7e51c07dc9db533fa08c0119486fe22cb384b009dd1313dcd70ade7a</hash>
+      </hashes>
+      <licenses>
+        <license>
+          <id>Apache-2.0</id>
+          <url>https://www.apache.org/licenses/LICENSE-2.0</url>
+        </license>
+      </licenses>
+      <purl>pkg:maven/org.apache.maven/maven-artifact@3.9.9?type=jar</purl>
+      <externalReferences>
+        <reference type="website">
+          <url>https://maven.apache.org/ref/3.9.9/maven-artifact/</url>
+        </reference>
+        <reference type="build-system">
+          <url>https://ci-maven.apache.org/job/Maven/job/maven-box/job/maven/</url>
+        </reference>
+        <reference type="distribution">
+          <url>https://maven.apache.org/download.html</url>
+        </reference>
+        <reference type="distribution-intake">
+          <url>https://repository.apache.org/service/local/staging/deploy/maven2</url>
+        </reference>
+        <reference type="issue-tracker">
+          <url>https://issues.apache.org/jira/browse/MNG</url>
+        </reference>
+        <reference type="mailing-list">
+          <url>https://lists.apache.org/list.html?users@maven.apache.org</url>
+        </reference>
+        <reference type="vcs">
+          <url>https://github.com/apache/maven/tree/maven-3.9.9/maven-artifact</url>
+        </reference>
+      </externalReferences>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.eclipse.sisu/org.eclipse.sisu.plexus@0.9.0.M3?type=jar">
+      <publisher>The Eclipse Foundation</publisher>
+      <group>org.eclipse.sisu</group>
+      <name>org.eclipse.sisu.plexus</name>
+      <version>0.9.0.M3</version>
+      <description>Plexus-JSR330 adapter; adds Plexus support to the Sisu-Inject container</description>
+      <scope>required</scope>
+      <hashes>
+        <hash alg="MD5">964e7bc9837b270566f18b87af65f5d7</hash>
+        <hash alg="SHA-1">b493c7abcc6e04fa0a6a20d489a3db0395c76f70</hash>
+        <hash alg="SHA-256">c99674d3773e26154885661711f0b6d63aa5008f5cc99227a236756d4ad9de5e</hash>
+        <hash alg="SHA-512">68c5df01ad522917d954b62cb3b11376b3446920e8d5cb35737de508e6acd91a36b34144933f427bbe1d29dca9097ba9dd2431c713fe18069f271a80b519f051</hash>
+        <hash alg="SHA-384">bd39a6cc9c18c62e64393da231b61efbf5bdeb8c0306e455bbc6e33f4b614e14023ccfbec83c943994da6684ab453092</hash>
+        <hash alg="SHA3-384">aa3ca83152de61ee92ba94f655190b61aa25520db903489656485a56aa9314a453a91284c0fb377dffb8160580a610c2</hash>
+        <hash alg="SHA3-256">434081d9dbbd4ffedafa88010d4db9a699fd2bc736e8b12b3bf3cede21f30aa9</hash>
+        <hash alg="SHA3-512">86e4c864bdfcbcb7d58ac08d80b2c1406cadf10424c92889d1cb181f924af19b28d53210f77cb2b0515faa7ac6fff2dacd25ae1b62c419a798bdfd2a9f3108ae</hash>
+      </hashes>
+      <licenses>
+        <license>
+          <id>EPL-2.0</id>
+        </license>
+      </licenses>
+      <purl>pkg:maven/org.eclipse.sisu/org.eclipse.sisu.plexus@0.9.0.M3?type=jar</purl>
+      <externalReferences>
+        <reference type="website">
+          <url>http://www.eclipse.org/sisu/org.eclipse.sisu.plexus/</url>
+        </reference>
+        <reference type="build-system">
+          <url>https://ci.eclipse.org/sisu/job/sisu.inject/</url>
+        </reference>
+        <reference type="distribution-intake">
+          <url>https://oss.sonatype.org/service/local/staging/deploy/maven2/</url>
+        </reference>
+        <reference type="issue-tracker">
+          <url>https://github.com/eclipse/sisu.inject/issues</url>
+        </reference>
+        <reference type="mailing-list">
+          <url>http://dev.eclipse.org/mhonarc/lists/sisu-dev/</url>
+        </reference>
+        <reference type="vcs">
+          <url>https://github.com/eclipse/sisu.inject/org.eclipse.sisu.plexus</url>
+        </reference>
+      </externalReferences>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.eclipse.sisu/org.eclipse.sisu.inject@0.9.0.M3?type=jar">
+      <publisher>The Eclipse Foundation</publisher>
+      <group>org.eclipse.sisu</group>
+      <name>org.eclipse.sisu.inject</name>
+      <version>0.9.0.M3</version>
+      <description>JSR330-based container; supports classpath scanning, auto-binding, and dynamic auto-wiring</description>
+      <scope>required</scope>
+      <hashes>
+        <hash alg="MD5">643a13084e0ac59cdda06319e1b348ea</hash>
+        <hash alg="SHA-1">3665002ba4d16dfa779ef658a63d0608c4bd898b</hash>
+        <hash alg="SHA-256">15335c4dcf082f599fb8eddcfb58d6a7e9a9c97de2883c257089a479b9b24522</hash>
+        <hash alg="SHA-512">76267078f3dd887fd7c4a0931d0ae057d5f51478f712ce4bb5530cfa5c2aa18a8dbe935b32c1afb01a4e2cde44d30579baf5868b8b63ee066ea0714fd9d8a81c</hash>
+        <hash alg="SHA-384">d24164f8aaae165de8533530b90168228e7d107a5eeb63997bf6e2d41f1adfaabf29aa9ab4f08e3445c69aa57f6c09b8</hash>
+        <hash alg="SHA3-384">aab9bce13f047bcdd8d47420f80e88a314f3566bf7edcd7d37cf286865f45586fda8745793eb2a54c506759f9654bd5b</hash>
+        <hash alg="SHA3-256">d9e302304b0f99703243f697f72b12e42df692553c08ef9d2d2e0eb83847eab7</hash>
+        <hash alg="SHA3-512">8ac0b60618e01e819fcabcfd210176310d98f9856b49cafd5dfb451393b791b1ed43fc17e359c5868662dc76e0059e23a152c5564f7ce94ca4720bd092cb29d0</hash>
+      </hashes>
+      <licenses>
+        <license>
+          <id>EPL-2.0</id>
+        </license>
+      </licenses>
+      <purl>pkg:maven/org.eclipse.sisu/org.eclipse.sisu.inject@0.9.0.M3?type=jar</purl>
+      <externalReferences>
+        <reference type="website">
+          <url>http://www.eclipse.org/sisu/org.eclipse.sisu.inject/</url>
+        </reference>
+        <reference type="build-system">
+          <url>https://ci.eclipse.org/sisu/job/sisu.inject/</url>
+        </reference>
+        <reference type="distribution-intake">
+          <url>https://oss.sonatype.org/service/local/staging/deploy/maven2/</url>
+        </reference>
+        <reference type="issue-tracker">
+          <url>https://github.com/eclipse/sisu.inject/issues</url>
+        </reference>
+        <reference type="mailing-list">
+          <url>http://dev.eclipse.org/mhonarc/lists/sisu-dev/</url>
+        </reference>
+        <reference type="vcs">
+          <url>https://github.com/eclipse/sisu.inject/org.eclipse.sisu.inject</url>
+        </reference>
+      </externalReferences>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.codehaus.plexus/plexus-component-annotations@2.1.0?type=jar">
+      <publisher>Codehaus Plexus</publisher>
+      <group>org.codehaus.plexus</group>
+      <name>plexus-component-annotations</name>
+      <version>2.1.0</version>
+      <description>Plexus Component "Java 5" Annotations, to describe plexus components properties in java sources with
+    standard annotations instead of javadoc annotations.</description>
+      <scope>required</scope>
+      <hashes>
+        <hash alg="MD5">141fd7a2ae613cb17d25ecd54b43eb3f</hash>
+        <hash alg="SHA-1">2f2147a6cc6a119a1b51a96f31d45c557f6244b9</hash>
+        <hash alg="SHA-256">bde3617ce9b5bcf9584126046080043af6a4b3baea40a3b153f02e7bbc32acac</hash>
+        <hash alg="SHA-512">cc534fda54272f074fe9edd581a6c3e1ea98127340c7f852c4b4953a44dad048ace22dfa10f30d6adcdfc15efd319dac778a03ebbe20de7779fd1df640506e88</hash>
+        <hash alg="SHA-384">dd102351fada419b7e66f38b62868db4141cf93863b8117926564dd883b4a3960d9c9682b346f7106cdaa2a4138c794f</hash>
+        <hash alg="SHA3-384">2b335733d7683e8bae312b0608af7c17b1aa22a1b9cbc4cc11549faf6bacc51c7591f1073aac99e5d70fdea31c6253c4</hash>
+        <hash alg="SHA3-256">2e9f44d1c5df160563d3cedaf01929682fb3e0432beca7c782d8ba0324fb32b1</hash>
+        <hash alg="SHA3-512">5051e4210310ec60fae9f32284a93da3cff63bf43a7dda30eaf2715d24cfc7f2353a6c2731521f4d6ef32e7a3e2526b6a41c8a11b0889c8dbf7ffc7914812641</hash>
+      </hashes>
+      <licenses>
+        <license>
+          <id>Apache-2.0</id>
+        </license>
+      </licenses>
+      <purl>pkg:maven/org.codehaus.plexus/plexus-component-annotations@2.1.0?type=jar</purl>
+      <externalReferences>
+        <reference type="website">
+          <url>http://codehaus-plexus.github.io/plexus-containers/plexus-component-annotations/</url>
+        </reference>
+        <reference type="distribution-intake">
+          <url>https://oss.sonatype.org/service/local/staging/deploy/maven2/</url>
+        </reference>
+        <reference type="issue-tracker">
+          <url>http://github.com/codehaus-plexus/plexus-containers/issues</url>
+        </reference>
+        <reference type="mailing-list">
+          <url>http://archive.plexus.codehaus.org/user</url>
+        </reference>
+        <reference type="vcs">
+          <url>https://github.com/codehaus-plexus/plexus-containers/plexus-component-annotations</url>
+        </reference>
+      </externalReferences>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.codehaus.plexus/plexus-xml@3.0.1?type=jar">
+      <publisher>Codehaus Plexus</publisher>
+      <group>org.codehaus.plexus</group>
+      <name>plexus-xml</name>
+      <version>3.0.1</version>
+      <description>A collection of various utility classes to ease working with XML in Maven 3.</description>
+      <scope>required</scope>
+      <hashes>
+        <hash alg="MD5">cd868918ebc742350840124ea4422ab0</hash>
+        <hash alg="SHA-1">b0e73c21402f03c2765674b8dede21673b3288cf</hash>
+        <hash alg="SHA-256">c1a510a87a62bd2d74ac1472dd31c3f9e9b0b8b8568f37d77c0f135415bebd05</hash>
+        <hash alg="SHA-512">422f2ccdda00dd8c90c2f5b5f4ad6f0410fb6f2bcb3429d196f7f39c96a44a6709c70539648214d5b7686a70240a6c16c7b985b943f8002d318f90896230a259</hash>
+        <hash alg="SHA-384">da397eb08963f4366d2119af1d993efa00fee25e50b09454422805ce83e662507e2afc7f6b4171a9c5da111d7ada3365</hash>
+        <hash alg="SHA3-384">d21cc3459871a9f6e9a893df8f8bcb85a4f20cee96e821098e2a0f2655b20c9f01f1139e7dc4a80444d627d9854c56f6</hash>
+        <hash alg="SHA3-256">bdf4b087b5d0ed2473c5ff7524b7c6dff791738715aa5499f14ed11729b3690b</hash>
+        <hash alg="SHA3-512">fedd50a88c651e5a5da1639d5c507634bd50cb9103acfdec9e0db7827656855b7d1ee19ec7318de91996e86dc5e9c38f1b507433498c75ae327b865534999a9a</hash>
+      </hashes>
+      <licenses>
+        <license>
+          <id>Apache-2.0</id>
+        </license>
+      </licenses>
+      <purl>pkg:maven/org.codehaus.plexus/plexus-xml@3.0.1?type=jar</purl>
+      <externalReferences>
+        <reference type="website">
+          <url>https://codehaus-plexus.github.io/plexus-xml/</url>
+        </reference>
+        <reference type="distribution-intake">
+          <url>https://oss.sonatype.org/service/local/staging/deploy/maven2/</url>
+        </reference>
+        <reference type="issue-tracker">
+          <url>https://github.com/codehaus-plexus/plexus-xml/issues</url>
+        </reference>
+        <reference type="mailing-list">
+          <url>https://groups.google.com/forum/#!forum/mojohaus-dev</url>
+        </reference>
+        <reference type="vcs">
+          <url>https://github.com/codehaus-plexus/plexus-xml/tree/plexus-xml-3.0.1/</url>
+        </reference>
+      </externalReferences>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.codehaus.plexus/plexus-utils@3.5.1?type=jar">
+      <publisher>Codehaus Plexus</publisher>
+      <group>org.codehaus.plexus</group>
+      <name>plexus-utils</name>
+      <version>3.5.1</version>
+      <description>A collection of various utility classes to ease working with strings, files, command lines, XML and
+    more.</description>
+      <scope>required</scope>
+      <hashes>
+        <hash alg="MD5">cdec471a77f52e687d0df4c43f392a71</hash>
+        <hash alg="SHA-1">c6bfb17c97ecc8863e88778ea301be742c62b06d</hash>
+        <hash alg="SHA-256">86e0255d4c879c61b4833ed7f13124e8bb679df47debb127326e7db7dd49a07b</hash>
+        <hash alg="SHA-512">e2d4e7bc919deb022d0fcc428da066d62c34a02d248b184ffc3edcea08ffbdc354cd018240b21a0495eafcd01723a692e583803ccb10d99fbfa97f58a49f967f</hash>
+        <hash alg="SHA-384">ace26d0a31c11f312f1f6c1300d35fa6d9ed173d1f2718639e7f0b68d987d0d8fb57ec95eb187c250a8656cac3252711</hash>
+        <hash alg="SHA3-384">01fba8224fd90332e30c8633fc6cb3d4190af08d39f117f0b4c65d440fb8c174aa777fa52275db918dc941c3e5339518</hash>
+        <hash alg="SHA3-256">79a135751f0df24eb9dd9d1d0c9c8907158234cddb1b710ebf43cc7a344a533b</hash>
+        <hash alg="SHA3-512">f1f21811c5c5125479290ed3b5b2b07c11ee4b9671bcbd24e7e8b8a4123a2686673ee064ba38c1e195acbe2b533ca738289be3064ec77062a32a756ed851fba1</hash>
+      </hashes>
+      <licenses>
+        <license>
+          <id>Apache-2.0</id>
+        </license>
+      </licenses>
+      <purl>pkg:maven/org.codehaus.plexus/plexus-utils@3.5.1?type=jar</purl>
+      <externalReferences>
+        <reference type="website">
+          <url>https://codehaus-plexus.github.io/plexus-utils/</url>
+        </reference>
+        <reference type="distribution-intake">
+          <url>https://oss.sonatype.org/service/local/staging/deploy/maven2/</url>
+        </reference>
+        <reference type="issue-tracker">
+          <url>http://github.com/codehaus-plexus/plexus-utils/issues</url>
+        </reference>
+        <reference type="mailing-list">
+          <url>http://archive.plexus.codehaus.org/user</url>
+        </reference>
+        <reference type="vcs">
+          <url>http://github.com/codehaus-plexus/plexus-utils</url>
+        </reference>
+      </externalReferences>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.codehaus.plexus/plexus-classworlds@2.8.0?type=jar">
+      <publisher>Codehaus Plexus</publisher>
+      <group>org.codehaus.plexus</group>
+      <name>plexus-classworlds</name>
+      <version>2.8.0</version>
+      <description>A class loader framework</description>
+      <scope>required</scope>
+      <hashes>
+        <hash alg="MD5">92089dee35db6423c2128559238430cb</hash>
+        <hash alg="SHA-1">5d0d8c71b61b38ce127a46702a453f9aa09a4ee2</hash>
+        <hash alg="SHA-256">081b40e0eab033cd5ac72d2501bfff4f5fd2a3eef827051111730ea152681c72</hash>
+        <hash alg="SHA-512">3f8eeaf5089244ca8e0eec46ab0d57924dd187375413ddf55edf5881a2fd17f7b4a12abd0b402e8a2d5c8428bff87809f40921eda9f6ddc20585e861825618ec</hash>
+        <hash alg="SHA-384">b689762c3c4a75b2f6eda24e97c6d77c1a550b755baa1d7f6b3151f413421380232d5474f3c1b2a15665651d8909b456</hash>
+        <hash alg="SHA3-384">929e03c89948c96515c8ff58da7653c1396e261b7c5b7d22575634f7266496d655397864ab2e129778af759993f57520</hash>
+        <hash alg="SHA3-256">a1006c9de6b5f60a8e2ee5839c2fbc128158f6008458e42e65123e7bb2e3cbbc</hash>
+        <hash alg="SHA3-512">5a813f86a7246cd2f0021d1d6891497128cefcbb2258d3865dc41eb7f4fb5f21c5875f21418a8bbff2b6b100ed0523e7101b7937aa84b6be87a808cfee73e50d</hash>
+      </hashes>
+      <licenses>
+        <license>
+          <id>Apache-2.0</id>
+        </license>
+      </licenses>
+      <purl>pkg:maven/org.codehaus.plexus/plexus-classworlds@2.8.0?type=jar</purl>
+      <externalReferences>
+        <reference type="website">
+          <url>https://codehaus-plexus.github.io/plexus-classworlds/</url>
+        </reference>
+        <reference type="distribution-intake">
+          <url>https://oss.sonatype.org/service/local/staging/deploy/maven2/</url>
+        </reference>
+        <reference type="issue-tracker">
+          <url>https://github.com/codehaus-plexus/plexus-classworlds/issues</url>
+        </reference>
+        <reference type="mailing-list">
+          <url>https://groups.google.com/forum/#!forum/mojohaus-dev</url>
+        </reference>
+        <reference type="vcs">
+          <url>https://github.com/codehaus-plexus/plexus-classworlds/tree/plexus-classworlds-2.8.0/</url>
+        </reference>
+      </externalReferences>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.apache.maven.plugin-tools/maven-plugin-annotations@3.15.1?type=jar">
+      <publisher>The Apache Software Foundation</publisher>
+      <group>org.apache.maven.plugin-tools</group>
+      <name>maven-plugin-annotations</name>
+      <version>3.15.1</version>
+      <description>Java annotations to use in Mojos</description>
+      <scope>required</scope>
+      <hashes>
+        <hash alg="MD5">0723da1364961f527fbfce10c8b9c7dd</hash>
+        <hash alg="SHA-1">ca287d08819d5d87f3a06b8f065a79eb33c3ecc3</hash>
+        <hash alg="SHA-256">b58bcb3a1f362f6e1efa2772064026bb3d4ad92e6f43a1812d8d2886489912f5</hash>
+        <hash alg="SHA-512">c02b9fc1d3892a83bae6aa12d929b2dd49b401f3b39784e0a6ce4b9eef14e5a8b3bf7a9112a8589863c780662c18b8da9efdd01862a12d1c5e02a7b25e9a7242</hash>
+        <hash alg="SHA-384">ca1bbef5ee6d2b0a7d75b2fcd4432cf633daf9e347962da5373e67324faad36130bea043e6138f699ef2d1fe226dec35</hash>
+        <hash alg="SHA3-384">c3627450180431dc53d77d9a33254e911681332fc60f6c37f9947010a80722c4fdc6c4e64a187a100a71233cc7478db9</hash>
+        <hash alg="SHA3-256">425c68faacc75830233a9f74190fed3975ecb390d23dd3eb39c7654dd75a5aa7</hash>
+        <hash alg="SHA3-512">742d7cb5f2eb07e638491fdd3ccd4aeb40d1208693e411196c54b5ebd9566e4b24a6156e34ce669c59f846ca2eca87ac9565062380e469d0f0dc6229e85d8bed</hash>
+      </hashes>
+      <licenses>
+        <license>
+          <id>Apache-2.0</id>
+          <url>https://www.apache.org/licenses/LICENSE-2.0</url>
+        </license>
+      </licenses>
+      <purl>pkg:maven/org.apache.maven.plugin-tools/maven-plugin-annotations@3.15.1?type=jar</purl>
+      <externalReferences>
+        <reference type="website">
+          <url>https://maven.apache.org/plugin-tools/maven-plugin-annotations</url>
+        </reference>
+        <reference type="build-system">
+          <url>https://ci-maven.apache.org/job/Maven/job/maven-box/job/maven-plugin-tools/</url>
+        </reference>
+        <reference type="distribution-intake">
+          <url>https://repository.apache.org/service/local/staging/deploy/maven2</url>
+        </reference>
+        <reference type="issue-tracker">
+          <url>https://issues.apache.org/jira/browse/MPLUGIN</url>
+        </reference>
+        <reference type="mailing-list">
+          <url>https://lists.apache.org/list.html?users@maven.apache.org</url>
+        </reference>
+        <reference type="vcs">
+          <url>https://github.com/apache/maven-plugin-tools/tree/maven-plugin-tools-3.15.1/maven-plugin-annotations</url>
+        </reference>
+      </externalReferences>
+    </component>
+    <component type="library" bom-ref="pkg:maven/network.ike.docs/semantic-linebreak-core@152?type=jar">
+      <publisher>IKE Network</publisher>
+      <group>network.ike.docs</group>
+      <name>semantic-linebreak-core</name>
+      <version>152</version>
+      <description>The one engine for semantic line breaks in AsciiDoc prose (design-2026-12-04-semantic-line-breaks):
+        the IKE dialect reader Komet uses to read an IKE Document, moved here from stamp-adoc-core as it was,
+        and the rules of the one form. Plain Java with no dependencies, compiled for Java 21, so that the Maven
+        tool, Komet and the IntelliJ plugin can all load it.</description>
+      <scope>required</scope>
+      <hashes>
+        <hash alg="MD5">146485092a2943c2005a3d7e5d186074</hash>
+        <hash alg="SHA-1">575ea5045e5f0d87e78686c2b67c6359891591f5</hash>
+        <hash alg="SHA-256">aae86bc9f65185016b0fb7c997aa721827c963e3d99bcca061104c3cb506856f</hash>
+        <hash alg="SHA-512">874e596be6d6cb111747eec1a5fcc8810aa8f00bf87a8a342e024a78616e83c365c0b894c13b621add0cdb031d028ef9c1272ee3cb6011c8dc1c691baddc6bf5</hash>
+        <hash alg="SHA-384">d0d578eca328b63fb4148017f0d125a39e6f9814fd2a8a45106015d7814a3acd3b461d6c0b5efbe2386045bce1f3ae21</hash>
+        <hash alg="SHA3-384">62b3a88efcb6efba1a798aba2059f5d25376a2bf8d72854d9f2f0fd26fbb597717addb23d726c2b4f924471decc775a9</hash>
+        <hash alg="SHA3-256">3e30ddab046fc9d4376029fc087114a5bb6c34d30ec4f8c6b5224519fbe13ba3</hash>
+        <hash alg="SHA3-512">c13cf55d4d8843b5b5129a32aafa3101e81174f32974e28a569638a91ff598439c7e3e938c426e97b710087fb585e0fffe0cb49bf5fcedee9d0495d1b22c3693</hash>
+      </hashes>
+      <licenses>
+        <license>
+          <id>Apache-2.0</id>
+        </license>
+      </licenses>
+      <purl>pkg:maven/network.ike.docs/semantic-linebreak-core@152?type=jar</purl>
+      <externalReferences>
+        <reference type="website">
+          <url>https://github.com/IKE-Network/ike-docs</url>
+        </reference>
+        <reference type="distribution-intake">
+          <url>https://nexus.tinkar.org/repository/ike-staging/</url>
+        </reference>
+        <reference type="vcs">
+          <url>https://github.com/IKE-Network/ike-docs/semantic-linebreak-core</url>
+        </reference>
+      </externalReferences>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.asciidoctor/asciidoctorj-api@4.0.0-alpha-ike-1?type=jar">
+      <group>org.asciidoctor</group>
+      <name>asciidoctorj-api</name>
+      <version>4.0.0-alpha-ike-1</version>
+      <description>API for AsciidoctorJ</description>
+      <scope>required</scope>
+      <hashes>
+        <hash alg="MD5">de68f79abdc12d99d1b7de03d371c507</hash>
+        <hash alg="SHA-1">73717788ba57db702c3f9f0d1eb9ad3a6d166357</hash>
+        <hash alg="SHA-256">b12a8d0ea39027def41d567f3754c5c64c65a026ddcb96cc389cc255985400b3</hash>
+        <hash alg="SHA-512">4e2a4ede9c10d131bf9ef8c9609345a5383f71cd0508dc8dc2a0da8770c1f59433d523ac98e21d9f81778c036c07b813361aeda8394c84daf1311b0d70873f0e</hash>
+        <hash alg="SHA-384">2df3567bc8e4015e925fcfc3e2349df0373921f9907dabb4e7e0c569a97a0933af259b9de68b9c6b66665df2d0de237b</hash>
+        <hash alg="SHA3-384">fb442badca8e04f666e545d53bac98eea300d615ed8cf71519d1a4aa9a6a2667faca27893a6a33300413e52d28754a72</hash>
+        <hash alg="SHA3-256">ed6c2d22a92eb3f154b6609e4c705ea56035bdb11c5ab69168a4ff6dc0488bb5</hash>
+        <hash alg="SHA3-512">e80ca0565921c981eacefaab5150991d7cef99f463271a1440a9b694c9888bfeee4403d360598e64c0406fbafc1db78912d3d79dfb611d2814905de547c6d1b2</hash>
+      </hashes>
+      <licenses>
+        <license>
+          <id>Apache-2.0</id>
+        </license>
+      </licenses>
+      <purl>pkg:maven/org.asciidoctor/asciidoctorj-api@4.0.0-alpha-ike-1?type=jar</purl>
+      <externalReferences>
+        <reference type="website">
+          <url>https://github.com/asciidoctor/asciidoctorj</url>
+        </reference>
+        <reference type="vcs">
+          <url>https://github.com/asciidoctor/asciidoctorj</url>
+        </reference>
+      </externalReferences>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.asciidoctor/asciidoctorj-java@4.0.0-alpha-ike-1?type=jar">
+      <group>org.asciidoctor</group>
+      <name>asciidoctorj-java</name>
+      <version>4.0.0-alpha-ike-1</version>
+      <description>A pure Java port of the Asciidoctor AsciiDoc processor</description>
+      <scope>required</scope>
+      <hashes>
+        <hash alg="MD5">e1b4900abb78b772039412b96f69d777</hash>
+        <hash alg="SHA-1">202b3a09a9e8a0428f5a2429f252e6c08e33b838</hash>
+        <hash alg="SHA-256">34f260fdc3dc4492623935cdaeac2786b32f9541b376fe0dfbdfcc529b0c4344</hash>
+        <hash alg="SHA-512">98edb2332dae972c4ee6c77cceccf3a21392863a6591e66d9f9c3be3b56090cfe3f0a757a213ef37868c4a9d15dcfb287efba64c8f239e98b8fbe3ec339a9cf4</hash>
+        <hash alg="SHA-384">10b57e40677346bdbcd4e4dc3c6c8b0b0dcdddb9a0261612da19a3432e53a9b959acc7531387b4283b5d4ba8f17f74aa</hash>
+        <hash alg="SHA3-384">1577c1c86b3387504bfae2829fdf4c6d506756f7c998339ff137b21da8fc53925a58a3350419bcd5c79f4d4d5673545a</hash>
+        <hash alg="SHA3-256">00519f8da9bb624c8378216e51c443156b711fd9dc173ec753fe2f60cb631ed7</hash>
+        <hash alg="SHA3-512">33956b04c0140e93f38d022557594750925cb01f7596a2d699a0356d2cee5653040a084a8d1cc7cdf5c089982f0b041fe8ed0601d5a4260448e9529dea0ec256</hash>
+      </hashes>
+      <licenses>
+        <license>
+          <id>Apache-2.0</id>
+        </license>
+      </licenses>
+      <purl>pkg:maven/org.asciidoctor/asciidoctorj-java@4.0.0-alpha-ike-1?type=jar</purl>
+      <externalReferences>
+        <reference type="website">
+          <url>https://github.com/asciidoctor/asciidoctorj</url>
+        </reference>
+        <reference type="vcs">
+          <url>https://github.com/asciidoctor/asciidoctorj</url>
+        </reference>
+      </externalReferences>
+    </component>
+    <component type="library" bom-ref="pkg:maven/network.ike.tooling/ike-build-standards@286?classifier=claude&amp;type=zip">
+      <publisher>IKE Network</publisher>
+      <group>network.ike.tooling</group>
+      <name>ike-build-standards</name>
+      <version>286</version>
+      <description>Versioned Claude instruction files for IKE projects.
+        Modular standards (Maven, Java, IKE-specific) distributed
+        as a classified Maven artifact.</description>
+      <scope>required</scope>
+      <hashes>
+        <hash alg="MD5">77caf23967afabe6a05e609c908e2ccb</hash>
+        <hash alg="SHA-1">37c51f083f2eaedd6fa707d1245efef8d236a140</hash>
+        <hash alg="SHA-256">385a7da3c4a7f810a8c49ed56a5af5755f97f9e87c408c2acfe9749f9fc5366a</hash>
+        <hash alg="SHA-512">6c23b1d86856142be557e374870184f1ee72cc2ccbbd6377f7942af90b21a631ad44f6f9e4138fa6377aa50cf44accd0d4ebc43892a37f6e371bdfd3d09f01e0</hash>
+        <hash alg="SHA-384">139551365217909639b286cd0cb94de8c66ead8bada51b70badcc810aa1314f972349635379940b12904aaf4ae859740</hash>
+        <hash alg="SHA3-384">85f8a008adbad7d7b6b908f916dd3b0a447de8dec2a6d5b6bdfb9aed521ff275ac2bbe3be352d9c97dd37cdc78fcfa84</hash>
+        <hash alg="SHA3-256">ed842c4d23950539acd5b1550ea28b141f80e1851d65cc501ec70dd9d64c354d</hash>
+        <hash alg="SHA3-512">fc52d3d8b245e648d73a1227749c97c7488ee7d2dce3c96a194ee11571938f70bff50f4325354dfda45f7e27d382f22d7a009b3cb29d4bb5fba2e834dfb0504a</hash>
+      </hashes>
+      <licenses>
+        <license>
+          <id>Apache-2.0</id>
+        </license>
+      </licenses>
+      <purl>pkg:maven/network.ike.tooling/ike-build-standards@286?classifier=claude&amp;type=zip</purl>
+      <externalReferences>
+        <reference type="website">
+          <url>https://ike.network/ike-tooling/ike-build-standards/</url>
+        </reference>
+        <reference type="distribution-intake">
+          <url>https://nexus.tinkar.org/repository/ike-staging/</url>
+        </reference>
+        <reference type="vcs">
+          <url>https://github.com/IKE-Network/ike-tooling/ike-build-standards</url>
+        </reference>
+      </externalReferences>
+    </component>
+    <component type="library" bom-ref="pkg:maven/network.ike/ike-base-parent@15?classifier=site-theme&amp;type=zip">
+      <publisher>IKE Network</publisher>
+      <group>network.ike</group>
+      <name>ike-base-parent</name>
+      <version>15</version>
+      <description>Tier 0 foundation parent for the IKE Network — the apex of the
+        parent inheritance forest, inherited by ike-tooling, ike-docs,
+        and ike-platform. Carries shared publishing metadata, GPG
+        signing, and Maven Central publishing configuration.</description>
+      <scope>required</scope>
+      <hashes>
+        <hash alg="MD5">4861c2d91f5315ae16e6d381ab776295</hash>
+        <hash alg="SHA-1">4afc8947e350270efb31619ea72252be9600400d</hash>
+        <hash alg="SHA-256">b0f1174b8b14d70f8993296cff2d83869ab68b36f7c0805224de1040f480af9b</hash>
+        <hash alg="SHA-512">66f649231b69e41e582dddcaf5e5f49d98645f341b34a4563b12e5afd6fa562d573a96b915a233286f1d824a85a49d5f7441ce4c6a4376842e40f12c699debe7</hash>
+        <hash alg="SHA-384">671f0977a818e3b7857e4c2541bc70e53422db31de9aa06edf3bf28a60f471f4304fe94894d25a52739554c6dea55def</hash>
+        <hash alg="SHA3-384">2511991bcd905dcf6ec3f440fa6fef55b94e776c4fc36e6723e241bfa26c5b9b3ba903fa4b60452ec60552d6d48d9b48</hash>
+        <hash alg="SHA3-256">7fecf8403f801f26fe771f150ffd242907d55fa5f88c76fa2a5ad51dc44cfe49</hash>
+        <hash alg="SHA3-512">6c5465212bf0eed21f914ff15d2bc521e4075978dc48ee6383691e22ce9d82ac0ee4ab3901809b2cfc8710e6a756bbc862a0831b8a713b22976f861fe8e989ff</hash>
+      </hashes>
+      <licenses>
+        <license>
+          <id>Apache-2.0</id>
+        </license>
+      </licenses>
+      <purl>pkg:maven/network.ike/ike-base-parent@15?classifier=site-theme&amp;type=zip</purl>
+      <externalReferences>
+        <reference type="website">
+          <url>https://ike.network/ike-base-parent/</url>
+        </reference>
+        <reference type="distribution-intake">
+          <url>https://nexus.tinkar.org/repository/ike-staging/</url>
+        </reference>
+        <reference type="vcs">
+          <url>https://github.com/IKE-Network/ike-base-parent</url>
+        </reference>
+      </externalReferences>
+    </component>
+    <component type="library" bom-ref="pkg:maven/network.ike.tooling/ike-build-standards@286?classifier=site-theme&amp;type=zip">
+      <publisher>IKE Network</publisher>
+      <group>network.ike.tooling</group>
+      <name>ike-build-standards</name>
+      <version>286</version>
+      <description>Versioned Claude instruction files for IKE projects.
+        Modular standards (Maven, Java, IKE-specific) distributed
+        as a classified Maven artifact.</description>
+      <scope>required</scope>
+      <hashes>
+        <hash alg="MD5">d6db06dcc371e826f21890c36c446eda</hash>
+        <hash alg="SHA-1">6da3c32e6290df3821f4d86428fd41123aedd26b</hash>
+        <hash alg="SHA-256">38e7cfdba819da14fd5e2c7a5947308764e5e44e36cdd14ab28988fd3ba0ca2f</hash>
+        <hash alg="SHA-512">2461f3da77bc4baa9c033d71af2c55a8317f4e195f347955d7c7869aea33a09399b6412da97936489fefae19304a5f1382d33e939a089b736682b1ff37ad5451</hash>
+        <hash alg="SHA-384">359b777085dc2c4dcbe6aa048e9c3b79f4aa0682299fd5d8bb51eb4c7621983b3fe1fcb0f4bf819c08271e90b69aad3a</hash>
+        <hash alg="SHA3-384">33eaa58ab8b7a09a5ae90d3de9869989259336eddec1caba88c24d3eb3601360bed13360437e40cf6f1e80fa11c51c88</hash>
+        <hash alg="SHA3-256">e8fcc9d93303a5a0c19b1a62fd35768850e2fdcbf56c1cf416cd036d858a4421</hash>
+        <hash alg="SHA3-512">2cb4c35e8a41c7a5218b4886d03783434349f12522ff92f170a8f46f760a06cd3ffd6096cfbf2b5a65b57fcd436366e811091c1f5e17427f6040b1afcc7c7fdf</hash>
+      </hashes>
+      <licenses>
+        <license>
+          <id>Apache-2.0</id>
+        </license>
+      </licenses>
+      <purl>pkg:maven/network.ike.tooling/ike-build-standards@286?classifier=site-theme&amp;type=zip</purl>
+      <externalReferences>
+        <reference type="website">
+          <url>https://ike.network/ike-tooling/ike-build-standards/</url>
+        </reference>
+        <reference type="distribution-intake">
+          <url>https://nexus.tinkar.org/repository/ike-staging/</url>
+        </reference>
+        <reference type="vcs">
+          <url>https://github.com/IKE-Network/ike-tooling/ike-build-standards</url>
+        </reference>
+      </externalReferences>
+    </component>
+    <component type="library" bom-ref="pkg:maven/network.ike.tooling/ike-build-standards@286?classifier=built-with&amp;type=zip">
+      <publisher>IKE Network</publisher>
+      <group>network.ike.tooling</group>
+      <name>ike-build-standards</name>
+      <version>286</version>
+      <description>Versioned Claude instruction files for IKE projects.
+        Modular standards (Maven, Java, IKE-specific) distributed
+        as a classified Maven artifact.</description>
+      <scope>required</scope>
+      <hashes>
+        <hash alg="MD5">ed624d46a584b40edef6331f63d7a7bb</hash>
+        <hash alg="SHA-1">21ba5152f7ac9b4c208baa1b9b4ec56408c69b76</hash>
+        <hash alg="SHA-256">2da30c0f249628f8885c230b806145eb186322bd310804fe54ec4a9182623b48</hash>
+        <hash alg="SHA-512">3e9f091325d603d7a16882bb1ecffaf5871e4f0199a7ff1adbe98934a71a4861e956bf63aa94660f77a7f8d4255272499600d718ae72df64729db674545c6725</hash>
+        <hash alg="SHA-384">d6f501317519dfae743b83485a0bd46bf7fc5841ec0e691b258e556bc2cd6c5711065d8d2a3778572f4d774f09f76e17</hash>
+        <hash alg="SHA3-384">971c49246feba1c3b0a28f8ea08733963959d8662669051b867c59252902ba34de01d4e9cf143fa90fb2803813b9f7b2</hash>
+        <hash alg="SHA3-256">7fa0fa4e4f8444a8d4eaf1eb059cc72c9ad88612c0ba6a00418a2ff674d9ce6a</hash>
+        <hash alg="SHA3-512">cdd581d71be7918df31c46add2e2fa7b8887db13c6bf00be4227a35a86ceee4da47f00f38556ea81026149642ac13ae12f9378af7b388f70d1845164f94bf38c</hash>
+      </hashes>
+      <licenses>
+        <license>
+          <id>Apache-2.0</id>
+        </license>
+      </licenses>
+      <purl>pkg:maven/network.ike.tooling/ike-build-standards@286?classifier=built-with&amp;type=zip</purl>
+      <externalReferences>
+        <reference type="website">
+          <url>https://ike.network/ike-tooling/ike-build-standards/</url>
+        </reference>
+        <reference type="distribution-intake">
+          <url>https://nexus.tinkar.org/repository/ike-staging/</url>
+        </reference>
+        <reference type="vcs">
+          <url>https://github.com/IKE-Network/ike-tooling/ike-build-standards</url>
+        </reference>
+      </externalReferences>
+    </component>
+  </components>
+  <dependencies>
+    <dependency ref="pkg:maven/network.ike.docs/semantic-linebreak@152?type=maven-plugin">
+      <dependency ref="pkg:maven/org.apache.maven/maven-plugin-api@3.9.9?type=jar"/>
+      <dependency ref="pkg:maven/org.apache.maven.plugin-tools/maven-plugin-annotations@3.15.1?type=jar"/>
+      <dependency ref="pkg:maven/network.ike.docs/semantic-linebreak-core@152?type=jar"/>
+      <dependency ref="pkg:maven/org.asciidoctor/asciidoctorj-api@4.0.0-alpha-ike-1?type=jar"/>
+      <dependency ref="pkg:maven/org.asciidoctor/asciidoctorj-java@4.0.0-alpha-ike-1?type=jar"/>
+      <dependency ref="pkg:maven/network.ike.tooling/ike-build-standards@286?classifier=claude&amp;type=zip"/>
+      <dependency ref="pkg:maven/network.ike/ike-base-parent@15?classifier=site-theme&amp;type=zip"/>
+      <dependency ref="pkg:maven/network.ike.tooling/ike-build-standards@286?classifier=site-theme&amp;type=zip"/>
+      <dependency ref="pkg:maven/network.ike.tooling/ike-build-standards@286?classifier=built-with&amp;type=zip"/>
+    </dependency>
+    <dependency ref="pkg:maven/org.apache.maven/maven-plugin-api@3.9.9?type=jar">
+      <dependency ref="pkg:maven/org.apache.maven/maven-model@3.9.9?type=jar"/>
+      <dependency ref="pkg:maven/org.apache.maven/maven-artifact@3.9.9?type=jar"/>
+      <dependency ref="pkg:maven/org.eclipse.sisu/org.eclipse.sisu.plexus@0.9.0.M3?type=jar"/>
+      <dependency ref="pkg:maven/org.codehaus.plexus/plexus-utils@3.5.1?type=jar"/>
+      <dependency ref="pkg:maven/org.codehaus.plexus/plexus-classworlds@2.8.0?type=jar"/>
+    </dependency>
+    <dependency ref="pkg:maven/org.apache.maven/maven-model@3.9.9?type=jar">
+      <dependency ref="pkg:maven/org.codehaus.plexus/plexus-utils@3.5.1?type=jar"/>
+    </dependency>
+    <dependency ref="pkg:maven/org.codehaus.plexus/plexus-utils@3.5.1?type=jar"/>
+    <dependency ref="pkg:maven/org.apache.maven/maven-artifact@3.9.9?type=jar">
+      <dependency ref="pkg:maven/org.codehaus.plexus/plexus-utils@3.5.1?type=jar"/>
+    </dependency>
+    <dependency ref="pkg:maven/org.eclipse.sisu/org.eclipse.sisu.plexus@0.9.0.M3?type=jar">
+      <dependency ref="pkg:maven/org.eclipse.sisu/org.eclipse.sisu.inject@0.9.0.M3?type=jar"/>
+      <dependency ref="pkg:maven/org.codehaus.plexus/plexus-component-annotations@2.1.0?type=jar"/>
+      <dependency ref="pkg:maven/org.codehaus.plexus/plexus-classworlds@2.8.0?type=jar"/>
+      <dependency ref="pkg:maven/org.codehaus.plexus/plexus-utils@3.5.1?type=jar"/>
+      <dependency ref="pkg:maven/org.codehaus.plexus/plexus-xml@3.0.1?type=jar"/>
+    </dependency>
+    <dependency ref="pkg:maven/org.eclipse.sisu/org.eclipse.sisu.inject@0.9.0.M3?type=jar"/>
+    <dependency ref="pkg:maven/org.codehaus.plexus/plexus-component-annotations@2.1.0?type=jar"/>
+    <dependency ref="pkg:maven/org.codehaus.plexus/plexus-classworlds@2.8.0?type=jar"/>
+    <dependency ref="pkg:maven/org.codehaus.plexus/plexus-xml@3.0.1?type=jar"/>
+    <dependency ref="pkg:maven/org.apache.maven.plugin-tools/maven-plugin-annotations@3.15.1?type=jar"/>
+    <dependency ref="pkg:maven/network.ike.docs/semantic-linebreak-core@152?type=jar"/>
+    <dependency ref="pkg:maven/org.asciidoctor/asciidoctorj-api@4.0.0-alpha-ike-1?type=jar"/>
+    <dependency ref="pkg:maven/org.asciidoctor/asciidoctorj-java@4.0.0-alpha-ike-1?type=jar">
+      <dependency ref="pkg:maven/org.asciidoctor/asciidoctorj-api@4.0.0-alpha-ike-1?type=jar"/>
+    </dependency>
+    <dependency ref="pkg:maven/network.ike.tooling/ike-build-standards@286?classifier=claude&amp;type=zip"/>
+    <dependency ref="pkg:maven/network.ike/ike-base-parent@15?classifier=site-theme&amp;type=zip"/>
+    <dependency ref="pkg:maven/network.ike.tooling/ike-build-standards@286?classifier=site-theme&amp;type=zip"/>
+    <dependency ref="pkg:maven/network.ike.tooling/ike-build-standards@286?classifier=built-with&amp;type=zip"/>
+  </dependencies>
+</bom>

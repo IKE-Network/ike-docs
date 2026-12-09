@@ -1,0 +1,253 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="stylesheet" href="jacoco-resources/ike-theme.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SemanticLineBreaker.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><a href="../index.html" style="font-weight:bold;margin-right:8px">← Project Site</a> | <span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Semantic Linebreak</a> &gt; <a href="index.source.html" class="el_package">network.ike.tools.linebreak</a> &gt; <span class="el_source">SemanticLineBreaker.java</span></div><h1>SemanticLineBreaker.java</h1><pre class="source lang-java linenums">package network.ike.tools.linebreak;
+
+import network.ike.docs.linebreak.DocumentForm;
+import network.ike.docs.linebreak.ProseAuthority;
+
+import java.io.IOException;
+import java.nio.file.FileVisitResult;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.PathMatcher;
+import java.nio.file.SimpleFileVisitor;
+import java.nio.file.attribute.BasicFileAttributes;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
+
+/**
+ * Puts the prose of AsciiDoc files in the one form of semantic line breaks (design-2026-12-04-semantic-line-breaks,
+ * ruled by KEC on 2026-12-04): each sentence starts a line, a line ends after every comma, semicolon, colon and dash
+ * and before each listed word, and a piece still longer than 72 columns breaks at a word. The rules are those of
+ * {@link network.ike.docs.linebreak.OneForm}, which Komet uses as well.
+ *
+ * &lt;p&gt;Asciidoctor decides what is prose, and judges what a reader sees: a file is changed only where Asciidoctor names
+ * a passage of prose whose lines it can confirm, and a change after which Asciidoctor renders the file differently is
+ * given back. A second run changes nothing.
+ */
+public class SemanticLineBreaker {
+
+    /** What one run did, over all its files. */
+<span class="fc" id="L30">    public record Totals(int files, int filesChanged, int passages, int passagesChanged, int unconfirmed, int refused,</span>
+                         int givenBack) {
+    }
+
+<span class="fc" id="L34">    private boolean dryRun = false;</span>
+<span class="fc" id="L35">    private boolean verbose = false;</span>
+    private Path output;
+<span class="fc" id="L37">    private Consumer&lt;String&gt; out = System.err::println;</span>
+
+    /** Creates a semantic line breaker that writes the files it changes. */
+<span class="fc" id="L40">    public SemanticLineBreaker() {</span>
+<span class="fc" id="L41">    }</span>
+
+    /**
+     * Writes nothing: reports what would change.
+     *
+     * @param dryRun true to write nothing
+     */
+    void setDryRun(boolean dryRun) {
+<span class="fc" id="L49">        this.dryRun = dryRun;</span>
+<span class="fc" id="L50">    }</span>
+
+    /**
+     * Writes the result of a single file here, and leaves the file as it is.
+     *
+     * @param output the file to write, or null to write each file in place
+     */
+    void setOutput(Path output) {
+<span class="fc" id="L58">        this.output = output;</span>
+<span class="fc" id="L59">    }</span>
+
+    /**
+     * Reports each passage that changes.
+     *
+     * @param verbose true to report each passage
+     */
+    void setVerbose(boolean verbose) {
+<span class="nc" id="L67">        this.verbose = verbose;</span>
+<span class="nc" id="L68">    }</span>
+
+    /**
+     * Where the reports go.
+     *
+     * @param out the consumer of each line of report
+     */
+    void setOut(Consumer&lt;String&gt; out) {
+<span class="fc" id="L76">        this.out = out;</span>
+<span class="fc" id="L77">    }</span>
+
+    /**
+     * Command-line entry point.
+     *
+     * @param args options and the files or folders to put in the form
+     * @throws IOException if a file cannot be read or written
+     */
+    public static void main(String[] args) throws IOException {
+<span class="nc" id="L86">        SemanticLineBreaker tool = new SemanticLineBreaker();</span>
+<span class="nc" id="L87">        List&lt;Path&gt; inputs = new ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L88" title="All 2 branches missed.">        for (int i = 0; i &lt; args.length; i++) {</span>
+<span class="nc" id="L89">            String arg = args[i];</span>
+<span class="nc bnc" id="L90" title="All 5 branches missed.">            switch (arg) {</span>
+<span class="nc" id="L91">                case &quot;--output&quot;, &quot;-o&quot; -&gt; tool.output = Path.of(args[++i]);</span>
+<span class="nc" id="L92">                case &quot;--dry-run&quot;, &quot;-n&quot; -&gt; tool.dryRun = true;</span>
+<span class="nc" id="L93">                case &quot;--verbose&quot;, &quot;-v&quot; -&gt; tool.verbose = true;</span>
+                case &quot;--help&quot;, &quot;-h&quot; -&gt; {
+<span class="nc" id="L95">                    printUsage();</span>
+<span class="nc" id="L96">                    return;</span>
+                }
+                default -&gt; {
+<span class="nc bnc" id="L99" title="All 2 branches missed.">                    if (arg.startsWith(&quot;-&quot;)) {</span>
+<span class="nc" id="L100">                        System.err.println(&quot;Unknown option: &quot; + arg);</span>
+<span class="nc" id="L101">                        printUsage();</span>
+<span class="nc" id="L102">                        System.exit(1);</span>
+                    }
+<span class="nc" id="L104">                    inputs.add(Path.of(arg));</span>
+                }
+            }
+        }
+<span class="nc bnc" id="L108" title="All 2 branches missed.">        if (inputs.isEmpty()) {</span>
+<span class="nc" id="L109">            printUsage();</span>
+<span class="nc" id="L110">            System.exit(1);</span>
+        }
+<span class="nc" id="L112">        List&lt;Path&gt; files = new ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L113" title="All 2 branches missed.">        for (Path input : inputs) {</span>
+<span class="nc bnc" id="L114" title="All 2 branches missed.">            if (!Files.exists(input)) {</span>
+<span class="nc" id="L115">                System.err.println(&quot;Not found: &quot; + input);</span>
+<span class="nc" id="L116">                System.exit(1);</span>
+            }
+<span class="nc bnc" id="L118" title="All 2 branches missed.">            if (Files.isDirectory(input)) {</span>
+<span class="nc" id="L119">                collectAdocFiles(input, files);</span>
+            } else {
+<span class="nc" id="L121">                files.add(input);</span>
+            }
+<span class="nc" id="L123">        }</span>
+<span class="nc" id="L124">        tool.run(files);</span>
+<span class="nc" id="L125">    }</span>
+
+    /**
+     * Puts the prose of each file in the form.
+     *
+     * @param files the AsciiDoc files
+     * @return what the run did
+     * @throws IOException if a file cannot be read or written
+     */
+    public Totals run(List&lt;Path&gt; files) throws IOException {
+<span class="pc bpc" id="L135" title="1 of 4 branches missed.">        if (output != null &amp;&amp; files.size() != 1) {</span>
+<span class="nc" id="L136">            throw new IllegalArgumentException(&quot;an output file is for one input file, not &quot; + files.size());</span>
+        }
+<span class="fc" id="L138">        int filesChanged = 0;</span>
+<span class="fc" id="L139">        int passages = 0;</span>
+<span class="fc" id="L140">        int passagesChanged = 0;</span>
+<span class="fc" id="L141">        int unconfirmed = 0;</span>
+<span class="fc" id="L142">        int refused = 0;</span>
+<span class="fc" id="L143">        int givenBack = 0;</span>
+<span class="fc" id="L144">        try (AsciidoctorProse asciidoctor = new AsciidoctorProse()) {</span>
+<span class="fc bfc" id="L145" title="All 2 branches covered.">            for (Path file : files) {</span>
+<span class="fc" id="L146">                DocumentForm.Result result = processFile(asciidoctor, file);</span>
+<span class="fc bfc" id="L147" title="All 2 branches covered.">                filesChanged += result.changed() ? 1 : 0;</span>
+<span class="fc" id="L148">                passages += result.passages();</span>
+<span class="fc" id="L149">                passagesChanged += result.changes().size();</span>
+<span class="fc" id="L150">                unconfirmed += result.unconfirmed();</span>
+<span class="fc" id="L151">                refused += result.refused();</span>
+<span class="fc" id="L152">                givenBack += result.givenBack();</span>
+<span class="fc" id="L153">            }</span>
+        }
+<span class="fc" id="L155">        Totals totals = new Totals(files.size(), filesChanged, passages, passagesChanged, unconfirmed, refused, givenBack);</span>
+<span class="fc" id="L156">        out.accept(String.format(&quot;%d of %d file(s) %s; %d of %d passage(s) of prose %s.%s&quot;, filesChanged, files.size(),</span>
+<span class="fc bfc" id="L157" title="All 2 branches covered.">                dryRun ? &quot;are not in the form&quot; : &quot;put in the form&quot;, passagesChanged, passages,</span>
+<span class="fc bfc" id="L158" title="All 2 branches covered.">                dryRun ? &quot;would change&quot; : &quot;changed&quot;,</span>
+<span class="pc bpc" id="L159" title="1 of 2 branches missed.">                unconfirmed + refused + givenBack == 0 ? &quot;&quot;</span>
+<span class="pc" id="L160">                        : String.format(&quot; Left as they are: %d Asciidoctor does not confirm, %d whose new lines would &quot;</span>
+                                + &quot;change the blocks, %d whose change would change what a reader sees.&quot;,
+<span class="nc" id="L162">                        unconfirmed, refused, givenBack)));</span>
+<span class="fc" id="L163">        return totals;</span>
+    }
+
+    /**
+     * Puts the prose of one file in the form, and writes it unless this is a dry run.
+     *
+     * @param asciidoctor the authority, started once for the run
+     * @param file        the file
+     * @return what was done to it
+     * @throws IOException if the file cannot be read or written
+     */
+    DocumentForm.Result processFile(AsciidoctorProse asciidoctor, Path file) throws IOException {
+        // The file's own trailing-newline state survives (IKE-Network/ike-issues#503).
+<span class="fc" id="L176">        String raw = Files.readString(file);</span>
+<span class="fc" id="L177">        boolean trailingNewline = raw.endsWith(&quot;\n&quot;);</span>
+<span class="fc" id="L178">        List&lt;String&gt; lines = raw.lines().toList();</span>
+<span class="fc" id="L179">        Path folder = file.toAbsolutePath().getParent();</span>
+<span class="fc" id="L180">        ProseAuthority authority = asciidoctor.in(folder);</span>
+<span class="fc" id="L181">        DocumentForm.Result result = DocumentForm.apply(lines, authority);</span>
+<span class="pc bpc" id="L182" title="1 of 2 branches missed.">        if (verbose) {</span>
+<span class="nc bnc" id="L183" title="All 2 branches missed.">            for (DocumentForm.Change change : result.changes()) {</span>
+<span class="nc" id="L184">                out.accept(String.format(&quot;%s:%d-%d: %d line(s) to %d&quot;, file, change.first(), change.last(),</span>
+<span class="nc" id="L185">                        change.before().size(), change.after().size()));</span>
+<span class="nc" id="L186">            }</span>
+        }
+<span class="fc bfc" id="L188" title="All 2 branches covered.">        if (result.changed()) {</span>
+<span class="fc" id="L189">            out.accept(String.format(&quot;%s: %d of %d passage(s) %s&quot;, file, result.changes().size(), result.passages(),</span>
+<span class="fc bfc" id="L190" title="All 2 branches covered.">                    dryRun ? &quot;not in the form&quot; : &quot;put in the form&quot;));</span>
+        }
+<span class="pc bpc" id="L192" title="1 of 6 branches missed.">        if (!dryRun &amp;&amp; (result.changed() || output != null)) {</span>
+<span class="fc" id="L193">            String text = String.join(&quot;\n&quot;, result.lines());</span>
+<span class="fc bfc" id="L194" title="All 2 branches covered.">            Path target = output != null ? output : file;</span>
+<span class="fc bfc" id="L195" title="All 2 branches covered.">            Files.writeString(target, trailingNewline ? text + &quot;\n&quot; : text);</span>
+<span class="fc bfc" id="L196" title="All 2 branches covered.">            if (output != null) {</span>
+<span class="fc" id="L197">                out.accept(&quot;Wrote &quot; + target);</span>
+            }
+        }
+<span class="fc" id="L200">        return result;</span>
+    }
+
+    /**
+     * Collects every {@code *.adoc} file under a folder, skipping {@code target} folders.
+     *
+     * @param dir    the folder
+     * @param result where the files go
+     * @throws IOException if the folder cannot be walked
+     */
+    static void collectAdocFiles(Path dir, List&lt;Path&gt; result) throws IOException {
+<span class="fc" id="L211">        PathMatcher matcher = dir.getFileSystem().getPathMatcher(&quot;glob:*.adoc&quot;);</span>
+<span class="fc" id="L212">        Files.walkFileTree(dir, new SimpleFileVisitor&lt;&gt;() {</span>
+            @Override
+            public FileVisitResult preVisitDirectory(Path d, BasicFileAttributes attrs) {
+<span class="pc bpc" id="L215" title="1 of 4 branches missed.">                if (d.getFileName() != null &amp;&amp; d.getFileName().toString().equals(&quot;target&quot;)) {</span>
+<span class="fc" id="L216">                    return FileVisitResult.SKIP_SUBTREE;</span>
+                }
+<span class="fc" id="L218">                return FileVisitResult.CONTINUE;</span>
+            }
+
+            @Override
+            public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) {
+<span class="fc bfc" id="L223" title="All 2 branches covered.">                if (matcher.matches(file.getFileName())) {</span>
+<span class="fc" id="L224">                    result.add(file);</span>
+                }
+<span class="fc" id="L226">                return FileVisitResult.CONTINUE;</span>
+            }
+        });
+<span class="fc" id="L229">        result.sort(null);</span>
+<span class="fc" id="L230">    }</span>
+
+    private static void printUsage() {
+<span class="nc" id="L233">        System.err.println(&quot;&quot;&quot;</span>
+                Usage: semantic-linebreak [options] &lt;file.adoc or folder&gt; ...
+
+                Puts the prose of AsciiDoc files in the one form of semantic line breaks: each sentence
+                starts a line; a line ends after every comma, semicolon, colon and dash, and before and,
+                or, nor, with, without, but, because, although, though, unless, until, whereas, while,
+                if, when, where, whether, rather, which, who and whose; a piece still longer than 72
+                columns breaks at a word. Asciidoctor decides what is prose, and a change that would
+                change what a reader sees is not made. A second run changes nothing.
+
+                A folder is walked for *.adoc files, skipping target folders.
+
+                Options:
+                  -o, --output    Write the result of the one input file here, and leave the file as it is
+                  -n, --dry-run   Write nothing; report what would change
+                  -v, --verbose   Report each passage that changes
+                  -h, --help      Show this message
+                &quot;&quot;&quot;);
+<span class="nc" id="L251">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

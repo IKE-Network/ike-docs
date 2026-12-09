@@ -35,7 +35,7 @@ loadScripts(document, 'script');</script>
 <li><a href="../../../../search.html">Search</a></li>
 <li><a href="../../../../help-doc.html#class">Help</a></li>
 </ul>
-<div class="about-language"><b>Koncept Extension</b> 151</div>
+<div class="about-language"><b>Koncept Extension</b> 152</div>
 </div>
 </div>
 <div class="sub-nav">
@@ -184,8 +184,7 @@ family; DocBook and Typst get their listings plain, as before.</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#register(org.asciidoctor.Asciidoctor)" class="member-name-link">register</a><wbr>(org.asciidoctor.Asciidoctor&nbsp;asciidoctor)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Registers the highlighter with an Asciidoctor under its name, with the tree processor that keeps a source
-block with no language away from it (<a href="SourceWithoutLanguageTreeprocessor.html" title="class in network.ike.docs.koncept"><code>SourceWithoutLanguageTreeprocessor</code></a>).</div>
+<div class="block">Registers the highlighter with an Asciidoctor under its name.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#stylesheet()" class="member-name-link">stylesheet</a>()</code></div>
@@ -285,8 +284,9 @@ block with no language away from it (<a href="SourceWithoutLanguageTreeprocessor
 <h3>register</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">register</span><wbr><span class="parameters">(org.asciidoctor.Asciidoctor&nbsp;asciidoctor)</span></div>
-<div class="block">Registers the highlighter with an Asciidoctor under its name, with the tree processor that keeps a source
-block with no language away from it (<a href="SourceWithoutLanguageTreeprocessor.html" title="class in network.ike.docs.koncept"><code>SourceWithoutLanguageTreeprocessor</code></a>).</div>
+<div class="block">Registers the highlighter with an Asciidoctor under its name. A source block with no language comes to it
+as any other and is left plain: the tree processor that gave such a block an empty language on AsciidoctorJ 3
+is not needed on the Java implementation of AsciidoctorJ 4 (IKE-Network/ike-issues#1421).</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>asciidoctor</code> - the Asciidoctor to register with</dd>

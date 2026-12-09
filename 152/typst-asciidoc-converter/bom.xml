@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bom serialNumber="urn:uuid:4e366583-8198-34d7-a3b8-e0421ef8a1c1" version="1" xmlns="http://cyclonedx.org/schema/bom/1.6">
+  <metadata>
+    <lifecycles>
+      <lifecycle>
+        <phase>build</phase>
+      </lifecycle>
+    </lifecycles>
+    <tools>
+      <components>
+        <component type="library">
+          <author>OWASP Foundation</author>
+          <group>org.cyclonedx</group>
+          <name>cyclonedx-maven-plugin</name>
+          <version>2.9.0</version>
+          <description>CycloneDX Maven plugin</description>
+          <hashes>
+            <hash alg="MD5">dfaeab7ec837ce07874e2ee66fdc57d3</hash>
+            <hash alg="SHA-1">8bab47bafc8183d0a5f37790ff55ed05ead1ae2d</hash>
+            <hash alg="SHA-256">67117e03eae4a03ca8bab3add044995f4899aa21798a2510b8265ef8101e90ac</hash>
+            <hash alg="SHA-512">ae6b706516bb76da806b7854aef9e348fa593f5159ae9d693ad38942165c0ebc0846d977a477f6029612d43468fd2cd73a5aa253c228a94fb8d184e0acefc3d2</hash>
+            <hash alg="SHA-384">ee872354d8b0dcd6f9835a913b3aaba70d9365a46043be78020183282a1e9fca812e969246cbe31d642541591b46648b</hash>
+            <hash alg="SHA3-384">e5167f9e7ceba3b7b4d1900c404543907868745334bedc69cdf79c271727148413033a3b1426b733b7549e612e44adee</hash>
+            <hash alg="SHA3-256">41fc0bc2275f354e2c7da01041ce73ce677364799cba53920a180aa5d4571c63</hash>
+            <hash alg="SHA3-512">ed7f97900b09b818dbc0b8a23c00a2843e1bc34e2e8eb5b6df52533af0a15b721de6f7d5c2fd9352b8d4fde768e080053b40a16f0f9f04c336fe9b44abe83fc0</hash>
+          </hashes>
+        </component>
+      </components>
+    </tools>
+    <component type="library" bom-ref="pkg:maven/network.ike.docs/typst-asciidoc-converter@152?type=jar">
+      <publisher>IKE Network</publisher>
+      <group>network.ike.docs</group>
+      <name>typst-asciidoc-converter</name>
+      <version>152</version>
+      <description>AsciidoctorJ converter for the `typst` backend: walks the Asciidoctor
+        AST and emits Typst source (.typ) for the Typst print target
+        (IKE-Network/ike-issues#1307, design topic dev-document-surface-pages).
+        The network.ike.docs.typst package is the seed of the shared Typst
+        writer library (document setup, text escaping) that Komet's
+        block-model writer will consume as well.</description>
+      <licenses>
+        <license>
+          <id>Apache-2.0</id>
+        </license>
+      </licenses>
+      <purl>pkg:maven/network.ike.docs/typst-asciidoc-converter@152?type=jar</purl>
+      <externalReferences>
+        <reference type="website">
+          <url>https://github.com/IKE-Network/ike-docs</url>
+        </reference>
+        <reference type="distribution-intake">
+          <url>https://nexus.tinkar.org/repository/ike-staging/</url>
+        </reference>
+        <reference type="vcs">
+          <url>https://github.com/IKE-Network/ike-docs/typst-asciidoc-converter</url>
+        </reference>
+      </externalReferences>
+    </component>
+    <properties>
+      <property name="maven.goal">makeBom</property>
+      <property name="maven.scopes">compile,provided,runtime,system</property>
+      <property name="cdx:reproducible">enabled</property>
+    </properties>
+  </metadata>
+  <components>
+    <component type="library" bom-ref="pkg:maven/org.asciidoctor/asciidoctorj-api@4.0.0-alpha-ike-1?type=jar">
+      <group>org.asciidoctor</group>
+      <name>asciidoctorj-api</name>
+      <version>4.0.0-alpha-ike-1</version>
+      <description>API for AsciidoctorJ</description>
+      <scope>required</scope>
+      <hashes>
+        <hash alg="MD5">de68f79abdc12d99d1b7de03d371c507</hash>
+        <hash alg="SHA-1">73717788ba57db702c3f9f0d1eb9ad3a6d166357</hash>
+        <hash alg="SHA-256">b12a8d0ea39027def41d567f3754c5c64c65a026ddcb96cc389cc255985400b3</hash>
+        <hash alg="SHA-512">4e2a4ede9c10d131bf9ef8c9609345a5383f71cd0508dc8dc2a0da8770c1f59433d523ac98e21d9f81778c036c07b813361aeda8394c84daf1311b0d70873f0e</hash>
+        <hash alg="SHA-384">2df3567bc8e4015e925fcfc3e2349df0373921f9907dabb4e7e0c569a97a0933af259b9de68b9c6b66665df2d0de237b</hash>
+        <hash alg="SHA3-384">fb442badca8e04f666e545d53bac98eea300d615ed8cf71519d1a4aa9a6a2667faca27893a6a33300413e52d28754a72</hash>
+        <hash alg="SHA3-256">ed6c2d22a92eb3f154b6609e4c705ea56035bdb11c5ab69168a4ff6dc0488bb5</hash>
+        <hash alg="SHA3-512">e80ca0565921c981eacefaab5150991d7cef99f463271a1440a9b694c9888bfeee4403d360598e64c0406fbafc1db78912d3d79dfb611d2814905de547c6d1b2</hash>
+      </hashes>
+      <licenses>
+        <license>
+          <id>Apache-2.0</id>
+        </license>
+      </licenses>
+      <purl>pkg:maven/org.asciidoctor/asciidoctorj-api@4.0.0-alpha-ike-1?type=jar</purl>
+      <externalReferences>
+        <reference type="website">
+          <url>https://github.com/asciidoctor/asciidoctorj</url>
+        </reference>
+        <reference type="vcs">
+          <url>https://github.com/asciidoctor/asciidoctorj</url>
+        </reference>
+      </externalReferences>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.slf4j/slf4j-api@2.0.12?type=jar">
+      <publisher>QOS.ch</publisher>
+      <group>org.slf4j</group>
+      <name>slf4j-api</name>
+      <version>2.0.12</version>
+      <description>The slf4j API</description>
+      <scope>required</scope>
+      <hashes>
+        <hash alg="MD5">86eb051f2e2d6497a3a57810c963a9d6</hash>
+        <hash alg="SHA-1">48f109a2a6d8f446c794f3e3fa0d86df0cdfa312</hash>
+        <hash alg="SHA-256">a79502b8abdfbd722846a27691226a4088682d6d35654f9b80e2a9ccacf7ed47</hash>
+        <hash alg="SHA-512">5bc0a61bd32b63ab7d44e210f1dcc3e4dc7417186ab8a2297f22edfa631513cc55b7fe3bb15eb0124b9a30dcfd4d168932bf3262cf6491feb2facbdfbe661e72</hash>
+        <hash alg="SHA-384">7c8d503d37899b577f39e5a3517b69034cad655e31d4b783313533bf49054f25b0ae87f8c32e4eb40677a53011e6bbce</hash>
+        <hash alg="SHA3-384">9bf58592bbf1d21ec6a6a55a084ea21a16d5d5c38dbadcded450ef6af8717b364beae497fdb600d9d3695e62fb26fe4b</hash>
+        <hash alg="SHA3-256">72000cfd589a16b4eb81e4ac648a2781847aafe0dd464fa260fdd79196ccc693</hash>
+        <hash alg="SHA3-512">1f91affc70ce6fdfa69be146d9f23835702a22c3a47b6c495b6964b3ea80d901bb1517b26e9fc973a3e6c7f38c25b74397856ae236519bf3d2ea96148c3118e2</hash>
+      </hashes>
+      <licenses>
+        <license>
+          <id>MIT</id>
+          <url>https://opensource.org/license/mit/</url>
+        </license>
+      </licenses>
+      <purl>pkg:maven/org.slf4j/slf4j-api@2.0.12?type=jar</purl>
+      <externalReferences>
+        <reference type="website">
+          <url>http://www.slf4j.org</url>
+        </reference>
+        <reference type="distribution-intake">
+          <url>https://oss.sonatype.org/service/local/staging/deploy/maven2/</url>
+        </reference>
+        <reference type="vcs">
+          <url>https://github.com/qos-ch/slf4j/slf4j-parent/slf4j-api</url>
+        </reference>
+      </externalReferences>
+    </component>
+    <component type="library" bom-ref="pkg:maven/network.ike/ike-base-parent@15?classifier=site-theme&amp;type=zip">
+      <publisher>IKE Network</publisher>
+      <group>network.ike</group>
+      <name>ike-base-parent</name>
+      <version>15</version>
+      <description>Tier 0 foundation parent for the IKE Network — the apex of the
+        parent inheritance forest, inherited by ike-tooling, ike-docs,
+        and ike-platform. Carries shared publishing metadata, GPG
+        signing, and Maven Central publishing configuration.</description>
+      <scope>required</scope>
+      <hashes>
+        <hash alg="MD5">4861c2d91f5315ae16e6d381ab776295</hash>
+        <hash alg="SHA-1">4afc8947e350270efb31619ea72252be9600400d</hash>
+        <hash alg="SHA-256">b0f1174b8b14d70f8993296cff2d83869ab68b36f7c0805224de1040f480af9b</hash>
+        <hash alg="SHA-512">66f649231b69e41e582dddcaf5e5f49d98645f341b34a4563b12e5afd6fa562d573a96b915a233286f1d824a85a49d5f7441ce4c6a4376842e40f12c699debe7</hash>
+        <hash alg="SHA-384">671f0977a818e3b7857e4c2541bc70e53422db31de9aa06edf3bf28a60f471f4304fe94894d25a52739554c6dea55def</hash>
+        <hash alg="SHA3-384">2511991bcd905dcf6ec3f440fa6fef55b94e776c4fc36e6723e241bfa26c5b9b3ba903fa4b60452ec60552d6d48d9b48</hash>
+        <hash alg="SHA3-256">7fecf8403f801f26fe771f150ffd242907d55fa5f88c76fa2a5ad51dc44cfe49</hash>
+        <hash alg="SHA3-512">6c5465212bf0eed21f914ff15d2bc521e4075978dc48ee6383691e22ce9d82ac0ee4ab3901809b2cfc8710e6a756bbc862a0831b8a713b22976f861fe8e989ff</hash>
+      </hashes>
+      <licenses>
+        <license>
+          <id>Apache-2.0</id>
+        </license>
+      </licenses>
+      <purl>pkg:maven/network.ike/ike-base-parent@15?classifier=site-theme&amp;type=zip</purl>
+      <externalReferences>
+        <reference type="website">
+          <url>https://ike.network/ike-base-parent/</url>
+        </reference>
+        <reference type="distribution-intake">
+          <url>https://nexus.tinkar.org/repository/ike-staging/</url>
+        </reference>
+        <reference type="vcs">
+          <url>https://github.com/IKE-Network/ike-base-parent</url>
+        </reference>
+      </externalReferences>
+    </component>
+  </components>
+  <dependencies>
+    <dependency ref="pkg:maven/network.ike.docs/typst-asciidoc-converter@152?type=jar">
+      <dependency ref="pkg:maven/org.asciidoctor/asciidoctorj-api@4.0.0-alpha-ike-1?type=jar"/>
+      <dependency ref="pkg:maven/org.slf4j/slf4j-api@2.0.12?type=jar"/>
+      <dependency ref="pkg:maven/network.ike/ike-base-parent@15?classifier=site-theme&amp;type=zip"/>
+    </dependency>
+    <dependency ref="pkg:maven/org.asciidoctor/asciidoctorj-api@4.0.0-alpha-ike-1?type=jar"/>
+    <dependency ref="pkg:maven/org.slf4j/slf4j-api@2.0.12?type=jar"/>
+    <dependency ref="pkg:maven/network.ike/ike-base-parent@15?classifier=site-theme&amp;type=zip"/>
+  </dependencies>
+</bom>

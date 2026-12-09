@@ -23,15 +23,15 @@ import java.util.logging.Logger;
 
 /**
  * Asciidoctor as the authority on what a document's prose is and on what a reader sees
- * (design-2026-12-04-semantic-line-breaks, decision 7). It runs on AsciidoctorJ with JRuby today, and moves to the
- * Java implementation of AsciidoctorJ 4 when that is released (KEC, 2026-12-04).
+ * (design-2026-12-04-semantic-line-breaks, decision 7). It runs on the Java implementation of AsciidoctorJ 4
+ * (KEC, 2026-12-04; IKE-Network/ike-issues#1421).
  *
  * &lt;p&gt;Asciidoctor gives the first line of a block and its lines of text, and nothing about where the block ends. A
  * passage is confirmed only when the file's lines from that first line on are exactly its lines of text, so a
  * paragraph with a comment line or a conditional inside it is never confirmed, and is left alone.
  *
  * &lt;p&gt;Asciidoctor's own messages about a document, such as an include it cannot find, are collected and not printed:
- * the documentation build reports them. AsciidoctorJ on JRuby also writes every message to the Java logger
+ * the documentation build reports them. AsciidoctorJ also writes every message to the Java logger
  * {@code asciidoctor}; a filter on that logger drops the messages of this tool's own calls, on the thread that makes
  * them, and lets every other caller's through.
  */

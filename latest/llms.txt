@@ -22,6 +22,7 @@
 
 - [Project Summary](https://ike.network/ike-docs/summary.html.md)
 - [Maven Coordinates](https://ike.network/ike-docs/dependency-info.html.md)
+- [Project Dependency Management](https://ike.network/ike-docs/dependency-management.html.md)
 - [Project Plugins](https://ike.network/ike-docs/plugins.html.md)
 - [Project Plugin Management](https://ike.network/ike-docs/plugin-management.html.md)
 - [Project Distribution Management](https://ike.network/ike-docs/distribution-management.html.md)

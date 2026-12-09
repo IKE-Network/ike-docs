@@ -1,12 +1,12 @@
 ---
-date_published: 2026-12-07
-date_modified: 2026-12-07
+date_published: 2026-12-08
+date_modified: 2026-12-08
 canonical_url: https://github.com/IKE-Network/ike-docs/built-with.html
 ---
 
 # Built With
 
-Open-source software that `semantic-linebreak` 151 depends on, links against, ships within, or invokes at runtime.
+Open-source software that `semantic-linebreak` 152 depends on, links against, ships within, or invokes at runtime.
 
 Three layers of attribution ship with each release:
 
@@ -71,17 +71,9 @@ Direct dependencies of this module, grouped by SPDX expression. Generated from `
 
 | SPDX Expression | Components |
 | --- | --- |
-| `Apache-2.0` | 26 |
+| `Apache-2.0` | 15 |
 | `EPL-2.0` | 2 |
-| `EPL-2.0 OR GPL-2.0 OR LGPL-2.1` | 3 |
-| `BSD-3-Clause` | 5 |
-| `EPL-2.0 OR GNU General Public License Version 2 OR GNU Lesser General Public License Version 2.1` | 1 |
-| `MIT` | 3 |
-| `Apache-2.0 OR GNU Lesser General Public License version 3` | 2 |
-| `EPL-1.0` | 1 |
-| `BSD-4-Clause` | 1 |
-| `BSD-2-Clause` | 1 |
-| **Total** | **45** |
+| **Total** | **17** |
 
 For full per-component detail (group, artifact, version, hashes, transitive deps), see [bom.json](bom.json)[1] or [licenses.html](licenses.html)[2].
 

@@ -265,7 +265,7 @@ public class AsciidocMojo implements org.apache.maven.api.plugin.Mojo {
 
 <span class="fc" id="L266">        getLog().info(&quot;ike:asciidoc — source: &quot; + sourceDirectory);</span>
 
-        // Suppress JRuby/AsciidoctorJ java.util.logging output to stderr.
+        // Suppress AsciidoctorJ's java.util.logging output to stderr.
         // Our LogHandler routes messages through Maven's logger instead.
 <span class="fc" id="L270">        Logger asciidoctorLogger = Logger.getLogger(&quot;asciidoctor&quot;);</span>
 <span class="fc" id="L271">        asciidoctorLogger.setUseParentHandlers(false);</span>
@@ -283,17 +283,17 @@ public class AsciidocMojo implements org.apache.maven.api.plugin.Mojo {
             // Asciidoctor is created. These three are registered here as well,
             // so the goal does not depend on ServiceLoader visibility inside
             // the plugin realm. They stay for the whole run.
-<span class="fc" id="L286">            asciidoctor.javaExtensionRegistry()</span>
+<span class="fc" id="L286">            asciidoctor.getExtensionRegistry()</span>
 <span class="fc" id="L287">                    .inlineMacro(KonceptInlineMacro.class);</span>
-<span class="fc" id="L288">            asciidoctor.javaConverterRegistry().register(TypstConverter.class);</span>
+<span class="fc" id="L288">            asciidoctor.getConverterRegistry().register(TypstConverter.class);</span>
             // The [koncept-tree] block (indented Koncept chips;
             // IKE-Network/ike-issues#827). Declines to a literal block outside
             // the html5 family.
-<span class="fc" id="L292">            asciidoctor.javaExtensionRegistry()</span>
+<span class="fc" id="L292">            asciidoctor.getExtensionRegistry()</span>
 <span class="fc" id="L293">                    .block(KonceptTreeBlockProcessor.class);</span>
             // The [plantuml] and [graphviz] blocks, drawn by the Kroki server
             // (IKE-Network/ike-issues#1442).
-<span class="fc" id="L296">            asciidoctor.javaExtensionRegistry()</span>
+<span class="fc" id="L296">            asciidoctor.getExtensionRegistry()</span>
 <span class="fc" id="L297">                    .block(PlantUmlBlockProcessor.class)</span>
 <span class="fc" id="L298">                    .block(GraphvizBlockProcessor.class);</span>
             // The ike source highlighter the shared attributes choose
@@ -622,7 +622,8 @@ public class AsciidocMojo implements org.apache.maven.api.plugin.Mojo {
 
     /**
      * Routes AsciidoctorJ log messages through Maven's logger. Eliminates the
-     * raw {@code [WARNING] [stderr] SEVERE:} output from JRuby.
+     * raw {@code [WARNING] [stderr] SEVERE:} output of the Java logger
+     * {@code asciidoctor}.
      *
      * &lt;p&gt;Asciidoctor's warnings and errors are Maven warnings: they never
      * fail the build, so a build that passes shows no errors (KEC,
@@ -633,12 +634,12 @@ public class AsciidocMojo implements org.apache.maven.api.plugin.Mojo {
     static class MavenLogHandler implements LogHandler {
 
         private final Log log;
-<span class="fc" id="L636">        private final java.util.Set&lt;String&gt; seen = new java.util.HashSet&lt;&gt;();</span>
+<span class="fc" id="L637">        private final java.util.Set&lt;String&gt; seen = new java.util.HashSet&lt;&gt;();</span>
         private volatile String document;
 
-<span class="fc" id="L639">        MavenLogHandler(Log log) {</span>
-<span class="fc" id="L640">            this.log = log;</span>
-<span class="fc" id="L641">        }</span>
+<span class="fc" id="L640">        MavenLogHandler(Log log) {</span>
+<span class="fc" id="L641">            this.log = log;</span>
+<span class="fc" id="L642">        }</span>
 
         /**
          * The document being converted, named in a message that has no place.
@@ -646,37 +647,37 @@ public class AsciidocMojo implements org.apache.maven.api.plugin.Mojo {
          * @param document the document's name, or null between documents
          */
         void converting(String document) {
-<span class="fc" id="L649">            this.document = document;</span>
-<span class="fc" id="L650">        }</span>
+<span class="fc" id="L650">            this.document = document;</span>
+<span class="fc" id="L651">        }</span>
 
         @Override
         public void log(LogRecord record) {
-<span class="fc" id="L654">            String source = &quot;&quot;;</span>
-<span class="pc bpc" id="L655" title="1 of 4 branches missed.">            if (record.getCursor() != null &amp;&amp; record.getCursor().getFile() != null) {</span>
-<span class="fc" id="L656">                source = record.getCursor().getFile();</span>
-<span class="pc bpc" id="L657" title="1 of 2 branches missed.">                if (record.getCursor().getLineNumber() &gt; 0) {</span>
-<span class="fc" id="L658">                    source += &quot;:&quot; + record.getCursor().getLineNumber();</span>
+<span class="fc" id="L655">            String source = &quot;&quot;;</span>
+<span class="pc bpc" id="L656" title="1 of 4 branches missed.">            if (record.getCursor() != null &amp;&amp; record.getCursor().getFile() != null) {</span>
+<span class="fc" id="L657">                source = record.getCursor().getFile();</span>
+<span class="pc bpc" id="L658" title="1 of 2 branches missed.">                if (record.getCursor().getLineNumber() &gt; 0) {</span>
+<span class="fc" id="L659">                    source += &quot;:&quot; + record.getCursor().getLineNumber();</span>
                 }
-<span class="fc" id="L660">                source += &quot; — &quot;;</span>
-<span class="fc bfc" id="L661" title="All 2 branches covered.">            } else if (document != null) {</span>
-<span class="fc" id="L662">                source = document + &quot; — &quot;;</span>
+<span class="fc" id="L661">                source += &quot; — &quot;;</span>
+<span class="fc bfc" id="L662" title="All 2 branches covered.">            } else if (document != null) {</span>
+<span class="fc" id="L663">                source = document + &quot; — &quot;;</span>
             }
-<span class="fc" id="L664">            String msg = source + record.getMessage();</span>
+<span class="fc" id="L665">            String msg = source + record.getMessage();</span>
 
             // Deduplicate: AsciidoctorJ logs the same error from parser and converter
-<span class="fc" id="L667">            String key = record.getSeverity() + &quot;|&quot; + msg;</span>
-<span class="fc bfc" id="L668" title="All 2 branches covered.">            if (!seen.add(key)) return;</span>
+<span class="fc" id="L668">            String key = record.getSeverity() + &quot;|&quot; + msg;</span>
+<span class="fc bfc" id="L669" title="All 2 branches covered.">            if (!seen.add(key)) return;</span>
 
-<span class="fc" id="L670">            Severity severity = record.getSeverity();</span>
-<span class="pc bpc" id="L671" title="1 of 6 branches missed.">            if (severity == Severity.ERROR || severity == Severity.FATAL</span>
+<span class="fc" id="L671">            Severity severity = record.getSeverity();</span>
+<span class="pc bpc" id="L672" title="1 of 6 branches missed.">            if (severity == Severity.ERROR || severity == Severity.FATAL</span>
                     || severity == Severity.WARN) {
-<span class="fc" id="L673">                log.warn(msg);</span>
-<span class="nc bnc" id="L674" title="All 2 branches missed.">            } else if (severity == Severity.INFO) {</span>
-<span class="nc" id="L675">                log.info(msg);</span>
+<span class="fc" id="L674">                log.warn(msg);</span>
+<span class="nc bnc" id="L675" title="All 2 branches missed.">            } else if (severity == Severity.INFO) {</span>
+<span class="nc" id="L676">                log.info(msg);</span>
             } else {
-<span class="nc" id="L677">                log.debug(msg);</span>
+<span class="nc" id="L678">                log.debug(msg);</span>
             }
-<span class="fc" id="L679">        }</span>
+<span class="fc" id="L680">        }</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

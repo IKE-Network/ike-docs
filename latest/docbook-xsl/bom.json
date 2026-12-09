@@ -1,7 +1,7 @@
 {
   "bomFormat" : "CycloneDX",
   "specVersion" : "1.6",
-  "serialNumber" : "urn:uuid:fd77aa0f-32cc-32bc-99f7-36478fef0f2d",
+  "serialNumber" : "urn:uuid:e2dda38b-baf8-3f23-b229-8a592e96857e",
   "version" : 1,
   "metadata" : {
     "lifecycles" : [
@@ -57,11 +57,11 @@
     },
     "component" : {
       "type" : "library",
-      "bom-ref" : "pkg:maven/network.ike.docs/docbook-xsl@151?type=jar",
+      "bom-ref" : "pkg:maven/network.ike.docs/docbook-xsl@152?type=jar",
       "publisher" : "IKE Network",
       "group" : "network.ike.docs",
       "name" : "docbook-xsl",
-      "version" : "151",
+      "version" : "152",
       "description" : "DocBook XSL 1.79.2 stylesheets with IKE FO customization layer. Ready-to-use artifact for the AsciiDoc → DocBook5 → XSL-FO → PDF pipeline.",
       "licenses" : [
         {
@@ -77,7 +77,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/network.ike.docs/docbook-xsl@151?type=jar",
+      "purl" : "pkg:maven/network.ike.docs/docbook-xsl@152?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -442,7 +442,7 @@
   ],
   "dependencies" : [
     {
-      "ref" : "pkg:maven/network.ike.docs/docbook-xsl@151?type=jar",
+      "ref" : "pkg:maven/network.ike.docs/docbook-xsl@152?type=jar",
       "dependsOn" : [
         "pkg:maven/network.ike.tooling/ike-build-standards@286?classifier=claude&type=zip",
         "pkg:maven/network.ike.tooling/ike-build-standards@286?classifier=config&type=zip",

@@ -7,6 +7,7 @@
 - [Minimal Fonts](https://github.com/IKE-Network/ike-minimal-fonts/index.html.md)
 - [Project Summary](https://github.com/IKE-Network/ike-minimal-fonts/summary.html.md)
 - [Maven Coordinates](https://github.com/IKE-Network/ike-minimal-fonts/dependency-info.html.md)
+- [Project Dependency Management](https://github.com/IKE-Network/ike-minimal-fonts/dependency-management.html.md)
 - [Project Plugins](https://github.com/IKE-Network/ike-minimal-fonts/plugins.html.md)
 - [Project Plugin Management](https://github.com/IKE-Network/ike-minimal-fonts/plugin-management.html.md)
 - [Project Distribution Management](https://github.com/IKE-Network/ike-minimal-fonts/distribution-management.html.md)
