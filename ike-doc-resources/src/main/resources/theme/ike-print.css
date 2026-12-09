@@ -471,12 +471,15 @@ table.colophon-credits td {
 /* ── Title Page ────────────────────────────────────────────────── */
 /* break-before: right forces the title onto a recto (odd) page,    */
 /* auto-inserting a blank verso after the colophon if needed.       */
+/* No padding-top: the title starts at the top of its page. A 30%   */
+/* padding here never printed under Asciidoctor 2.0's stylesheet,   */
+/* whose div reset won over it; 2.1's has no such reset, and the    */
+/* padding pushed every title down and some abstracts over a page. */
 
 #header {
     page: title-page;
     break-before: right;             /* always start on recto */
     text-align: center !important;
-    padding-top: 30%;
     page-break-after: always;
     border: none !important;
 }
