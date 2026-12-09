@@ -150,6 +150,72 @@ class AsciiDocTokenizerTest {
     }
 
     @Test
+    void aDescriptionListTermIsAKey() {
+        assertEquals(KEY, kindOf("asciidoc", DOCUMENT, "term", DOCUMENT.indexOf("term::")));
+        String text = "The *bold* part:: its definition\n";
+        assertEquals(KEY, kindOf("asciidoc", text, "The "));
+        assertEquals(STRONG, kindOf("asciidoc", text, "*bold*"));
+        assertEquals(KEY, kindOf("asciidoc", text, " part"));
+        assertEquals(MARKUP, kindOf("asciidoc", text, "::"));
+        assertNull(kindOf("asciidoc", text, "its definition"));
+    }
+
+    /** Knowledge blocks as IKE Documents write them, and two blocks that are not. */
+    private static final String KNOWLEDGE = """
+            [anf,type=performance,id=charnley-1963]
+            --
+            topic:: candidate[Tissue reaction to wear particles] disp=PENDING
+            statement_time:: [1963,1963] k:Year[year] @id=258707000
+            --
+
+            [device-record, id=jaw-implant]
+            ----
+            device: k:JawImplant[Interpositional jaw joint implant] @id=jaw-implant
+              material: k:Fep[Fluorinated ethylene propylene film] @id=fep
+              states = "A permanent implant."
+            ----
+
+            [graphlet-model, id=statin-model]
+            ----
+            decision: k:StartStatin[Start a statin?] @id=start-statin
+              parameter = from k:AscvdRisk10[] @id=risk
+            ----
+
+            [no-such-block]
+            ----
+            decision: k:Plain[plain] from
+            ----
+
+            [source,anf]
+            ----
+            result:: [1,1] k:Presence[presence]
+            ----
+            """;
+
+    @Test
+    void aKnowledgeBlockIsReadInBlockNotation() {
+        assertEquals(MARKUP, kindOf("asciidoc", KNOWLEDGE, "--"));
+        assertEquals(KEY, kindOf("asciidoc", KNOWLEDGE, "topic"));
+        assertEquals(KEYWORD, kindOf("asciidoc", KNOWLEDGE, "candidate"));
+        assertEquals(EMPHASIS, kindOf("asciidoc", KNOWLEDGE, "Tissue reaction to wear particles"));
+        assertEquals(NUMBER, kindOf("asciidoc", KNOWLEDGE, "[1963,1963]"));
+        assertEquals(TYPE, kindOf("asciidoc", KNOWLEDGE, "Year"));
+        assertEquals(ANNOTATION, kindOf("asciidoc", KNOWLEDGE, "@id=258707000"));
+        assertEquals(KEY, kindOf("asciidoc", KNOWLEDGE, "material"));
+        assertEquals(STRING, kindOf("asciidoc", KNOWLEDGE, "\"A permanent implant.\""));
+        assertEquals(KEY, kindOf("asciidoc", KNOWLEDGE, "parameter"));
+        assertEquals(KEYWORD, kindOf("asciidoc", KNOWLEDGE, "from"));
+        assertEquals(KEY, kindOf("asciidoc", KNOWLEDGE, "result"));
+    }
+
+    @Test
+    void aBlockOfAnotherStyleStaysPlain() {
+        int other = KNOWLEDGE.indexOf("[no-such-block]");
+        assertNull(kindOf("asciidoc", KNOWLEDGE, "decision", other));
+        assertNull(kindOf("asciidoc", KNOWLEDGE, "from", other));
+    }
+
+    @Test
     void theDocumentsOfThisRepositoryReadWellFormed() throws IOException {
         Path root = Path.of("..").toAbsolutePath().normalize();
         Tokenizer asciidoc = Tokenizers.forLanguage("asciidoc").orElseThrow();

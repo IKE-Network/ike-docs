@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -41,6 +42,9 @@ import static network.ike.docs.coloring.TokenKind.VARIABLE;
  * and inside a source block the lines are read in the block's own language, so a Java listing in a document is
  * colored as Java. Preprocessor directives are read on every line, inside a source block too, and the lines
  * an include brings in after one are the block's, as Komet's text view lays them out.
+ *
+ * <p>A knowledge block, a listing or an open block whose style is one of a {@link BlockNotation}'s, is read in
+ * block notation, and the term of a description list is a key.
  */
 final class AsciiDocTokenizer implements Tokenizer {
 
@@ -89,6 +93,21 @@ final class AsciiDocTokenizer implements Tokenizer {
     private static final Set<String> MACROS_WITH_TEXT = Set.of("footnote:", "link:", "xref:", "mailto:", "k:");
     /** The inline macros that are links. */
     private static final Set<String> LINK_MACROS = Set.of("link:", "xref:", "mailto:");
+
+    /** The block styles read in block notation, and its joining words. */
+    private final BlockNotation notation;
+    /** The tokenizer of {@link #notation}. */
+    private final Tokenizer notationTokenizer;
+
+    /**
+     * A tokenizer that reads knowledge blocks in a notation.
+     *
+     * @param notation the block styles read in block notation, and its joining words
+     */
+    AsciiDocTokenizer(BlockNotation notation) {
+        this.notation = Objects.requireNonNull(notation, "notation");
+        this.notationTokenizer = Grammars.blockNotation(notation);
+    }
 
     @Override
     public String language() {
@@ -203,6 +222,16 @@ final class AsciiDocTokenizer implements Tokenizer {
                 if (COMPOUND.matcher(line).matches()) {
                     add(s, ends[i], MARKUP);
                     String delimiter = line.strip();
+                    if ("--".equals(delimiter) && notation.reads(style)) {
+                        int close = close(i + 1, delimiter);
+                        if (close < count) {
+                            add(starts[close], ends[close], MARKUP);
+                        }
+                        embed(i + 1, Math.min(close, count), BlockNotation.LANGUAGE, false);
+                        i = close;
+                        clearBlock();
+                        continue;
+                    }
                     if ("|,:!".indexOf(delimiter.charAt(0)) >= 0) {
                         table = delimiter.equals(table) ? null : table == null ? delimiter : table;
                     }
@@ -290,7 +319,10 @@ final class AsciiDocTokenizer implements Tokenizer {
                     }
                     from = marker.end();
                 } else if (description.find()) {
-                    inline(line, description.start(1), description.end(1), s, depth);
+                    int termEnd = description.start(1) + description.group(1).stripTrailing().length();
+                    int before = out.size();
+                    inline(line, description.start(1), termEnd, s, depth);
+                    fill(s + description.start(1), s + termEnd, before, KEY);
                     add(s + description.start(2), s + description.end(2), MARKUP);
                     from = description.end(2);
                 }
@@ -356,6 +388,26 @@ final class AsciiDocTokenizer implements Tokenizer {
         }
 
         /**
+         * Gives a kind to the parts of a stretch that the tokens added since a mark leave uncovered, as a
+         * description list's term is a key around its inline markup.
+         *
+         * @param from  the stretch's first offset
+         * @param to    the offset after its last
+         * @param since how many tokens there were before the stretch was read
+         * @param kind  the kind of the uncovered parts
+         */
+        private void fill(int from, int to, int since, TokenKind kind) {
+            List<Token> inner = new ArrayList<>(out.subList(since, out.size()));
+            inner.sort(Comparator.comparingInt(Token::start));
+            int at = from;
+            for (Token token : inner) {
+                add(at, Math.min(token.start(), to), kind);
+                at = Math.max(at, token.end());
+            }
+            add(at, to, kind);
+        }
+
+        /**
          * Whether an inline span can open at a character: one of the characters a span of
          * {@link #INLINE} begins with, or an ASCII letter no word character stands before, where
          * a URL or an inline macro may begin.
@@ -399,7 +451,7 @@ final class AsciiDocTokenizer implements Tokenizer {
          * @param callouts whether the block's lines can end in callouts
          */
         private void embed(int from, int to, String name, boolean callouts) {
-            Tokenizer inner = Tokenizers.forLanguage(name).orElse(null);
+            Tokenizer inner = resolve(name);
             StringBuilder content = new StringBuilder();
             List<int[]> places = new ArrayList<>();
             for (int k = from; k < to; k++) {
@@ -436,6 +488,21 @@ final class AsciiDocTokenizer implements Tokenizer {
             }
         }
 
+        /**
+         * The tokenizer of a language a block names, with AsciiDoc and block notation read as this tokenizer
+         * reads them, in its own notation.
+         */
+        private Tokenizer resolve(String name) {
+            Tokenizer found = Tokenizers.forLanguage(name).orElse(null);
+            if (found instanceof AsciiDocTokenizer) {
+                return AsciiDocTokenizer.this;
+            }
+            if (found != null && BlockNotation.LANGUAGE.equals(found.language())) {
+                return notationTokenizer;
+            }
+            return found;
+        }
+
         /** Reads a block attribute line for what the next block is: a source block in a language, a literal. */
         private void attributes(String line) {
             String inner = line.substring(1, line.length() - 1);
@@ -463,6 +530,9 @@ final class AsciiDocTokenizer implements Tokenizer {
         private String verbatimLanguage(String delimiter, String fenceLanguage) {
             if (fenceLanguage != null) {
                 return fenceLanguage.isEmpty() ? null : fenceLanguage;
+            }
+            if (notation.reads(style)) {
+                return BlockNotation.LANGUAGE;
             }
             if ("source".equals(style)) {
                 return language;

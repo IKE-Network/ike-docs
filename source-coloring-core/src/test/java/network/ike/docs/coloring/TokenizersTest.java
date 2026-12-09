@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 
 import static network.ike.docs.coloring.TokenKind.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -28,7 +29,11 @@ class TokenizersTest {
     }
 
     static TokenKind kindOf(String language, String text, String phrase, int after) {
-        List<Token> tokens = Tokenizers.forLanguage(language).orElseThrow().tokens(text);
+        return kindOf(Tokenizers.forLanguage(language).orElseThrow(), text, phrase, after);
+    }
+
+    static TokenKind kindOf(Tokenizer tokenizer, String text, String phrase, int after) {
+        List<Token> tokens = tokenizer.tokens(text);
         int at = text.indexOf(phrase, after);
         if (at < 0) {
             throw new AssertionError("no " + phrase + " in the text");
@@ -197,6 +202,58 @@ class TokenizersTest {
         assertEquals(NUMBER, kindOf("description-logic", code, "258673006"));
         assertEquals(KEYWORD, kindOf("description-logic", code, "SubClassOf:"));
         assertEquals(KEY, kindOf("description-logic", code, "Has dimension:"));
+    }
+
+    @Test
+    void blockNotation() {
+        String block = """
+                topic:: candidate[Tissue reaction to wear particles] disp=PENDING
+                statement_time:: [1963,1963] k:Year[year] @id=258707000
+                decision: k:StartStatin[Start a statin?] @id=<LOINC 79423-0>
+                  parameter = from k:sctid=50043002[] basis=cited domain (0,inf]
+                  statement = anf:fda-2021-taqpath
+                  source = "FDA 2021"
+                """;
+        assertEquals(KEY, kindOf("block-notation", block, "topic"));
+        assertEquals(MARKUP, kindOf("block-notation", block, "::"));
+        assertEquals(KEYWORD, kindOf("block-notation", block, "candidate"));
+        assertEquals(EMPHASIS, kindOf("block-notation", block, "Tissue reaction to wear particles"));
+        assertEquals(ATTRIBUTE_NAME, kindOf("block-notation", block, "disp"));
+        assertEquals(ATTRIBUTE_VALUE, kindOf("block-notation", block, "PENDING"));
+        assertEquals(NUMBER, kindOf("block-notation", block, "[1963,1963]"));
+        assertEquals(BUILTIN, kindOf("block-notation", block, "k:"));
+        assertEquals(TYPE, kindOf("block-notation", block, "Year"));
+        assertNull(kindOf("block-notation", block, "[year]"));
+        assertEquals(ANNOTATION, kindOf("block-notation", block, "@id=258707000"));
+        assertEquals(ANNOTATION, kindOf("block-notation", block, "@id=<LOINC 79423-0>"));
+        assertEquals(KEY, kindOf("block-notation", block, "decision"));
+        assertEquals(KEY, kindOf("block-notation", block, "parameter"));
+        assertEquals(KEYWORD, kindOf("block-notation", block, "from"));
+        assertEquals(TYPE, kindOf("block-notation", block, "sctid=50043002"));
+        assertEquals(ATTRIBUTE_NAME, kindOf("block-notation", block, "basis"));
+        assertEquals(ATTRIBUTE_VALUE, kindOf("block-notation", block, "cited"));
+        assertEquals(KEYWORD, kindOf("block-notation", block, "domain"));
+        assertEquals(NUMBER, kindOf("block-notation", block, "(0,inf]"));
+        assertEquals(LINK, kindOf("block-notation", block, "anf:fda-2021-taqpath"));
+        assertEquals(STRING, kindOf("block-notation", block, "\"FDA 2021\""));
+        assertEquals("block-notation", Tokenizers.forLanguage("anf").orElseThrow().language());
+    }
+
+    @Test
+    void aKnowledgeBaseExtendsTheDefaultNotation() {
+        BlockNotation fromKnowledgeBase = new BlockNotation(Set.of("Trial-Arm"), Set.of("versus"));
+        BlockNotation extended = BlockNotation.DEFAULT.extendedBy(fromKnowledgeBase);
+        assertTrue(extended.reads("anf"));
+        assertTrue(extended.reads("trial-arm"));
+        assertTrue(extended.joiningWords().containsAll(Set.of("from", "versus")));
+        assertFalse(BlockNotation.DEFAULT.reads("trial-arm"));
+
+        String text = "[trial-arm]\n----\narm: k:Statin[statin] versus k:Placebo[placebo]\n----\n";
+        Tokenizer withKnowledgeBase = Tokenizers.asciiDoc(extended);
+        assertEquals(KEY, kindOf(withKnowledgeBase, text, "arm", text.indexOf("arm:")));
+        assertEquals(KEYWORD, kindOf(withKnowledgeBase, text, "versus", 0));
+        assertNull(kindOf("asciidoc", text, "arm", text.indexOf("arm:")));
+        assertNull(kindOf("asciidoc", text, "versus"));
     }
 
     @Test

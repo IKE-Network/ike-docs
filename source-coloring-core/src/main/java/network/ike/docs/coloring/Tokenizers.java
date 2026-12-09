@@ -40,7 +40,8 @@ public final class Tokenizers {
         register(names, Grammars.protobuf(), "protobuf", "proto");
         register(names, Grammars.diff(), "diff", "patch", "udiff");
         register(names, Grammars.descriptionLogic(), "description-logic", "manchester", "owl");
-        register(names, new AsciiDocTokenizer(), "asciidoc", "adoc");
+        register(names, Grammars.blockNotation(BlockNotation.DEFAULT), BlockNotation.LANGUAGE, "anf");
+        register(names, new AsciiDocTokenizer(BlockNotation.DEFAULT), "asciidoc", "adoc");
         BY_NAME = Map.copyOf(names);
     }
 
@@ -64,6 +65,18 @@ public final class Tokenizers {
             return Optional.empty();
         }
         return Optional.ofNullable(BY_NAME.get(name.strip().toLowerCase(Locale.ROOT)));
+    }
+
+    /**
+     * An AsciiDoc tokenizer that reads knowledge blocks in a notation of its own, such as the default extended
+     * with an open knowledge base's notation. The tokenizer {@link #forLanguage} gives for {@code asciidoc}
+     * reads them in {@link BlockNotation#DEFAULT}.
+     *
+     * @param notation the block styles read in block notation, and its joining words
+     * @return a tokenizer for AsciiDoc in that notation
+     */
+    public static Tokenizer asciiDoc(BlockNotation notation) {
+        return new AsciiDocTokenizer(notation);
     }
 
     /** @return every language name a tokenizer answers to */

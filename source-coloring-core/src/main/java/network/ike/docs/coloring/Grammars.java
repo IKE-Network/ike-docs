@@ -16,12 +16,15 @@ import static network.ike.docs.coloring.TokenKind.BUILTIN;
 import static network.ike.docs.coloring.TokenKind.COMMENT;
 import static network.ike.docs.coloring.TokenKind.CONSTANT;
 import static network.ike.docs.coloring.TokenKind.DELETED;
+import static network.ike.docs.coloring.TokenKind.EMPHASIS;
 import static network.ike.docs.coloring.TokenKind.ESCAPE;
 import static network.ike.docs.coloring.TokenKind.FUNCTION;
 import static network.ike.docs.coloring.TokenKind.HEADING;
 import static network.ike.docs.coloring.TokenKind.INSERTED;
 import static network.ike.docs.coloring.TokenKind.KEY;
 import static network.ike.docs.coloring.TokenKind.KEYWORD;
+import static network.ike.docs.coloring.TokenKind.LINK;
+import static network.ike.docs.coloring.TokenKind.MARKUP;
 import static network.ike.docs.coloring.TokenKind.META;
 import static network.ike.docs.coloring.TokenKind.NUMBER;
 import static network.ike.docs.coloring.TokenKind.PREPROCESSOR;
@@ -352,6 +355,44 @@ final class Grammars {
                 .rule("\\b(?:SCTID|LOINC|UUID|RxNorm|ICD-?10(?:-CM)?)(?=:)", KEY)
                 .words("[A-Za-z_][\\w-]*", words)
                 .rule("\\d+(?:\\.\\d+)?", NUMBER)
+                .build();
+    }
+
+    /**
+     * The block notation of IKE Documents' knowledge blocks, read by form (design topic
+     * {@code dev-block-notation-colour} in ike-lab-documents). A word at the head of a line, followed by
+     * {@code ::} for a field of a statement, {@code :} for a node of an outline or {@code =} for a value at a
+     * node, is a key. A Koncept reference is the macro's name and the concept's symbol, its label plain. A
+     * candidate is a keyword with its label emphasized, an identifier is an annotation, a statement reference is
+     * a link, a measure's bounds are a number, a qualifier is a name and a value, and quoted text is a string.
+     * The notation's joining words are keywords; any other word is plain.
+     *
+     * @param notation the notation whose joining words are keywords
+     * @return the tokenizer
+     */
+    static Tokenizer blockNotation(BlockNotation notation) {
+        Words.Builder words = Words.matchingCase();
+        if (!notation.joiningWords().isEmpty()) {
+            words.add(KEYWORD, String.join(" ", notation.joiningWords()));
+        }
+        String head = "^([ \\t]*)([A-Za-z_][\\w-]*)";
+        String bracketed = "\\[((?:[^\\]\\\\\\n]|\\\\.)*)\\]";
+        String bound = "[ \\t]*[^\\s,\\[\\]()]*[ \\t]*";
+        return RuleLexer.builder(BlockNotation.LANGUAGE)
+                .groups(head + "(::)(?=[ \\t]|$)", null, null, KEY, MARKUP)
+                .groups(head + "(:)(?=[ \\t]|$)", null, null, KEY, MARKUP)
+                .groups(head + "([ \\t]*=)(?=[ \\t]|$)", null, null, KEY, MARKUP)
+                .rule("[ \\t]+", null)
+                .rule(DQ_STRING, STRING)
+                .groups("(k:)([^\\s\\[\\]]*)" + bracketed, null, BUILTIN, TYPE, null)
+                .groups("(candidate|clarify)" + bracketed, null, KEYWORD, EMPHASIS)
+                .rule("@id=(?:<[^>\\n]*>|[^\\s\\[\\]]+)", ANNOTATION)
+                .rule("anf:[\\w.-]+", LINK)
+                .groups("([A-Za-z_][\\w-]*)=(?=k:|anf:|candidate\\[|clarify\\[|[\\[(\"])", null, ATTRIBUTE_NAME)
+                .groups("([A-Za-z_][\\w-]*)=([^\\s\\[\\]\"]+)", null, ATTRIBUTE_NAME, ATTRIBUTE_VALUE)
+                .rule("[\\[(]" + bound + "," + bound + "[\\])]", NUMBER)
+                .words("[A-Za-z_][\\w-]*", words.build())
+                .rule("-?\\d+(?:\\.\\d+)?", NUMBER)
                 .build();
     }
 }
