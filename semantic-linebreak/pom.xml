@@ -79,7 +79,7 @@
         <dependency>
             <groupId>network.ike.docs</groupId>
             <artifactId>semantic-linebreak-core</artifactId>
-            <version>${project.version}</version>
+            <version>152</version>
         </dependency>
 
         <!-- AsciidoctorJ 4 in Java judges that a rewritten topic renders as
