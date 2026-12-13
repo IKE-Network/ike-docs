@@ -1,7 +1,7 @@
 {
   "bomFormat" : "CycloneDX",
   "specVersion" : "1.6",
-  "serialNumber" : "urn:uuid:dc970f58-e42c-37d6-a020-f3e3485c105e",
+  "serialNumber" : "urn:uuid:be7f8c1e-c11c-305d-902e-db4769214e2d",
   "version" : 1,
   "metadata" : {
     "lifecycles" : [
@@ -57,11 +57,11 @@
     },
     "component" : {
       "type" : "library",
-      "bom-ref" : "pkg:maven/network.ike.docs/semantic-linebreak@153?type=maven-plugin",
+      "bom-ref" : "pkg:maven/network.ike.docs/semantic-linebreak@154?type=maven-plugin",
       "publisher" : "IKE Network",
       "group" : "network.ike.docs",
       "name" : "semantic-linebreak",
-      "version" : "153",
+      "version" : "154",
       "description" : "Maven plugin that puts AsciiDoc prose in the one form of semantic line breaks, with Asciidoctor deciding what is prose",
       "licenses" : [
         {
@@ -70,7 +70,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/network.ike.docs/semantic-linebreak@153?type=maven-plugin",
+      "purl" : "pkg:maven/network.ike.docs/semantic-linebreak@154?type=maven-plugin",
       "externalReferences" : [
         {
           "type" : "website",
@@ -884,45 +884,45 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/network.ike.docs/semantic-linebreak-core@153?type=jar",
+      "bom-ref" : "pkg:maven/network.ike.docs/semantic-linebreak-core@154?type=jar",
       "publisher" : "IKE Network",
       "group" : "network.ike.docs",
       "name" : "semantic-linebreak-core",
-      "version" : "153",
+      "version" : "154",
       "description" : "The one engine for semantic line breaks in AsciiDoc prose (design-2026-12-04-semantic-line-breaks): the IKE dialect reader Komet uses to read an IKE Document, moved here from stamp-adoc-core as it was, and the rules of the one form. Plain Java with no dependencies, compiled for Java 21, so that the Maven tool, Komet and the IntelliJ plugin can all load it.",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "b5989490e4f2f273ca0863addccf860f"
+          "content" : "247db13572e2513a779e161564abb26b"
         },
         {
           "alg" : "SHA-1",
-          "content" : "57adec7ebc35bcf85f9e47850383716e3421edc6"
+          "content" : "7c21220bcd2e5d9e737c5aaf8cd60e826991ae21"
         },
         {
           "alg" : "SHA-256",
-          "content" : "6fa621a4f8b08a02f29b0e32598356506445f6960d3cc2619558f308e4a517e2"
+          "content" : "c0970cf276ddedbfb44c63d4796768bd2571d8d78575ca916d1be5e281eeb53c"
         },
         {
           "alg" : "SHA-512",
-          "content" : "e8209efa473d5db5b312e3953f6af0ed0adf31391b214fdd228026090a5747711e53332b50f9fd7ee111ed4b50d5fc39dc0583d3a223eb0e650e17e97c1699d2"
+          "content" : "6bd2444de18fef0b74d92d99e54691d0433fc61327b830340600d6aac6f557b67ccf1c42fc17084dcc3c51d941f07375f456f22acfcadd81ef3798259ab6eb8d"
         },
         {
           "alg" : "SHA-384",
-          "content" : "1c5d4e7bdaac84cfb1d4638625a8102a7e205ab377f309d98acc5280cbf7f774f56e556c8f5cf670e4dee923053b8717"
+          "content" : "892beeac4013069c971771e18f41e9c64bde754c64530a238ca037e06035970565a64e3d7c771745c92e1a04bc7e019d"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "d72fb6def47ebdfcad3e7622d26bcb5f3a20a153cadec7b03ad30edcf0f6f028531bb8e12c889a47344e24fbe4a468ea"
+          "content" : "09e1b650772e5c4e5d27f9af8dbd82bc3616d0248347f1d589ba3da93ec46ad567873f1023bb2bfb6e887c06c0a663c6"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "31c8d3e49e88ff06bbe9c54712979ef7f794ff54d0b6e9724d8e0e049089c9fb"
+          "content" : "8a539859e72d0af3bfc0b8074186cf48a9eda6ca941202d6fdb97c7bd99e7d6d"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "e4f3b50abb2c830b094a8189e4b95ec75b7ef57d4efd5c1a3177e3cb968508706962545f11e2b1d83343c52286c27097cf78b0e71fcd1786c2bc3764d078fa14"
+          "content" : "8c50bc3da404ea7495141a8cac695fef8f8afa6966834a8aacc2263a3a52c1ecdccea25448c32b0cc2c9042ae7b69fee2f5afb719fb0ce8fc0004089b251819f"
         }
       ],
       "licenses" : [
@@ -932,7 +932,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/network.ike.docs/semantic-linebreak-core@153?type=jar",
+      "purl" : "pkg:maven/network.ike.docs/semantic-linebreak-core@154?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -950,45 +950,45 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/network.ike.docs/semantic-linebreak-asciidoctor@153?type=jar",
+      "bom-ref" : "pkg:maven/network.ike.docs/semantic-linebreak-asciidoctor@154?type=jar",
       "publisher" : "IKE Network",
       "group" : "network.ike.docs",
       "name" : "semantic-linebreak-asciidoctor",
-      "version" : "153",
+      "version" : "154",
       "description" : "Asciidoctor as the authority the one engine of semantic line breaks asks what a document's prose is and whether a change leaves its render as it was (design-2026-12-04-semantic-line-breaks, decision 7), on the Java implementation of AsciidoctorJ 4. The Maven tool and Komet both use it, so a document breaks the same way in the documentation build and in Komet. No JRuby.",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "4ec12b17b6c1fdc89e00ee2b8ec54c77"
+          "content" : "66b85e3812017c20d7a187ace96685ad"
         },
         {
           "alg" : "SHA-1",
-          "content" : "f22e0f7b95d86ddbcde3d9cf2f85e87f237a44b4"
+          "content" : "c617cc2fc4e08830df1f2df67a0329368f8ec876"
         },
         {
           "alg" : "SHA-256",
-          "content" : "c2cad559e3c798544f6942a47223424295eeda04a56f15830bf07667c084c5bc"
+          "content" : "b0d77cdd8171c3800f30cd2a7f38572e899cd52bb2f8b86bfbd746915c78c553"
         },
         {
           "alg" : "SHA-512",
-          "content" : "efb5cdc14dfb95d25eef4741df60a123f968fdc39e32197d264b8c65eb5b1d4b64a1136112a6b57d11385b044ee38eb68051c1e020ea8d42581df321acee5dae"
+          "content" : "e59867c603463fd337da2c81c3274fbf937109eff2a7c236946f162434ecadc9a17a7c86f8fa780fd6c5aa4736e69c6a4640327fc662f3a01fe54153f6b9ebfe"
         },
         {
           "alg" : "SHA-384",
-          "content" : "d37403e0ea45155a6c6d6c2a63cb40359eacc1cb0659323fc5bd21f82bce6063f4857536873e3eafc6debc8141d1be9c"
+          "content" : "741b11f5d18f9d7eccfd20f257a6a2c21c49bda0ba5a1f793dc5850968f28bcf5c472244ba8c73b3e25865ec26a91a14"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "98ac8319539b43efa4db0b5480a77b0aeb2c181bce37521dbd8488df962b8400c8346eedf3c96577d32f7813612a7102"
+          "content" : "bcde6c85ddd4847c6471dee9896de38129e13dede376f36889fb5c1ccd29a8d1e795f2530f9a3bcb1884dad2d477eca1"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "d298e8d4f925815b98464dde49a550076c7f086f5e62b22bbbf27ee57f52f3f0"
+          "content" : "3422e527e7193228cdbb4e7d54903c1766939446bb6d62ee6d4a653f5b78551f"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "d4f9a17b0b2b281e94aca542b59a9a79609995422eaca4366e9824942d94114114193f59a55a9f052cacbec12b5d8269925ede5519da6075369ebf3a0ad53528"
+          "content" : "9f90b412149a1f43e96b435e6f34830cd7b5949b7d0bd389298f867e8f6bb7c64aa80538a48e8b9811b1d148713a30c998040c8fd896d57bd3656ca58107823f"
         }
       ],
       "licenses" : [
@@ -998,7 +998,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/network.ike.docs/semantic-linebreak-asciidoctor@153?type=jar",
+      "purl" : "pkg:maven/network.ike.docs/semantic-linebreak-asciidoctor@154?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -1138,45 +1138,45 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/network.ike.tooling/ike-build-standards@286?classifier=claude&type=zip",
+      "bom-ref" : "pkg:maven/network.ike.tooling/ike-build-standards@287?classifier=claude&type=zip",
       "publisher" : "IKE Network",
       "group" : "network.ike.tooling",
       "name" : "ike-build-standards",
-      "version" : "286",
+      "version" : "287",
       "description" : "Versioned Claude instruction files for IKE projects. Modular standards (Maven, Java, IKE-specific) distributed as a classified Maven artifact.",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "77caf23967afabe6a05e609c908e2ccb"
+          "content" : "813cd80add3850b572ccc5ed1da47f56"
         },
         {
           "alg" : "SHA-1",
-          "content" : "37c51f083f2eaedd6fa707d1245efef8d236a140"
+          "content" : "ee496f660fd349160a6c2719d3abf92b158e7929"
         },
         {
           "alg" : "SHA-256",
-          "content" : "385a7da3c4a7f810a8c49ed56a5af5755f97f9e87c408c2acfe9749f9fc5366a"
+          "content" : "83e5d6e1c42787b76614003ce4d5f11c4cb3410e747360cc0cc139684cac71bb"
         },
         {
           "alg" : "SHA-512",
-          "content" : "6c23b1d86856142be557e374870184f1ee72cc2ccbbd6377f7942af90b21a631ad44f6f9e4138fa6377aa50cf44accd0d4ebc43892a37f6e371bdfd3d09f01e0"
+          "content" : "04ee1b328b60cc6a0ef149f69f9a91c99d5b3664034ff217f30f9caf5cb183a17f917bb1a9169be12b4fd725903c491c691bdbfaafd443d3e2b758d6d41c2e3b"
         },
         {
           "alg" : "SHA-384",
-          "content" : "139551365217909639b286cd0cb94de8c66ead8bada51b70badcc810aa1314f972349635379940b12904aaf4ae859740"
+          "content" : "ceb28e819e9ef69156e14bcd54f871da517dd96f544f187c668b17acdc4e89a4b78e081a15868c1ee88932e57b6d8ac2"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "85f8a008adbad7d7b6b908f916dd3b0a447de8dec2a6d5b6bdfb9aed521ff275ac2bbe3be352d9c97dd37cdc78fcfa84"
+          "content" : "15e1b1323e07589cf43288a71c65e6bfb93bdb597d0b665d42a234ad23ffa041eb8b669fd18a6f0cefea44851bbd652d"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "ed842c4d23950539acd5b1550ea28b141f80e1851d65cc501ec70dd9d64c354d"
+          "content" : "a6fcad7e4530fe7552668fdd72a51278dcf2cdc4ed0132795cb17d2b475667ad"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "fc52d3d8b245e648d73a1227749c97c7488ee7d2dce3c96a194ee11571938f70bff50f4325354dfda45f7e27d382f22d7a009b3cb29d4bb5fba2e834dfb0504a"
+          "content" : "5b3877b4141e2e740073780518a9d8c80abdb80b77a60d0dab873d1df2fb4f72b0db19a2e713eebaea5c5c8483908d3c9a5b2c7795cdc6e9bbc08dcf145d5adf"
         }
       ],
       "licenses" : [
@@ -1186,7 +1186,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/network.ike.tooling/ike-build-standards@286?classifier=claude&type=zip",
+      "purl" : "pkg:maven/network.ike.tooling/ike-build-standards@287?classifier=claude&type=zip",
       "externalReferences" : [
         {
           "type" : "website",
@@ -1270,45 +1270,45 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/network.ike.tooling/ike-build-standards@286?classifier=site-theme&type=zip",
+      "bom-ref" : "pkg:maven/network.ike.tooling/ike-build-standards@287?classifier=site-theme&type=zip",
       "publisher" : "IKE Network",
       "group" : "network.ike.tooling",
       "name" : "ike-build-standards",
-      "version" : "286",
+      "version" : "287",
       "description" : "Versioned Claude instruction files for IKE projects. Modular standards (Maven, Java, IKE-specific) distributed as a classified Maven artifact.",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "d6db06dcc371e826f21890c36c446eda"
+          "content" : "549f154b38f1badbd869392d2ab3ba6d"
         },
         {
           "alg" : "SHA-1",
-          "content" : "6da3c32e6290df3821f4d86428fd41123aedd26b"
+          "content" : "19a1d32e9567b32b327c0989666a44d6cd149711"
         },
         {
           "alg" : "SHA-256",
-          "content" : "38e7cfdba819da14fd5e2c7a5947308764e5e44e36cdd14ab28988fd3ba0ca2f"
+          "content" : "e686d6ab3f367a3ad14fe676c2bd6755f8296e56eeace10061abc0ddb21a8d25"
         },
         {
           "alg" : "SHA-512",
-          "content" : "2461f3da77bc4baa9c033d71af2c55a8317f4e195f347955d7c7869aea33a09399b6412da97936489fefae19304a5f1382d33e939a089b736682b1ff37ad5451"
+          "content" : "45cba99a685087912b2faf300be7dd54881cff9eb24a9c2aac75ec353abd79f11cfbfd38af7ceb476bbef791febedf8e6c5a115086afaca56221f43b0e523a72"
         },
         {
           "alg" : "SHA-384",
-          "content" : "359b777085dc2c4dcbe6aa048e9c3b79f4aa0682299fd5d8bb51eb4c7621983b3fe1fcb0f4bf819c08271e90b69aad3a"
+          "content" : "72a96441d38dc4216ce09ddb8621a43de9674097e9f5961c8769b63031e1aef421efe82e4b59c83c1a34700937abe542"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "33eaa58ab8b7a09a5ae90d3de9869989259336eddec1caba88c24d3eb3601360bed13360437e40cf6f1e80fa11c51c88"
+          "content" : "a36a01aa430e072c48e5d6a0b2624da71ca68584596836abebe6e6ec9a9dfd3ebf1f97a02906c0c9f4106be020b47927"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "e8fcc9d93303a5a0c19b1a62fd35768850e2fdcbf56c1cf416cd036d858a4421"
+          "content" : "ac85fd4a3d579d5428d94e4d58c808f861cabc6ac7ae0e7395c56379e3b72fb3"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "2cb4c35e8a41c7a5218b4886d03783434349f12522ff92f170a8f46f760a06cd3ffd6096cfbf2b5a65b57fcd436366e811091c1f5e17427f6040b1afcc7c7fdf"
+          "content" : "dc9794a8c3ebbe64603d90ed55ca5c4791c592822a3149a49eab7e8af2c4bc296db1c2be7cd7c6c76fe4a8447cc7f40bac421a0d1b78d1cf2941b37529335a77"
         }
       ],
       "licenses" : [
@@ -1318,7 +1318,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/network.ike.tooling/ike-build-standards@286?classifier=site-theme&type=zip",
+      "purl" : "pkg:maven/network.ike.tooling/ike-build-standards@287?classifier=site-theme&type=zip",
       "externalReferences" : [
         {
           "type" : "website",
@@ -1336,45 +1336,45 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/network.ike.tooling/ike-build-standards@286?classifier=built-with&type=zip",
+      "bom-ref" : "pkg:maven/network.ike.tooling/ike-build-standards@287?classifier=built-with&type=zip",
       "publisher" : "IKE Network",
       "group" : "network.ike.tooling",
       "name" : "ike-build-standards",
-      "version" : "286",
+      "version" : "287",
       "description" : "Versioned Claude instruction files for IKE projects. Modular standards (Maven, Java, IKE-specific) distributed as a classified Maven artifact.",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "ed624d46a584b40edef6331f63d7a7bb"
+          "content" : "651d5735e76ffbac263084cdfb50c306"
         },
         {
           "alg" : "SHA-1",
-          "content" : "21ba5152f7ac9b4c208baa1b9b4ec56408c69b76"
+          "content" : "f531e7807faac1e0847c62ea011e21ef99a4c4b8"
         },
         {
           "alg" : "SHA-256",
-          "content" : "2da30c0f249628f8885c230b806145eb186322bd310804fe54ec4a9182623b48"
+          "content" : "4cbd7fa3a5efdd4035cf019e4a4f8a12b21ecea1c30a1de9c5b3b99a080c6fc9"
         },
         {
           "alg" : "SHA-512",
-          "content" : "3e9f091325d603d7a16882bb1ecffaf5871e4f0199a7ff1adbe98934a71a4861e956bf63aa94660f77a7f8d4255272499600d718ae72df64729db674545c6725"
+          "content" : "010f763974a6ad228810e8d3c8f3331e5db46bec248e3368ec91e86fffa382e3d1416f2f31f14d3bf041627cd8b4f82fb2fc4a2e8644c8b92bf6cced54168be7"
         },
         {
           "alg" : "SHA-384",
-          "content" : "d6f501317519dfae743b83485a0bd46bf7fc5841ec0e691b258e556bc2cd6c5711065d8d2a3778572f4d774f09f76e17"
+          "content" : "a27f588db04d032b1a69629949f6500e6ec786dbc7827afeba6e86beab163596c8244986647abd7b8d0f5be6189d97a5"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "971c49246feba1c3b0a28f8ea08733963959d8662669051b867c59252902ba34de01d4e9cf143fa90fb2803813b9f7b2"
+          "content" : "0e72f48a39b010f00f5873fce503ddb86b693bdcffafaf177aa2e4df8e13152c230dec3cc70e9c8a47754f241977f359"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "7fa0fa4e4f8444a8d4eaf1eb059cc72c9ad88612c0ba6a00418a2ff674d9ce6a"
+          "content" : "f27a121dcfa94612a03e049953669db8e5407b965d382fe856c9bf3407721439"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "cdd581d71be7918df31c46add2e2fa7b8887db13c6bf00be4227a35a86ceee4da47f00f38556ea81026149642ac13ae12f9378af7b388f70d1845164f94bf38c"
+          "content" : "3fe47925e4b605192ebc1c4b3ba9995e57c0090149c5467b93e08fe8ea38be446a308a61a459c824bbfc5f24f909230dab136103445602ff199903609d53090d"
         }
       ],
       "licenses" : [
@@ -1384,7 +1384,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/network.ike.tooling/ike-build-standards@286?classifier=built-with&type=zip",
+      "purl" : "pkg:maven/network.ike.tooling/ike-build-standards@287?classifier=built-with&type=zip",
       "externalReferences" : [
         {
           "type" : "website",
@@ -1403,16 +1403,16 @@
   ],
   "dependencies" : [
     {
-      "ref" : "pkg:maven/network.ike.docs/semantic-linebreak@153?type=maven-plugin",
+      "ref" : "pkg:maven/network.ike.docs/semantic-linebreak@154?type=maven-plugin",
       "dependsOn" : [
         "pkg:maven/org.apache.maven/maven-plugin-api@3.9.9?type=jar",
         "pkg:maven/org.apache.maven.plugin-tools/maven-plugin-annotations@3.15.1?type=jar",
-        "pkg:maven/network.ike.docs/semantic-linebreak-core@153?type=jar",
-        "pkg:maven/network.ike.docs/semantic-linebreak-asciidoctor@153?type=jar",
-        "pkg:maven/network.ike.tooling/ike-build-standards@286?classifier=claude&type=zip",
+        "pkg:maven/network.ike.docs/semantic-linebreak-core@154?type=jar",
+        "pkg:maven/network.ike.docs/semantic-linebreak-asciidoctor@154?type=jar",
+        "pkg:maven/network.ike.tooling/ike-build-standards@287?classifier=claude&type=zip",
         "pkg:maven/network.ike/ike-base-parent@15?classifier=site-theme&type=zip",
-        "pkg:maven/network.ike.tooling/ike-build-standards@286?classifier=site-theme&type=zip",
-        "pkg:maven/network.ike.tooling/ike-build-standards@286?classifier=built-with&type=zip"
+        "pkg:maven/network.ike.tooling/ike-build-standards@287?classifier=site-theme&type=zip",
+        "pkg:maven/network.ike.tooling/ike-build-standards@287?classifier=built-with&type=zip"
       ]
     },
     {
@@ -1472,13 +1472,13 @@
       "dependsOn" : [ ]
     },
     {
-      "ref" : "pkg:maven/network.ike.docs/semantic-linebreak-core@153?type=jar",
+      "ref" : "pkg:maven/network.ike.docs/semantic-linebreak-core@154?type=jar",
       "dependsOn" : [ ]
     },
     {
-      "ref" : "pkg:maven/network.ike.docs/semantic-linebreak-asciidoctor@153?type=jar",
+      "ref" : "pkg:maven/network.ike.docs/semantic-linebreak-asciidoctor@154?type=jar",
       "dependsOn" : [
-        "pkg:maven/network.ike.docs/semantic-linebreak-core@153?type=jar",
+        "pkg:maven/network.ike.docs/semantic-linebreak-core@154?type=jar",
         "pkg:maven/org.asciidoctor/asciidoctorj-api@4.0.0-alpha-ike-1?type=jar",
         "pkg:maven/org.asciidoctor/asciidoctorj-java@4.0.0-alpha-ike-1?type=jar"
       ]
@@ -1494,7 +1494,7 @@
       ]
     },
     {
-      "ref" : "pkg:maven/network.ike.tooling/ike-build-standards@286?classifier=claude&type=zip",
+      "ref" : "pkg:maven/network.ike.tooling/ike-build-standards@287?classifier=claude&type=zip",
       "dependsOn" : [ ]
     },
     {
@@ -1502,11 +1502,11 @@
       "dependsOn" : [ ]
     },
     {
-      "ref" : "pkg:maven/network.ike.tooling/ike-build-standards@286?classifier=site-theme&type=zip",
+      "ref" : "pkg:maven/network.ike.tooling/ike-build-standards@287?classifier=site-theme&type=zip",
       "dependsOn" : [ ]
     },
     {
-      "ref" : "pkg:maven/network.ike.tooling/ike-build-standards@286?classifier=built-with&type=zip",
+      "ref" : "pkg:maven/network.ike.tooling/ike-build-standards@287?classifier=built-with&type=zip",
       "dependsOn" : [ ]
     }
   ]

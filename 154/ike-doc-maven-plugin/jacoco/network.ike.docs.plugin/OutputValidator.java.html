@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="stylesheet" href="jacoco-resources/ike-theme.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OutputValidator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><a href="../index.html" style="font-weight:bold;margin-right:8px">← Project Site</a> | <span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">IKE Doc Maven Plugin</a> &gt; <a href="index.source.html" class="el_package">network.ike.docs.plugin</a> &gt; <span class="el_source">OutputValidator.java</span></div><h1>OutputValidator.java</h1><pre class="source lang-java linenums">package network.ike.docs.plugin;
+
+import java.io.IOException;
+import java.nio.file.*;
+import java.nio.file.attribute.BasicFileAttributes;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Scans generated AsciiDoc output for common conversion problems.
+ *
+ * &lt;p&gt;Detects missing includes, broken cross-references and missing images.
+ * Results are returned as a list of {@link Issue} records for the caller to
+ * log or fail the build.
+ *
+ * &lt;p&gt;It does not look for unresolved attribute references. Read from the
+ * finished output, {@code {name}} cannot be told from an example of the
+ * syntax in a listing or in prose, and on five IKE documents 38 of 56 such
+ * findings were examples (IKE-Network/ike-issues#1440). Asciidoctor reports
+ * a reference to an attribute that has no value itself, under
+ * {@code attribute-missing=warn}, which {@link AsciidocAttributeSet} sets.
+ */
+public class OutputValidator {
+
+    /** Creates a new output validator. */
+<span class="fc" id="L28">    public OutputValidator() {}</span>
+
+    /** AsciidoctorJ's marker for a missing include directive. */
+    private static final String UNRESOLVED_INCLUDE = &quot;Unresolved directive in&quot;;
+
+    /** Broken cross-reference marker. */
+    private static final String BROKEN_XREF = &quot;[broken]&quot;;
+
+    /** HTML image tag — group 1 captures the src path. */
+<span class="fc" id="L37">    private static final Pattern IMG_SRC =</span>
+<span class="fc" id="L38">            Pattern.compile(&quot;&lt;img[^&gt;]+src=\&quot;([^\&quot;]+)\&quot;&quot;, Pattern.CASE_INSENSITIVE);</span>
+
+    /** Severity levels for validation issues. */
+<span class="fc" id="L41">    public enum Severity {</span>
+        /** Non-fatal issue (e.g., missing image). */
+<span class="fc" id="L43">        WARNING,</span>
+        /** Fails the build in strict mode (e.g., an unresolved include). */
+<span class="fc" id="L45">        ERROR</span>
+    }
+
+    /**
+     * A single validation issue found in a generated file.
+     *
+     * @param file     the file containing the issue
+     * @param line     the 1-based line number
+     * @param severity WARNING or ERROR
+     * @param message  human-readable description
+     */
+<span class="fc" id="L56">    public record Issue(Path file, int line, Severity severity, String message) {</span>
+
+        @Override
+        public String toString() {
+<span class="fc" id="L60">            return &quot;%s:%d — %s&quot;.formatted(file.getFileName(), line, message);</span>
+        }
+    }
+
+    /**
+     * Validate all files in the given output directory.
+     *
+     * @param outputDir the directory to scan
+     * @param backend   the backend that produced the output
+     * @return list of issues found (empty if clean)
+     * @throws IOException if directory traversal fails
+     */
+    public List&lt;Issue&gt; validate(Path outputDir, Backend backend) throws IOException {
+<span class="pc bpc" id="L73" title="1 of 2 branches missed.">        if (!Files.isDirectory(outputDir)) {</span>
+<span class="nc" id="L74">            return List.of();</span>
+        }
+
+<span class="fc" id="L77">        List&lt;Issue&gt; issues = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L78" title="All 3 branches covered.">        String extension = switch (backend) {</span>
+<span class="fc" id="L79">            case HTML -&gt; &quot;*.html&quot;;</span>
+<span class="fc" id="L80">            case DOCBOOK -&gt; &quot;*.xml&quot;;</span>
+<span class="fc" id="L81">            case TYPST -&gt; &quot;*.typ&quot;;</span>
+        };
+
+<span class="fc" id="L84">        PathMatcher matcher = outputDir.getFileSystem().getPathMatcher(&quot;glob:&quot; + extension);</span>
+
+<span class="fc" id="L86">        Files.walkFileTree(outputDir, new SimpleFileVisitor&lt;&gt;() {</span>
+            @Override
+            public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
+<span class="fc bfc" id="L89" title="All 2 branches covered.">                if (matcher.matches(file.getFileName())) {</span>
+<span class="fc" id="L90">                    validateFile(file, backend, issues);</span>
+                }
+<span class="fc" id="L92">                return FileVisitResult.CONTINUE;</span>
+            }
+        });
+
+<span class="fc" id="L96">        return issues;</span>
+    }
+
+    private void validateFile(Path file, Backend backend, List&lt;Issue&gt; issues) throws IOException {
+<span class="fc" id="L100">        List&lt;String&gt; lines = Files.readAllLines(file);</span>
+
+<span class="fc bfc" id="L102" title="All 2 branches covered.">        for (int i = 0; i &lt; lines.size(); i++) {</span>
+<span class="fc" id="L103">            String line = lines.get(i);</span>
+<span class="fc" id="L104">            int lineNum = i + 1;</span>
+
+            // Unresolved include directives
+<span class="fc bfc" id="L107" title="All 2 branches covered.">            if (line.contains(UNRESOLVED_INCLUDE)) {</span>
+<span class="fc" id="L108">                issues.add(new Issue(file, lineNum, Severity.ERROR,</span>
+                        &quot;Unresolved include directive&quot;));
+            }
+
+            // Broken cross-references
+<span class="pc bpc" id="L113" title="1 of 2 branches missed.">            if (line.contains(BROKEN_XREF)) {</span>
+<span class="nc" id="L114">                issues.add(new Issue(file, lineNum, Severity.ERROR,</span>
+                        &quot;Broken cross-reference&quot;));
+            }
+
+            // Missing images (HTML only)
+<span class="fc bfc" id="L119" title="All 2 branches covered.">            if (backend == Backend.HTML) {</span>
+<span class="fc" id="L120">                Matcher imgMatcher = IMG_SRC.matcher(line);</span>
+<span class="fc bfc" id="L121" title="All 2 branches covered.">                while (imgMatcher.find()) {</span>
+<span class="fc" id="L122">                    String src = imgMatcher.group(1);</span>
+<span class="pc bpc" id="L123" title="1 of 4 branches missed.">                    if (!src.startsWith(&quot;data:&quot;) &amp;&amp; !src.startsWith(&quot;http&quot;)) {</span>
+<span class="fc" id="L124">                        Path imgPath = file.getParent().resolve(src);</span>
+<span class="pc bpc" id="L125" title="1 of 2 branches missed.">                        if (!Files.exists(imgPath)) {</span>
+<span class="nc" id="L126">                            issues.add(new Issue(file, lineNum, Severity.WARNING,</span>
+                                    &quot;Missing image: &quot; + src));
+                        }
+                    }
+<span class="fc" id="L130">                }</span>
+            }
+        }
+<span class="fc" id="L133">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

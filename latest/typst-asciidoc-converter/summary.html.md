@@ -1,6 +1,6 @@
 ---
-date_published: 2026-12-08
-date_modified: 2026-12-08
+date_published: 2026-12-12
+date_modified: 2026-12-12
 canonical_url: https://github.com/IKE-Network/ike-docs/summary.html
 ---
 
@@ -27,6 +27,6 @@ canonical_url: https://github.com/IKE-Network/ike-docs/summary.html
 | --- | --- |
 | GroupId | network.ike.docs |
 | ArtifactId | typst-asciidoc-converter |
-| Version | 153 |
+| Version | 154 |
 | Type | jar |
 | Java Version | 25 |

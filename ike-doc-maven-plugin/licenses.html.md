@@ -1,12 +1,12 @@
 ---
-date_published: 2026-12-08
-date_modified: 2026-12-08
+date_published: 2026-12-12
+date_modified: 2026-12-12
 canonical_url: https://github.com/IKE-Network/ike-docs/licenses.html
 ---
 
 # Licenses (SPDX)
 
-Licenses for declared dependencies of `ike-doc-maven-plugin` 153, grouped by SPDX expression. Rendered from `[bom.json](bom.json)[1]` (CycloneDX) at `pre-site` phase by `ike:render-spdx-licenses` (ike-issues#335).
+Licenses for declared dependencies of `ike-doc-maven-plugin` 154, grouped by SPDX expression. Rendered from `[bom.json](bom.json)[1]` (CycloneDX) at `pre-site` phase by `ike:render-spdx-licenses` (ike-issues#335).
 
 ## [#summary](#summary)Summary
 
@@ -28,15 +28,15 @@ Reference: [Apache-2.0 on spdx.org](https://spdx.org/licenses/Apache-2.0.html)[2
 | `commons-codec` | `commons-codec` | `1.17.1` |
 | `io.github.java-diff-utils` | `java-diff-utils` | `4.12` |
 | `network.ike` | `ike-base-parent` | `15` |
-| `network.ike.docs` | `ike-doc-resources` | `153` |
-| `network.ike.docs` | `koncept-asciidoc-extension` | `153` |
-| `network.ike.docs` | `koncept-core` | `153` |
-| `network.ike.docs` | `source-coloring-core` | `153` |
-| `network.ike.docs` | `typst-asciidoc-converter` | `153` |
-| `network.ike.tooling` | `ike-build-standards` | `286` |
-| `network.ike.tooling` | `ike-build-standards` | `286` |
-| `network.ike.tooling` | `ike-build-standards` | `286` |
-| `network.ike.tooling` | `ike-maven-plugin-support` | `286` |
+| `network.ike.docs` | `ike-doc-resources` | `154` |
+| `network.ike.docs` | `koncept-asciidoc-extension` | `154` |
+| `network.ike.docs` | `koncept-core` | `154` |
+| `network.ike.docs` | `source-coloring-core` | `154` |
+| `network.ike.docs` | `typst-asciidoc-converter` | `154` |
+| `network.ike.tooling` | `ike-build-standards` | `287` |
+| `network.ike.tooling` | `ike-build-standards` | `287` |
+| `network.ike.tooling` | `ike-build-standards` | `287` |
+| `network.ike.tooling` | `ike-maven-plugin-support` | `287` |
 | `org.apache.maven` | `maven-api-annotations` | `4.0.0-rc-5` |
 | `org.apache.maven` | `maven-api-core` | `4.0.0-rc-5` |
 | `org.apache.maven` | `maven-api-di` | `4.0.0-rc-5` |
