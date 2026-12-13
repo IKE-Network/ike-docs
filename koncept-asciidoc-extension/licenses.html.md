@@ -6,7 +6,7 @@ canonical_url: https://github.com/IKE-Network/ike-docs/licenses.html
 
 # Licenses (SPDX)
 
-Licenses for declared dependencies of `koncept-asciidoc-extension` 154, grouped by SPDX expression. Rendered from `[bom.json](bom.json)[1]` (CycloneDX) at `pre-site` phase by `ike:render-spdx-licenses` (ike-issues#335).
+Licenses for declared dependencies of `koncept-asciidoc-extension` 155, grouped by SPDX expression. Rendered from `[bom.json](bom.json)[1]` (CycloneDX) at `pre-site` phase by `ike:render-spdx-licenses` (ike-issues#335).
 
 ## [#summary](#summary)Summary
 
@@ -24,10 +24,10 @@ Reference: [Apache-2.0 on spdx.org](https://spdx.org/licenses/Apache-2.0.html)[2
 | --- | --- | --- |
 | `com.sparrowwallet` | `toucan` | `0.9.0` |
 | `network.ike` | `ike-base-parent` | `15` |
-| `network.ike.docs` | `koncept-core` | `154` |
-| `network.ike.docs` | `source-coloring-core` | `154` |
-| `network.ike.tooling` | `ike-build-standards` | `287` |
-| `network.ike.tooling` | `ike-build-standards` | `287` |
+| `network.ike.docs` | `koncept-core` | `155` |
+| `network.ike.docs` | `source-coloring-core` | `155` |
+| `network.ike.tooling` | `ike-build-standards` | `288` |
+| `network.ike.tooling` | `ike-build-standards` | `288` |
 | `org.asciidoctor` | `asciidoctorj-api` | `4.0.0-alpha-ike-1` |
 | `org.yaml` | `snakeyaml` | `2.2` |
 
