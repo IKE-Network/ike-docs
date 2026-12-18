@@ -170,6 +170,11 @@
              4.0.0-alpha-ike-1 below 4.0.0-alpha.1, so any upstream 4.0.0
              release is newer. Move to 4.0.0 when it is released. -->
         <asciidoctorj4.version>4.0.0-alpha-ike-1</asciidoctorj4.version>
+        <!-- typst-pdf: Typst 0.15.1 compiled to WebAssembly and translated to
+             JVM bytecode by Chicory, at the Chicory release it was built
+             with. typst-pdf-jpms wraps it for Komet's plugin layer. -->
+        <typst-pdf.version>0.1.1</typst-pdf.version>
+        <chicory.version>1.7.5</chicory.version>
 
         <!-- Diagram Tool Configuration — Kroki server -->
         <kroki.server.url>https://kroki.komet.sh</kroki.server.url>
@@ -258,6 +263,16 @@
                 <groupId>org.asciidoctor</groupId>
                 <artifactId>asciidoctorj-java</artifactId>
                 <version>${asciidoctorj4.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>fr.yuzutech.typst</groupId>
+                <artifactId>typst-pdf</artifactId>
+                <version>${typst-pdf.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.dylibso.chicory</groupId>
+                <artifactId>runtime</artifactId>
+                <version>${chicory.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
@@ -2199,6 +2214,7 @@ IKE projects require Java 21+ (JRuby 10 baseline).
         <subproject>semantic-linebreak-core</subproject>
         <subproject>asciidoctorj-api-jpms</subproject>
         <subproject>asciidoctorj-java-jpms</subproject>
+        <subproject>typst-pdf-jpms</subproject>
         <subproject>semantic-linebreak-asciidoctor</subproject>
         <subproject>source-coloring-core</subproject>
         <subproject>semantic-linebreak</subproject>

@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ~ Copyright 2026 IKE Network
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~     http://www.apache.org/licenses/LICENSE-2.0
+  -->
+<project xmlns="http://maven.apache.org/POM/4.1.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.1.0
+                             http://maven.apache.org/xsd/maven-4.1.0.xsd">
+    <modelVersion>4.1.0</modelVersion>
+
+    <parent>
+        <groupId>network.ike.docs</groupId>
+        <artifactId>ike-docs</artifactId>
+    </parent>
+
+    <artifactId>typst-pdf-jpms</artifactId>
+    <packaging>jar</packaging>
+
+    <name>Typst PDF JPMS</name>
+    <url>https://github.com/IKE-Network/ike-docs</url>
+    <description>
+        typst-pdf (fr.yuzutech.typst:typst-pdf): Typst compiled to WebAssembly and translated to JVM bytecode by
+        Chicory, so a JVM compiles Typst to PDF with no typst installed and no native library. Upstream's classes,
+        unchanged, with a module descriptor added, as asciidoctorj-api-jpms adds one: upstream's jar declares no
+        module, so it would be an automatic module, which reads every module of its layer and the layers below and
+        fails Komet's plugin layer (IKE-Network/ike-issues#1439). Komet prints with it when no typst is installed.
+    </description>
+
+    <properties>
+        <!-- The descriptor is compiled for Java 21, as the AsciidoctorJ descriptors. Upstream's classes stay as they
+             were built: for Java 17. -->
+        <java.version>21</java.version>
+        <!-- The classes are upstream's: the test here checks the descriptor, and coverage of them says nothing. -->
+        <ike.skip.jacoco>true</ike.skip.jacoco>
+    </properties>
+
+    <dependencies>
+        <!-- The WebAssembly runtime the translated Typst runs on: explicit modules already, passed on as they are.
+             Its runtime module requires its wasm module transitively. -->
+        <dependency>
+            <groupId>com.dylibso.chicory</groupId>
+            <artifactId>runtime</artifactId>
+        </dependency>
+
+        <!-- The jar wrapped: unpacked into target/classes below. Optional, so it is not passed on, since its
+             classes are this jar's; at run time, so it stays off the path the descriptor is compiled on, where it
+             would be a second module with the same packages. It is named, so the SBOM lists what this jar carries. -->
+        <dependency>
+            <groupId>fr.yuzutech.typst</groupId>
+            <artifactId>typst-pdf</artifactId>
+            <scope>runtime</scope>
+            <optional>true</optional>
+            <exclusions>
+                <exclusion>
+                    <groupId>com.dylibso.chicory</groupId>
+                    <artifactId>runtime</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>${junit-jupiter.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.assertj</groupId>
+            <artifactId>assertj-core</artifactId>
+            <version>${assertj.version}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- Upstream's classes and resources, before src/main/java/module-info.java is compiled beside them:
+                 javac checks the packages the descriptor names against the classes it finds in its output
+                 directory. Upstream's manifest is left out, so the jar plugin writes this jar's own. The
+                 translated module is one resource, fr/yuzutech/typst/pdf/internal/TypstPdfModule.meta, read by a
+                 class of its own package, which a named module allows without opening the package. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>unpack-typst-pdf</id>
+                        <phase>generate-resources</phase>
+                        <goals><goal>unpack-dependencies</goal></goals>
+                        <configuration>
+                            <includeArtifactIds>typst-pdf</includeArtifactIds>
+                            <excludes>META-INF/MANIFEST.MF</excludes>
+                            <outputDirectory>${project.build.outputDirectory}</outputDirectory>
+                            <overWriteReleases>true</overWriteReleases>
+                            <overWriteSnapshots>true</overWriteSnapshots>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+        <pluginManagement>
+            <plugins>
+                <!-- Only the descriptor is compiled, so no annotation processing, as in the AsciidoctorJ
+                     descriptors. -->
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <configuration>
+                        <proc>none</proc>
+                    </configuration>
+                </plugin>
+                <!-- javadoc reads the descriptor with upstream's classes beside it, as javac finds them: the javadoc
+                     plugin patches its source path into the module, so that path names target/classes too. No
+                     enable-preview: the module is Java 21. -->
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-javadoc-plugin</artifactId>
+                    <configuration>
+                        <sourcepath>${project.build.sourceDirectory}${path.separator}${project.build.outputDirectory}</sourcepath>
+                        <additionalOptions combine.self="override"/>
+                    </configuration>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+</project>
