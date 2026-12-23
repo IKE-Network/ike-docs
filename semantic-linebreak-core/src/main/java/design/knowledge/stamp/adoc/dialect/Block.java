@@ -20,7 +20,9 @@ import java.util.List;
  * lines it owns directly (delimiters, attribute lines and titles included, so the structure
  * accounts for every line), a container's {@link #children()} are the blocks it contains in
  * order. A section or the document owns its heading line through {@link #headingLine()} and
- * its metadata lines (anchor, title, attribute lines) through {@link #lines()}.
+ * its metadata lines (anchor, title, attribute lines) through {@link #lines()}. A heading marked
+ * {@code [discrete]} inside a delimited block, or in a block attached to a list item, is a section
+ * with no children: it opens no section, and what follows it belongs to the block it is in.
  */
 public final class Block {
 

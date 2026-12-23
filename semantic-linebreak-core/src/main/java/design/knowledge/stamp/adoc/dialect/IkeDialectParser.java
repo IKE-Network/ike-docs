@@ -44,6 +44,8 @@ public final class IkeDialectParser {
     private static final Pattern DELIMITER = Pattern.compile("^(-{4,}|\\.{4,}|={4,}|_{4,}|\\*{4,}|--|\\|===|/{4,}|\\+{4,})$");
     private static final Pattern ADMONITION = Pattern.compile("^(NOTE|TIP|WARNING|IMPORTANT|CAUTION):\\s+.*$");
     private static final Pattern ADMONITION_STYLE = Pattern.compile("^\\[(NOTE|TIP|WARNING|IMPORTANT|CAUTION)(?:[,\\]].*)?$");
+    /** An attribute line whose style is {@code discrete}, or {@code float} as it was once spelled, with or without an id, roles, options or further attributes. */
+    private static final Pattern DISCRETE_STYLE = Pattern.compile("^\\[(?:discrete|float)(?:[#.%,][^\\]]*)?\\]$", Pattern.MULTILINE);
     private static final Pattern UNORDERED = Pattern.compile("^\\s*(\\*+|-)\\s+(.*)$");
     private static final Pattern ORDERED = Pattern.compile("^\\s*(\\.+|\\d+\\.)\\s+(.*)$");
     private static final Pattern DESCRIPTION = Pattern.compile("^(?!\\s)(?![a-z]+::)(.+?)(::+)(?:\\s+(.*))?$");
@@ -261,7 +263,12 @@ public final class IkeDialectParser {
                 pos++;
                 continue;
             }
+            int at = pos;
             Block block = parseOne(pending, allowSections);
+            if (pos == at) {
+                // every block reads the line it starts at; one that did not would be asked for here for ever
+                throw new IllegalStateException("no line read at line " + (pos + 1) + ": " + s);
+            }
             sections.getLast().add(block);
         }
         flushPending(sections.getLast(), pending);
@@ -276,12 +283,24 @@ public final class IkeDialectParser {
         }
     }
 
-    /** Parses exactly one block starting at the current (non-blank, non-metadata) line. */
+    /**
+     * Parses exactly one block starting at the current (non-blank, non-metadata) line, and always reads at least
+     * that line.
+     *
+     * <p>The line may be written as a heading: inside a delimited block, where no section opens, and in a block
+     * attached to a list item by a {@code +} line. There it is read as Asciidoctor reads it
+     * (IKE-Network/ike-issues#1504). Under a {@code [discrete]} attribute line it is a discrete heading;
+     * otherwise it is prose, the first line of a paragraph.
+     */
     private Block parseOne(Pending pending, boolean allowSections) {
         String s = lines.get(pos);
         Matcher delimiter = DELIMITER.matcher(s);
         if (delimiter.matches()) {
             return parseDelimited(pending, delimiter.group(1));
+        }
+        Matcher heading = HEADING.matcher(s);
+        if (heading.matches() && DISCRETE_STYLE.matcher(pending.parameters).find()) {
+            return discreteHeading(pending, heading);
         }
         if (s.startsWith("//")) {
             Block comment = new Block(Block.Kind.OPAQUE, 0, pos + 1);
@@ -303,7 +322,7 @@ public final class IkeDialectParser {
             if (admonition.parameters().isEmpty()) {
                 admonition.parameters("[" + s.substring(0, s.indexOf(':')) + "]");
             }
-            ownParagraphLines(admonition);
+            ownParagraphLines(admonition, allowSections);
             return admonition;
         }
         if (UNORDERED.matcher(s).matches() || ORDERED.matcher(s).matches() || isDescriptionTerm(s)) {
@@ -325,15 +344,36 @@ public final class IkeDialectParser {
         }
         Block paragraph = new Block(Block.Kind.PARAGRAPH, 0, pos + 1);
         pending.applyTo(paragraph);
-        ownParagraphLines(paragraph);
+        ownParagraphLines(paragraph, allowSections);
         return paragraph;
     }
 
-    /** Owns consecutive lines up to a blank line, a delimiter or a heading. */
-    private void ownParagraphLines(Block block) {
+    /**
+     * A heading that opens no section: the heading line under a {@code [discrete]} attribute line, where
+     * {@link #parseOne} meets it. It is a section block with no children, holding its level, its title, its
+     * heading line and the attribute line that says it is discrete.
+     */
+    private Block discreteHeading(Pending pending, Matcher heading) {
+        Block block = new Block(Block.Kind.SECTION, heading.group(1).length() - 1, pos + 1);
+        pending.applyTo(block);
+        block.headingLine(pos + 1);
+        block.title(heading.group(2));
+        pos++;
+        return block;
+    }
+
+    /**
+     * Owns the current line, whatever it is, then the lines after it up to a blank line, a lone {@code +}, a
+     * delimiter or, where headings open sections, a heading. Where they do not, a line written as a heading goes
+     * on with the paragraph, as it does in Asciidoctor.
+     */
+    private void ownParagraphLines(Block block, boolean allowSections) {
+        block.own(pos + 1);
+        pos++;
         while (pos < lines.size()) {
             String s = lines.get(pos);
-            if (s.isBlank() || s.strip().equals("+") || DELIMITER.matcher(s).matches() || HEADING.matcher(s).matches()) {
+            if (s.isBlank() || s.strip().equals("+") || DELIMITER.matcher(s).matches()
+                    || (allowSections && HEADING.matcher(s).matches())) {
                 return;                                          // a lone + is a list continuation, never prose
             }
             block.own(pos + 1);
@@ -565,8 +605,8 @@ public final class IkeDialectParser {
                 list.extend(item.lastLine());
                 continue;
             }
-            if (DELIMITER.matcher(s).matches() || HEADING.matcher(s).matches()) {
-                return list;
+            if (DELIMITER.matcher(s).matches() || (allowSections && HEADING.matcher(s).matches())) {
+                return list;                                     // where no section opens, a heading line wraps the item
             }
             item.own(pos + 1);                                   // wrapped principal text
             list.extend(pos + 1);
