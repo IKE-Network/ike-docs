@@ -1,6 +1,6 @@
 ---
-date_published: 2026-12-12
-date_modified: 2026-12-12
+date_published: 2026-12-23
+date_modified: 2026-12-23
 canonical_url: https://github.com/IKE-Network/ike-docs/dependency-info.html
 ---
 
@@ -12,14 +12,14 @@ canonical_url: https://github.com/IKE-Network/ike-docs/dependency-info.html
 <dependency>
   <groupId>network.ike.docs</groupId>
   <artifactId>koncept-asciidoc-extension</artifactId>
-  <version>155</version>
+  <version>156</version>
 </dependency>
 ```
 
 ## [Apache Ivy](#apache-ivy)
 
 ```
-<dependency org="network.ike.docs" name="koncept-asciidoc-extension" rev="155">
+<dependency org="network.ike.docs" name="koncept-asciidoc-extension" rev="156">
   <artifact name="koncept-asciidoc-extension" type="jar" />
 </dependency>
 ```
@@ -28,24 +28,24 @@ canonical_url: https://github.com/IKE-Network/ike-docs/dependency-info.html
 
 ```
 @Grapes(
-@Grab(group='network.ike.docs', module='koncept-asciidoc-extension', version='155')
+@Grab(group='network.ike.docs', module='koncept-asciidoc-extension', version='156')
 )
 ```
 
 ## [Gradle/Grails](#gradle-grails)
 
 ```
-implementation 'network.ike.docs:koncept-asciidoc-extension:155'
+implementation 'network.ike.docs:koncept-asciidoc-extension:156'
 ```
 
 ## [Scala SBT](#scala-sbt)
 
 ```
-libraryDependencies += "network.ike.docs" % "koncept-asciidoc-extension" % "155"
+libraryDependencies += "network.ike.docs" % "koncept-asciidoc-extension" % "156"
 ```
 
 ## [Leiningen](#leiningen)
 
 ```
-[network.ike.docs/koncept-asciidoc-extension "155"]
+[network.ike.docs/koncept-asciidoc-extension "156"]
 ```

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<bom serialNumber="urn:uuid:ad7ca08d-2982-30b5-8fe2-2f4c95a09f47" version="1" xmlns="http://cyclonedx.org/schema/bom/1.6">
+<bom serialNumber="urn:uuid:f268fc8c-40f6-3f64-9213-519eb5f43c06" version="1" xmlns="http://cyclonedx.org/schema/bom/1.6">
   <metadata>
     <lifecycles>
       <lifecycle>
@@ -27,18 +27,18 @@
         </component>
       </components>
     </tools>
-    <component type="library" bom-ref="pkg:maven/network.ike.docs/semantic-linebreak@155?type=maven-plugin">
+    <component type="library" bom-ref="pkg:maven/network.ike.docs/semantic-linebreak@156?type=maven-plugin">
       <publisher>IKE Network</publisher>
       <group>network.ike.docs</group>
       <name>semantic-linebreak</name>
-      <version>155</version>
+      <version>156</version>
       <description>Maven plugin that puts AsciiDoc prose in the one form of semantic line breaks, with Asciidoctor deciding what is prose</description>
       <licenses>
         <license>
           <id>Apache-2.0</id>
         </license>
       </licenses>
-      <purl>pkg:maven/network.ike.docs/semantic-linebreak@155?type=maven-plugin</purl>
+      <purl>pkg:maven/network.ike.docs/semantic-linebreak@156?type=maven-plugin</purl>
       <externalReferences>
         <reference type="website">
           <url>https://github.com/IKE-Network/ike-docs</url>
@@ -507,32 +507,32 @@
         </reference>
       </externalReferences>
     </component>
-    <component type="library" bom-ref="pkg:maven/network.ike.docs/semantic-linebreak-core@155?type=jar">
+    <component type="library" bom-ref="pkg:maven/network.ike.docs/semantic-linebreak-core@156?type=jar">
       <publisher>IKE Network</publisher>
       <group>network.ike.docs</group>
       <name>semantic-linebreak-core</name>
-      <version>155</version>
+      <version>156</version>
       <description>The one engine for semantic line breaks in AsciiDoc prose (design-2026-12-04-semantic-line-breaks):
         the IKE dialect reader Komet uses to read an IKE Document, moved here from stamp-adoc-core as it was,
         and the rules of the one form. Plain Java with no dependencies, compiled for Java 21, so that the Maven
         tool, Komet and the IntelliJ plugin can all load it.</description>
       <scope>required</scope>
       <hashes>
-        <hash alg="MD5">0de12c7dd6962da213df936749f4a04f</hash>
-        <hash alg="SHA-1">df9ccd0d171243e086b0105a8d8b9d904288bd7d</hash>
-        <hash alg="SHA-256">df88ec76707867fc9b516f94288834390743cd6eb780c7e5d0f2a47d8e71fae8</hash>
-        <hash alg="SHA-512">ecf386f2e2ad4685a62408d3ca571b0a4fe27b666b3291eca60a9928f09d181186cc83844b0e98eefb2b994eb4b6f00b333ccd6cae6f70cd82f862bd5a8ed72c</hash>
-        <hash alg="SHA-384">dcce6a542050f417e271f6f27fa47e17124223d5078f330293a70f6c87c9463b4fccdca59fac1a7053f44b80ae090f4a</hash>
-        <hash alg="SHA3-384">9cec7b8b905ca624d353e657b293950486748455b9247839dbb48fa29d2f9bf6d5bac1d059c5241064cc6ebc1cd6198e</hash>
-        <hash alg="SHA3-256">7ddcc6ffba9244abf38fe3e151b9bbd788c4b214339eebc899d40981e76a4245</hash>
-        <hash alg="SHA3-512">c96fa662d54aa9a6b47f58544e46dfb507a0272d7f00246ab0aba0e634831da25f6ddcde2ab01f39784c186a05fce6ef2e65d67900b94a97fb060ee6ce20c019</hash>
+        <hash alg="MD5">b426bd86c1d84d90cf8587d07b4ac4a2</hash>
+        <hash alg="SHA-1">8e7017845d8374c14049bab1272eededd7b82364</hash>
+        <hash alg="SHA-256">2f3367c5aa37d7c661621250385250842c9f0dbf738c9f0eef077e00f45c2106</hash>
+        <hash alg="SHA-512">7a05ad537761211ce7450ce4850a96ac165a651bf6c16d99b1103300e80635db036b0eeaf21c14fe4a1e4c84602d801cedcf8e488d30ce58b84317767cf1585d</hash>
+        <hash alg="SHA-384">74cca99cff8fe3be8eb022404f1b6afaefb1a1166f8010d421c365835c0817eaf7ec432424e1d4a5a1e230251e5538b2</hash>
+        <hash alg="SHA3-384">f0a09493f45c0ded9ebc8f920fc8df12227332a7a717807b8ef2e7af52c755a7be6350d07df739cb21fc559986a1d181</hash>
+        <hash alg="SHA3-256">7ae5d24e3a43f1c09ee227e8b9ce3cb34fb59605d619b71c608c20280a953c03</hash>
+        <hash alg="SHA3-512">5a32ad40e5ea5ef44f95be8456f62f04def76e63c23c2be2857d08b685438d755e46acc5f305c35e7624fff5514ab9f833599ca7a2504fd66adbc82ef9d655d6</hash>
       </hashes>
       <licenses>
         <license>
           <id>Apache-2.0</id>
         </license>
       </licenses>
-      <purl>pkg:maven/network.ike.docs/semantic-linebreak-core@155?type=jar</purl>
+      <purl>pkg:maven/network.ike.docs/semantic-linebreak-core@156?type=jar</purl>
       <externalReferences>
         <reference type="website">
           <url>https://github.com/IKE-Network/ike-docs</url>
@@ -545,32 +545,32 @@
         </reference>
       </externalReferences>
     </component>
-    <component type="library" bom-ref="pkg:maven/network.ike.docs/semantic-linebreak-asciidoctor@155?type=jar">
+    <component type="library" bom-ref="pkg:maven/network.ike.docs/semantic-linebreak-asciidoctor@156?type=jar">
       <publisher>IKE Network</publisher>
       <group>network.ike.docs</group>
       <name>semantic-linebreak-asciidoctor</name>
-      <version>155</version>
+      <version>156</version>
       <description>Asciidoctor as the authority the one engine of semantic line breaks asks what a document's prose is and
         whether a change leaves its render as it was (design-2026-12-04-semantic-line-breaks, decision 7), on the
         Java implementation of AsciidoctorJ 4. The Maven tool and Komet both use it, so a document breaks the same
         way in the documentation build and in Komet. No JRuby.</description>
       <scope>required</scope>
       <hashes>
-        <hash alg="MD5">a1a90b429e17e9c6d859193bc80ce7e6</hash>
-        <hash alg="SHA-1">d9f5cfc24874fe02f0336e43eab31f90ced58b3a</hash>
-        <hash alg="SHA-256">9eb4e49b511a05b406f34dd7f452b2b85f3db3dfae795f9176b20f3890b5b7ed</hash>
-        <hash alg="SHA-512">07944f6e10c0fb7bbba9bd8ca77f3cb665f00b28844e194fb21f30c35d621247b621dbb09f94d775ebd32d9571f602cd2aa3f05dcccba25bb64199dc18398c35</hash>
-        <hash alg="SHA-384">e1ee22dcfceea0e3cf92d1c9d913088e8f4d9b6ac92f2f2d6fded08389543e3f776bac276f4f64026dd16180f7d32ddf</hash>
-        <hash alg="SHA3-384">e809e7533d1d58920a2e933bb46b7ed54eebb71a9c67449a4a39f3cec75ca7be1d3e67c0fce2d5107558b3ef0976413a</hash>
-        <hash alg="SHA3-256">c95f450975237874c0b7a4d1399ab361238c89f56424739c390dc465c2008053</hash>
-        <hash alg="SHA3-512">ed6d5f2b572db989efc61a438f787c4c2405ba032253a56b4a536396b1068e7907d41f3fd6c98e8887edd3b28b995f2e9fa32b3023be4338d33c7b42dcc2e68c</hash>
+        <hash alg="MD5">8e28573e9ade5658b0e8678fdc8b9b58</hash>
+        <hash alg="SHA-1">caedce4b4c9f25a092e60d1e25baf1c5de9d682e</hash>
+        <hash alg="SHA-256">a79e1ee97356d06415b0481fdc6483dcd722cb238fb4ce9307885a01675d23a1</hash>
+        <hash alg="SHA-512">39eb1d8b502c15c94aeca3e9a6153b21ad752b05d073a7c0250fbf9a09f2c3a8a711009234a7a03b94db34bfa0c0fa6f225c8696ab43eb36c93de8aafef69af4</hash>
+        <hash alg="SHA-384">b4c236e003e65f4348546ecbddfe214790bc9a514c8e685fd154c14288c771c0044c90b95f16095033531feb36d68df8</hash>
+        <hash alg="SHA3-384">aca4e71e231c5a812a762c68d97a0d7852267e64c0d5ca4f070cabb153fc87506cbd8aea61152b43a5b8b7bb67e34b4a</hash>
+        <hash alg="SHA3-256">d00671f398e60130e13a391636412b1b93c5b4ac31d7a9b195bb678ea27331b5</hash>
+        <hash alg="SHA3-512">b95c61020bfff2dd23a41665f434457d2a9c58bb93c2d7296f9aa3ee497bf7f2c51769275ebe2e713273ff77fd60f3c93fe32e7d9d6f90370bbaca21c793d117</hash>
       </hashes>
       <licenses>
         <license>
           <id>Apache-2.0</id>
         </license>
       </licenses>
-      <purl>pkg:maven/network.ike.docs/semantic-linebreak-asciidoctor@155?type=jar</purl>
+      <purl>pkg:maven/network.ike.docs/semantic-linebreak-asciidoctor@156?type=jar</purl>
       <externalReferences>
         <reference type="website">
           <url>https://github.com/IKE-Network/ike-docs</url>
@@ -645,31 +645,31 @@
         </reference>
       </externalReferences>
     </component>
-    <component type="library" bom-ref="pkg:maven/network.ike.tooling/ike-build-standards@288?classifier=claude&amp;type=zip">
+    <component type="library" bom-ref="pkg:maven/network.ike.tooling/ike-build-standards@289?classifier=claude&amp;type=zip">
       <publisher>IKE Network</publisher>
       <group>network.ike.tooling</group>
       <name>ike-build-standards</name>
-      <version>288</version>
+      <version>289</version>
       <description>Versioned Claude instruction files for IKE projects.
         Modular standards (Maven, Java, IKE-specific) distributed
         as a classified Maven artifact.</description>
       <scope>required</scope>
       <hashes>
-        <hash alg="MD5">c4df95a5866759cda5aa23874a8f9d18</hash>
-        <hash alg="SHA-1">873d6f4a6f802ac29c03073b56cf42c925457289</hash>
-        <hash alg="SHA-256">5db4522d44720a7358bc8ee9b26fb36df617288a922c9645b72f392bb18fd132</hash>
-        <hash alg="SHA-512">f4a589c720c4392225602a5d69adb0120b26d5e9b1c208b033b96618c9c306c2fcc07b6c3ffcbf3e7e1b15a34cc17569568ae1c9af2f901842e01b5d2a0abd94</hash>
-        <hash alg="SHA-384">ede1bf176bce399d82331af7c9ffcd8b92cfb55b99275fabedf5daede690a79825dddfcc0b9d8f7abd00f4ea084a207e</hash>
-        <hash alg="SHA3-384">fb07a08d519ae01c04528d289470e94f9cdc204737471f1bfdf0a7831a72ef43a84857dd7458461db4b78454d9355e75</hash>
-        <hash alg="SHA3-256">77c1b279ad35662e19fb2408b0012416f76a0b763c89161c505b97262a2c3c92</hash>
-        <hash alg="SHA3-512">a5e3cf3efdf95b2070c25f3b6d4a01941a9de31748ae7a60a25f96ccbc38e54eef0f12a2f1dfbc86041c22d609938622435bc9926e72c35323a5a2f29413f8b4</hash>
+        <hash alg="MD5">227217a1323dcd0a2959d3d7b8a6de42</hash>
+        <hash alg="SHA-1">7402985b6ffea34fabf9d82213f463fdba8d0435</hash>
+        <hash alg="SHA-256">eb2fb9119d177cb48948f14533df8fbf5a4d5b2b84d24880dae2d4f2822c34d4</hash>
+        <hash alg="SHA-512">47549bef68f5924cd1246537515c0c23b5c5dfee349c7c0e831a998f8262f481cde9afb31e9fc12d5637c3e723142a0a312534d2de88893313b36833256dc649</hash>
+        <hash alg="SHA-384">4a685f3e84481ccae3fc4d10a3f5f6ed245ea6dcc85b5322d4d8003ac8ec42d36d610e47300243ff1142d02718953a79</hash>
+        <hash alg="SHA3-384">b6f07d5a3df5e98033a4cc1e3feadae78d1b40ba57926331251bce4c3496377e62ea15917fe15ef01614e795f9beb295</hash>
+        <hash alg="SHA3-256">cc71a12a2052bd47aed86b5dae33c1c795cc8d39bd4c3bd4d3af31a1cf9c1a43</hash>
+        <hash alg="SHA3-512">e5321e58085ceaba0d2f29ff1036dc369d4ffaa768c0f2002be959394839c1e68206a6a0784f36ecd44a1d65829d87e724ac3e201afe2f96b44c2a9be266aed4</hash>
       </hashes>
       <licenses>
         <license>
           <id>Apache-2.0</id>
         </license>
       </licenses>
-      <purl>pkg:maven/network.ike.tooling/ike-build-standards@288?classifier=claude&amp;type=zip</purl>
+      <purl>pkg:maven/network.ike.tooling/ike-build-standards@289?classifier=claude&amp;type=zip</purl>
       <externalReferences>
         <reference type="website">
           <url>https://ike.network/ike-tooling/ike-build-standards/</url>
@@ -720,31 +720,31 @@
         </reference>
       </externalReferences>
     </component>
-    <component type="library" bom-ref="pkg:maven/network.ike.tooling/ike-build-standards@288?classifier=site-theme&amp;type=zip">
+    <component type="library" bom-ref="pkg:maven/network.ike.tooling/ike-build-standards@289?classifier=site-theme&amp;type=zip">
       <publisher>IKE Network</publisher>
       <group>network.ike.tooling</group>
       <name>ike-build-standards</name>
-      <version>288</version>
+      <version>289</version>
       <description>Versioned Claude instruction files for IKE projects.
         Modular standards (Maven, Java, IKE-specific) distributed
         as a classified Maven artifact.</description>
       <scope>required</scope>
       <hashes>
-        <hash alg="MD5">2b79127f564f88825ef48ba4c9aedbad</hash>
-        <hash alg="SHA-1">ac84d0f6f27dc0a1fc0f4a3a21b063d2986c3590</hash>
-        <hash alg="SHA-256">cbabeb589bfde1476346f2632646ac32b08a85f3fc9fbb41f4f589ee51bcfc9a</hash>
-        <hash alg="SHA-512">acd4b2c7e79d7d2ee646a9d20d84f56bd790e6188385a6b4df0794f117bedb84785972d611351de5214c819403278463f222030e67f934758ccadb5d662e58e4</hash>
-        <hash alg="SHA-384">6988fdd092c7f04d2b2cf3e991fd49bc2a31be2b53b3fc264b328c21bc0c01bd2eadbe21ac6b6d5441e3bad7241c653d</hash>
-        <hash alg="SHA3-384">deb2298966d12dbcff702958a0ecd6ce9f9e830ffaacad5929723d35db057b1f6cd5cf04e65ceed62fd88ec301d2cd2f</hash>
-        <hash alg="SHA3-256">ee9808b0dddd51e5e99b4cd9a2b0f007f432dc4a4c72d707e9539b14973f6447</hash>
-        <hash alg="SHA3-512">24bbafe680c27549b0723269dcac7dabac312895ad7d102426b7202f192454056305c71c2ad497be81a37e08f95dc03cd47386bc226cfba50a8814daf03f91c7</hash>
+        <hash alg="MD5">05b786c71fb67aab3c27afe7fef1276f</hash>
+        <hash alg="SHA-1">d5f20460e6d3cf66ffc3e400bbe7005c9c1bf8be</hash>
+        <hash alg="SHA-256">7a4bd807de6b5ef1b36b8da584610d76951ebff6a4421a3967669ff3fe69911b</hash>
+        <hash alg="SHA-512">f87b21029a4b8ed9d73abc81d8a9b14551bbeccf185833125371c576d011ac3cf8496a508b648466e51d93e8561a8a952fa55a40309342717489e290c4e3b3f2</hash>
+        <hash alg="SHA-384">fb88e4c9046458f7c6da5473272929ca16cc05c607d04ead94c990d6ebd2c81180f4d3f992e35f08bdf0198864dd9d23</hash>
+        <hash alg="SHA3-384">149c20c1de9fbd374f699b2b6b4e2d555f84d93e32540ae198fb7dbfc4639ef474f4113862e9b6c24c3947f3c1e9e6d1</hash>
+        <hash alg="SHA3-256">2afae4a83e57dd7dab053222049021c97b0b353874641a6e6ecc1442c5b4f570</hash>
+        <hash alg="SHA3-512">cb3408990ca9723fe1ac69cade7dd632528d022162fbe8de43077990dbbfd45689cbb41bbfff7ffec481446557bfc4fc45d0e33bfb838395a7ad40f1be9c4268</hash>
       </hashes>
       <licenses>
         <license>
           <id>Apache-2.0</id>
         </license>
       </licenses>
-      <purl>pkg:maven/network.ike.tooling/ike-build-standards@288?classifier=site-theme&amp;type=zip</purl>
+      <purl>pkg:maven/network.ike.tooling/ike-build-standards@289?classifier=site-theme&amp;type=zip</purl>
       <externalReferences>
         <reference type="website">
           <url>https://ike.network/ike-tooling/ike-build-standards/</url>
@@ -757,31 +757,31 @@
         </reference>
       </externalReferences>
     </component>
-    <component type="library" bom-ref="pkg:maven/network.ike.tooling/ike-build-standards@288?classifier=built-with&amp;type=zip">
+    <component type="library" bom-ref="pkg:maven/network.ike.tooling/ike-build-standards@289?classifier=built-with&amp;type=zip">
       <publisher>IKE Network</publisher>
       <group>network.ike.tooling</group>
       <name>ike-build-standards</name>
-      <version>288</version>
+      <version>289</version>
       <description>Versioned Claude instruction files for IKE projects.
         Modular standards (Maven, Java, IKE-specific) distributed
         as a classified Maven artifact.</description>
       <scope>required</scope>
       <hashes>
-        <hash alg="MD5">b8346578f9167a7c02f4d3b83c938bf1</hash>
-        <hash alg="SHA-1">3fa6b2f0ddb45c82c0e9c7b24c82b69774f45ac1</hash>
-        <hash alg="SHA-256">62d4481716718fc71381b43a872f2fa52e0d227cba37ce7d30bf83a5fee38efb</hash>
-        <hash alg="SHA-512">8138597d690780c487e875094299c55f9cf69777597ea8b5fb969ae4eeac7f447e8361da11c65dc093fc99b319bd6bea8fe7dc1387f753d9bbc1bdfbe6c01810</hash>
-        <hash alg="SHA-384">359fa1cfd13df23863df6650b6bf5f476cf18988c4649f883b0eb2d3c5004471f30c1d40470a5d19c22c93e930983c11</hash>
-        <hash alg="SHA3-384">f8a2b8ccda99a96dc05d65114b1bd3f07e3086d60976de2478e6903bf33df50f1be711a5cc49cd15addd88d86b314ce0</hash>
-        <hash alg="SHA3-256">0c228a6e1329630e6c25a87207b54c0947b5b3e078c8dde078205f2064c3fdb4</hash>
-        <hash alg="SHA3-512">b7cdb67131fcd086162d49533f70a00204c0329cbca4dcd2fcaa6dc072eed0ec3768e24394c95cde2a58df36477f9ba9eb19ce8027c9fe688fc01eb7fead9706</hash>
+        <hash alg="MD5">f4de41beb08f2f4c6717ebe29c02f656</hash>
+        <hash alg="SHA-1">baa68e228a45a1d3ee6cd101bc8864d11bde2df7</hash>
+        <hash alg="SHA-256">f959e2fcf3f63677c5bf3a4872f1939e8da77e5002f8c489376f7794730613ba</hash>
+        <hash alg="SHA-512">d07642f6aba2e106dce612e961c12e0b3d98736bc7b47e91de3b2941e20ceee9b1e68589603296fa39a0462f306883fdf98a9addf58ac497226e8d87246a1636</hash>
+        <hash alg="SHA-384">8603a0a0df23443f5548a4cb4c7c1936fbf3d2beecfdb4909790ff6b2eb6742254c12739e0b063f600b9bb514db29d41</hash>
+        <hash alg="SHA3-384">7f5f557e90fcab967bb21b8df5837d4c2b82e02da753a4711bb90dd5c5fe0e3dcac8c644556b2118dd250eb20c9f1c21</hash>
+        <hash alg="SHA3-256">dca85b217b0980b4401856e3dc875044a82d11df807c07444b541ad88b0da4ad</hash>
+        <hash alg="SHA3-512">e4180ee49bfffef5b11551837545cee866ae73d45871eccbf2ea5dbc2aa5cd89edcc5da4f232ec88bf47fe4c230eabdf743e25390a3768527029775f9d5536bf</hash>
       </hashes>
       <licenses>
         <license>
           <id>Apache-2.0</id>
         </license>
       </licenses>
-      <purl>pkg:maven/network.ike.tooling/ike-build-standards@288?classifier=built-with&amp;type=zip</purl>
+      <purl>pkg:maven/network.ike.tooling/ike-build-standards@289?classifier=built-with&amp;type=zip</purl>
       <externalReferences>
         <reference type="website">
           <url>https://ike.network/ike-tooling/ike-build-standards/</url>
@@ -796,15 +796,15 @@
     </component>
   </components>
   <dependencies>
-    <dependency ref="pkg:maven/network.ike.docs/semantic-linebreak@155?type=maven-plugin">
+    <dependency ref="pkg:maven/network.ike.docs/semantic-linebreak@156?type=maven-plugin">
       <dependency ref="pkg:maven/org.apache.maven/maven-plugin-api@3.9.9?type=jar"/>
       <dependency ref="pkg:maven/org.apache.maven.plugin-tools/maven-plugin-annotations@3.15.1?type=jar"/>
-      <dependency ref="pkg:maven/network.ike.docs/semantic-linebreak-core@155?type=jar"/>
-      <dependency ref="pkg:maven/network.ike.docs/semantic-linebreak-asciidoctor@155?type=jar"/>
-      <dependency ref="pkg:maven/network.ike.tooling/ike-build-standards@288?classifier=claude&amp;type=zip"/>
+      <dependency ref="pkg:maven/network.ike.docs/semantic-linebreak-core@156?type=jar"/>
+      <dependency ref="pkg:maven/network.ike.docs/semantic-linebreak-asciidoctor@156?type=jar"/>
+      <dependency ref="pkg:maven/network.ike.tooling/ike-build-standards@289?classifier=claude&amp;type=zip"/>
       <dependency ref="pkg:maven/network.ike/ike-base-parent@15?classifier=site-theme&amp;type=zip"/>
-      <dependency ref="pkg:maven/network.ike.tooling/ike-build-standards@288?classifier=site-theme&amp;type=zip"/>
-      <dependency ref="pkg:maven/network.ike.tooling/ike-build-standards@288?classifier=built-with&amp;type=zip"/>
+      <dependency ref="pkg:maven/network.ike.tooling/ike-build-standards@289?classifier=site-theme&amp;type=zip"/>
+      <dependency ref="pkg:maven/network.ike.tooling/ike-build-standards@289?classifier=built-with&amp;type=zip"/>
     </dependency>
     <dependency ref="pkg:maven/org.apache.maven/maven-plugin-api@3.9.9?type=jar">
       <dependency ref="pkg:maven/org.apache.maven/maven-model@3.9.9?type=jar"/>
@@ -832,9 +832,9 @@
     <dependency ref="pkg:maven/org.codehaus.plexus/plexus-classworlds@2.8.0?type=jar"/>
     <dependency ref="pkg:maven/org.codehaus.plexus/plexus-xml@3.0.1?type=jar"/>
     <dependency ref="pkg:maven/org.apache.maven.plugin-tools/maven-plugin-annotations@3.15.1?type=jar"/>
-    <dependency ref="pkg:maven/network.ike.docs/semantic-linebreak-core@155?type=jar"/>
-    <dependency ref="pkg:maven/network.ike.docs/semantic-linebreak-asciidoctor@155?type=jar">
-      <dependency ref="pkg:maven/network.ike.docs/semantic-linebreak-core@155?type=jar"/>
+    <dependency ref="pkg:maven/network.ike.docs/semantic-linebreak-core@156?type=jar"/>
+    <dependency ref="pkg:maven/network.ike.docs/semantic-linebreak-asciidoctor@156?type=jar">
+      <dependency ref="pkg:maven/network.ike.docs/semantic-linebreak-core@156?type=jar"/>
       <dependency ref="pkg:maven/org.asciidoctor/asciidoctorj-api@4.0.0-alpha-ike-1?type=jar"/>
       <dependency ref="pkg:maven/org.asciidoctor/asciidoctorj-java@4.0.0-alpha-ike-1?type=jar"/>
     </dependency>
@@ -842,9 +842,9 @@
     <dependency ref="pkg:maven/org.asciidoctor/asciidoctorj-java@4.0.0-alpha-ike-1?type=jar">
       <dependency ref="pkg:maven/org.asciidoctor/asciidoctorj-api@4.0.0-alpha-ike-1?type=jar"/>
     </dependency>
-    <dependency ref="pkg:maven/network.ike.tooling/ike-build-standards@288?classifier=claude&amp;type=zip"/>
+    <dependency ref="pkg:maven/network.ike.tooling/ike-build-standards@289?classifier=claude&amp;type=zip"/>
     <dependency ref="pkg:maven/network.ike/ike-base-parent@15?classifier=site-theme&amp;type=zip"/>
-    <dependency ref="pkg:maven/network.ike.tooling/ike-build-standards@288?classifier=site-theme&amp;type=zip"/>
-    <dependency ref="pkg:maven/network.ike.tooling/ike-build-standards@288?classifier=built-with&amp;type=zip"/>
+    <dependency ref="pkg:maven/network.ike.tooling/ike-build-standards@289?classifier=site-theme&amp;type=zip"/>
+    <dependency ref="pkg:maven/network.ike.tooling/ike-build-standards@289?classifier=built-with&amp;type=zip"/>
   </dependencies>
 </bom>

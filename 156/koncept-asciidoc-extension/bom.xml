@@ -1,0 +1,408 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bom serialNumber="urn:uuid:d6581235-c84e-3b00-b923-5dcc8ea0fe45" version="1" xmlns="http://cyclonedx.org/schema/bom/1.6">
+  <metadata>
+    <lifecycles>
+      <lifecycle>
+        <phase>build</phase>
+      </lifecycle>
+    </lifecycles>
+    <tools>
+      <components>
+        <component type="library">
+          <author>OWASP Foundation</author>
+          <group>org.cyclonedx</group>
+          <name>cyclonedx-maven-plugin</name>
+          <version>2.9.0</version>
+          <description>CycloneDX Maven plugin</description>
+          <hashes>
+            <hash alg="MD5">dfaeab7ec837ce07874e2ee66fdc57d3</hash>
+            <hash alg="SHA-1">8bab47bafc8183d0a5f37790ff55ed05ead1ae2d</hash>
+            <hash alg="SHA-256">67117e03eae4a03ca8bab3add044995f4899aa21798a2510b8265ef8101e90ac</hash>
+            <hash alg="SHA-512">ae6b706516bb76da806b7854aef9e348fa593f5159ae9d693ad38942165c0ebc0846d977a477f6029612d43468fd2cd73a5aa253c228a94fb8d184e0acefc3d2</hash>
+            <hash alg="SHA-384">ee872354d8b0dcd6f9835a913b3aaba70d9365a46043be78020183282a1e9fca812e969246cbe31d642541591b46648b</hash>
+            <hash alg="SHA3-384">e5167f9e7ceba3b7b4d1900c404543907868745334bedc69cdf79c271727148413033a3b1426b733b7549e612e44adee</hash>
+            <hash alg="SHA3-256">41fc0bc2275f354e2c7da01041ce73ce677364799cba53920a180aa5d4571c63</hash>
+            <hash alg="SHA3-512">ed7f97900b09b818dbc0b8a23c00a2843e1bc34e2e8eb5b6df52533af0a15b721de6f7d5c2fd9352b8d4fde768e080053b40a16f0f9f04c336fe9b44abe83fc0</hash>
+          </hashes>
+        </component>
+      </components>
+    </tools>
+    <component type="library" bom-ref="pkg:maven/network.ike.docs/koncept-asciidoc-extension@156?type=jar">
+      <publisher>IKE Network</publisher>
+      <group>network.ike.docs</group>
+      <name>koncept-asciidoc-extension</name>
+      <version>156</version>
+      <description>AsciidoctorJ extension providing inline Koncept markup (k:ConceptName[])
+        with SVG badge rendering and auto-generated Referenced Koncepts glossary
+        with description logic axiom display.</description>
+      <licenses>
+        <license>
+          <id>Apache-2.0</id>
+        </license>
+      </licenses>
+      <purl>pkg:maven/network.ike.docs/koncept-asciidoc-extension@156?type=jar</purl>
+      <externalReferences>
+        <reference type="website">
+          <url>https://github.com/IKE-Network/ike-docs</url>
+        </reference>
+        <reference type="distribution-intake">
+          <url>https://nexus.tinkar.org/repository/ike-staging/</url>
+        </reference>
+        <reference type="vcs">
+          <url>https://github.com/IKE-Network/ike-docs/koncept-asciidoc-extension</url>
+        </reference>
+      </externalReferences>
+    </component>
+    <properties>
+      <property name="maven.goal">makeBom</property>
+      <property name="maven.scopes">compile,provided,runtime,system</property>
+      <property name="cdx:reproducible">enabled</property>
+    </properties>
+  </metadata>
+  <components>
+    <component type="library" bom-ref="pkg:maven/network.ike.docs/koncept-core@156?type=jar">
+      <publisher>IKE Network</publisher>
+      <group>network.ike.docs</group>
+      <name>koncept-core</name>
+      <version>156</version>
+      <description>Rendering-agnostic Koncept core (ike-issues#623): the shared, JavaFX-free component-kind
+        scheme (KonceptKind) and the locked stamp-sigil pentagon geometry (StampSigilGeometry),
+        consumed by the koncept AsciiDoc extension and — downstream in the release cascade — by Komet.</description>
+      <scope>required</scope>
+      <hashes>
+        <hash alg="MD5">b643d67feb61c44c58bad53f5aec58c4</hash>
+        <hash alg="SHA-1">6c64f27464f09ccda102b744b4ac07f339c3ce70</hash>
+        <hash alg="SHA-256">faa852d52a5472b137bf24c4c26cf167f47376e8f2b00336d98f75c66be923a8</hash>
+        <hash alg="SHA-512">8b9dec2986b77de831ef78fc4e0df3b25ae1e613fe626fdc082c216c484747af4513405b640c8ffc0da816ceff009ee70fd4b08748b96740a2a5111877165fe8</hash>
+        <hash alg="SHA-384">8fd4e22b5bd1b3ebc907c9fcecac6f2bb9bd533cbb2c525fdc3758e5213681ae0dd4192b1a69762330e57c3d770f0e3d</hash>
+        <hash alg="SHA3-384">64f7c69af745ef1ab26ded598c65f0afe7cd4b0642a5fb78edf439a0f67dde60f3139f10c43bf7df4e5a8571e142dc58</hash>
+        <hash alg="SHA3-256">895780b3ef4a438687ae284e43c58e1477a71fc1a11179f3ed11619a63499652</hash>
+        <hash alg="SHA3-512">b5ce4dbfe2013081d973efd547bba215f5f10942323d4f284e1b338f40f9b5bdc70622d5860c4a2c93a58129feddbc4b04e41d231672ea7e234b1d47fb39d2b0</hash>
+      </hashes>
+      <licenses>
+        <license>
+          <id>Apache-2.0</id>
+        </license>
+      </licenses>
+      <purl>pkg:maven/network.ike.docs/koncept-core@156?type=jar</purl>
+      <externalReferences>
+        <reference type="website">
+          <url>https://github.com/IKE-Network/ike-docs</url>
+        </reference>
+        <reference type="distribution-intake">
+          <url>https://nexus.tinkar.org/repository/ike-staging/</url>
+        </reference>
+        <reference type="vcs">
+          <url>https://github.com/IKE-Network/ike-docs/koncept-core</url>
+        </reference>
+      </externalReferences>
+    </component>
+    <component type="library" bom-ref="pkg:maven/network.ike.docs/source-coloring-core@156?type=jar">
+      <publisher>IKE Network</publisher>
+      <group>network.ike.docs</group>
+      <name>source-coloring-core</name>
+      <version>156</version>
+      <description>The one source coloring for IKE documents (IKE-Network/ike-issues#1442): tokenizers for the languages of
+        source blocks and for AsciiDoc itself, with one palette. The doc build draws its tokens as HTML spans; Komet
+        draws them as colored runs in the text view of an IKE Document. Plain Java with no dependencies, compiled
+        for Java 21, so that the Maven tool and Komet can both load it.</description>
+      <scope>required</scope>
+      <hashes>
+        <hash alg="MD5">d25826e82dc3a9c2b0003cec26881006</hash>
+        <hash alg="SHA-1">4a7e8dcf64ab9d3df782c8efcf5195e29ef22a17</hash>
+        <hash alg="SHA-256">7472ba8b72f97358d8cf64891bec459b3cb9ab784d979083a756e4423b9eff38</hash>
+        <hash alg="SHA-512">8ce1c2bc082daf9dafd8c8331a8ea53dd4a73dbbc3a5a4e109ad0cf50859ca69e36ce305c85a9ff45a5db3bdbdd3320f309184fd06b05ef69a2abfa33da832d2</hash>
+        <hash alg="SHA-384">b67f33e8f11d78b3f99b5c97c2954446233016279bf43f0eff1b1f120802f9733a58d980635aefd3f244681e98af7ea4</hash>
+        <hash alg="SHA3-384">fa1ac9d491e99c1d4860346970513dc6c793d5fd4a42fc1b36e996742b25fde21947382a23873e6b19fd684d4a2a4d66</hash>
+        <hash alg="SHA3-256">c133ac6873693b8608c6a83b12428d838e3dd7da2c574e6041406b71e55cbfd8</hash>
+        <hash alg="SHA3-512">dba9fa86853c05a6380d2b0f98908bd7632f349335d5580bc159c6415df62be83253516efe29690dc6dbcdd1ecf5e83471d217f321d870fd0bf517ebec96a134</hash>
+      </hashes>
+      <licenses>
+        <license>
+          <id>Apache-2.0</id>
+        </license>
+      </licenses>
+      <purl>pkg:maven/network.ike.docs/source-coloring-core@156?type=jar</purl>
+      <externalReferences>
+        <reference type="website">
+          <url>https://github.com/IKE-Network/ike-docs</url>
+        </reference>
+        <reference type="distribution-intake">
+          <url>https://nexus.tinkar.org/repository/ike-staging/</url>
+        </reference>
+        <reference type="vcs">
+          <url>https://github.com/IKE-Network/ike-docs/source-coloring-core</url>
+        </reference>
+      </externalReferences>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.asciidoctor/asciidoctorj-api@4.0.0-alpha-ike-1?type=jar">
+      <group>org.asciidoctor</group>
+      <name>asciidoctorj-api</name>
+      <version>4.0.0-alpha-ike-1</version>
+      <description>API for AsciidoctorJ</description>
+      <scope>required</scope>
+      <hashes>
+        <hash alg="MD5">de68f79abdc12d99d1b7de03d371c507</hash>
+        <hash alg="SHA-1">73717788ba57db702c3f9f0d1eb9ad3a6d166357</hash>
+        <hash alg="SHA-256">b12a8d0ea39027def41d567f3754c5c64c65a026ddcb96cc389cc255985400b3</hash>
+        <hash alg="SHA-512">4e2a4ede9c10d131bf9ef8c9609345a5383f71cd0508dc8dc2a0da8770c1f59433d523ac98e21d9f81778c036c07b813361aeda8394c84daf1311b0d70873f0e</hash>
+        <hash alg="SHA-384">2df3567bc8e4015e925fcfc3e2349df0373921f9907dabb4e7e0c569a97a0933af259b9de68b9c6b66665df2d0de237b</hash>
+        <hash alg="SHA3-384">fb442badca8e04f666e545d53bac98eea300d615ed8cf71519d1a4aa9a6a2667faca27893a6a33300413e52d28754a72</hash>
+        <hash alg="SHA3-256">ed6c2d22a92eb3f154b6609e4c705ea56035bdb11c5ab69168a4ff6dc0488bb5</hash>
+        <hash alg="SHA3-512">e80ca0565921c981eacefaab5150991d7cef99f463271a1440a9b694c9888bfeee4403d360598e64c0406fbafc1db78912d3d79dfb611d2814905de547c6d1b2</hash>
+      </hashes>
+      <licenses>
+        <license>
+          <id>Apache-2.0</id>
+        </license>
+      </licenses>
+      <purl>pkg:maven/org.asciidoctor/asciidoctorj-api@4.0.0-alpha-ike-1?type=jar</purl>
+      <externalReferences>
+        <reference type="website">
+          <url>https://github.com/asciidoctor/asciidoctorj</url>
+        </reference>
+        <reference type="vcs">
+          <url>https://github.com/asciidoctor/asciidoctorj</url>
+        </reference>
+      </externalReferences>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.yaml/snakeyaml@2.2?type=jar">
+      <group>org.yaml</group>
+      <name>snakeyaml</name>
+      <version>2.2</version>
+      <description>YAML 1.1 parser and emitter for Java</description>
+      <scope>required</scope>
+      <hashes>
+        <hash alg="MD5">d78aacf5f2de5b52f1a327470efd1ad7</hash>
+        <hash alg="SHA-1">3af797a25458550a16bf89acc8e4ab2b7f2bfce0</hash>
+        <hash alg="SHA-256">1467931448a0817696ae2805b7b8b20bfb082652bf9c4efaed528930dc49389b</hash>
+        <hash alg="SHA-512">11547e75cc80bee26f532e2598bc6e4ffa802941496dc0d8ce017f1b15e01ebbb80e91ed17d1047916e32bf2fc58da532bc71a1dfe93afccc277a296d86634ba</hash>
+        <hash alg="SHA-384">dae0cb1a7ab9ccc75413f46f18ae160e12e91dfef0c17a07ea547a365e9fb422c071aa01579f2a320f15ce6ee4c29038</hash>
+        <hash alg="SHA3-384">654b418f330fa02f1111a20c27395ec5c7f463907ae44f60057c94da04f81e815cf1c3959f005026381ef79030049694</hash>
+        <hash alg="SHA3-256">2c4deb8d79876b80b210ef72dc5de2b19607e50fbe3abf09a4324576ca0881fc</hash>
+        <hash alg="SHA3-512">0d9be5610b2bcb6bb7562ee8bcc0d68f81d3771958ce9299c5e57e8ec952c96906d711587b7f72936328c72fb41687b4f908c4de3070b78cc1f3e257cf4b715e</hash>
+      </hashes>
+      <licenses>
+        <license>
+          <id>Apache-2.0</id>
+        </license>
+      </licenses>
+      <purl>pkg:maven/org.yaml/snakeyaml@2.2?type=jar</purl>
+      <externalReferences>
+        <reference type="website">
+          <url>https://bitbucket.org/snakeyaml/snakeyaml</url>
+        </reference>
+        <reference type="distribution-intake">
+          <url>https://oss.sonatype.org/service/local/staging/deploy/maven2/</url>
+        </reference>
+        <reference type="issue-tracker">
+          <url>https://bitbucket.org/snakeyaml/snakeyaml/issues</url>
+        </reference>
+        <reference type="vcs">
+          <url>https://bitbucket.org/snakeyaml/snakeyaml/src</url>
+        </reference>
+      </externalReferences>
+    </component>
+    <component type="library" bom-ref="pkg:maven/org.slf4j/slf4j-api@2.0.12?type=jar">
+      <publisher>QOS.ch</publisher>
+      <group>org.slf4j</group>
+      <name>slf4j-api</name>
+      <version>2.0.12</version>
+      <description>The slf4j API</description>
+      <scope>required</scope>
+      <hashes>
+        <hash alg="MD5">86eb051f2e2d6497a3a57810c963a9d6</hash>
+        <hash alg="SHA-1">48f109a2a6d8f446c794f3e3fa0d86df0cdfa312</hash>
+        <hash alg="SHA-256">a79502b8abdfbd722846a27691226a4088682d6d35654f9b80e2a9ccacf7ed47</hash>
+        <hash alg="SHA-512">5bc0a61bd32b63ab7d44e210f1dcc3e4dc7417186ab8a2297f22edfa631513cc55b7fe3bb15eb0124b9a30dcfd4d168932bf3262cf6491feb2facbdfbe661e72</hash>
+        <hash alg="SHA-384">7c8d503d37899b577f39e5a3517b69034cad655e31d4b783313533bf49054f25b0ae87f8c32e4eb40677a53011e6bbce</hash>
+        <hash alg="SHA3-384">9bf58592bbf1d21ec6a6a55a084ea21a16d5d5c38dbadcded450ef6af8717b364beae497fdb600d9d3695e62fb26fe4b</hash>
+        <hash alg="SHA3-256">72000cfd589a16b4eb81e4ac648a2781847aafe0dd464fa260fdd79196ccc693</hash>
+        <hash alg="SHA3-512">1f91affc70ce6fdfa69be146d9f23835702a22c3a47b6c495b6964b3ea80d901bb1517b26e9fc973a3e6c7f38c25b74397856ae236519bf3d2ea96148c3118e2</hash>
+      </hashes>
+      <licenses>
+        <license>
+          <id>MIT</id>
+          <url>https://opensource.org/license/mit/</url>
+        </license>
+      </licenses>
+      <purl>pkg:maven/org.slf4j/slf4j-api@2.0.12?type=jar</purl>
+      <externalReferences>
+        <reference type="website">
+          <url>http://www.slf4j.org</url>
+        </reference>
+        <reference type="distribution-intake">
+          <url>https://oss.sonatype.org/service/local/staging/deploy/maven2/</url>
+        </reference>
+        <reference type="vcs">
+          <url>https://github.com/qos-ch/slf4j/slf4j-parent/slf4j-api</url>
+        </reference>
+      </externalReferences>
+    </component>
+    <component type="library" bom-ref="pkg:maven/com.sparrowwallet/toucan@0.9.0?type=jar">
+      <group>com.sparrowwallet</group>
+      <name>toucan</name>
+      <version>0.9.0</version>
+      <description>Java implementation of Lifehash</description>
+      <scope>required</scope>
+      <hashes>
+        <hash alg="MD5">db408b908d3bc0019d68b19ab25531b2</hash>
+        <hash alg="SHA-1">1df67d776cfe19906748b422c9a031c64dcbe457</hash>
+        <hash alg="SHA-256">33da0e148a177cdde62a9a26a9fa7a41de52e8fa08395cabba01dc336ea26fa8</hash>
+        <hash alg="SHA-512">2d02d99f5495769de77325da9c978172b53d701bf039658f8dca1fb463c652c965c349bdb4b470664f350e9104e1b1196cadf8eeb4678e6df45d9c7b4022ba10</hash>
+        <hash alg="SHA-384">4c232d6145f45bd99653bd27805d06e229c304eee29ffa1dbed1b3c7e11adb6a29ccfc67dcbdd4eb2f9dab9b0133584a</hash>
+        <hash alg="SHA3-384">77d7ab0ba1d8c990eadc73b93ad5a6ef37e88bebfc62290021a37c3c88678d21123916062ba86e6dc1710562b87e3afc</hash>
+        <hash alg="SHA3-256">24c4624590145e8c455804c7a298a1226739ed5bbd2539b5867c92f601b07019</hash>
+        <hash alg="SHA3-512">fa1c645fe9eb987d99584fdb99fc29a1788f685fc6229dd0f18c3be06ad0a3da3eb6860c5493826c1a90111c50febe50a2b425edab09c9583e71af25bd966ea9</hash>
+      </hashes>
+      <licenses>
+        <license>
+          <id>Apache-2.0</id>
+        </license>
+      </licenses>
+      <purl>pkg:maven/com.sparrowwallet/toucan@0.9.0?type=jar</purl>
+      <externalReferences>
+        <reference type="website">
+          <url>https://github.com/sparrowwallet/toucan</url>
+        </reference>
+        <reference type="vcs">
+          <url>https://github.com/sparrowwallet/toucan</url>
+        </reference>
+      </externalReferences>
+    </component>
+    <component type="library" bom-ref="pkg:maven/network.ike/ike-base-parent@15?classifier=site-theme&amp;type=zip">
+      <publisher>IKE Network</publisher>
+      <group>network.ike</group>
+      <name>ike-base-parent</name>
+      <version>15</version>
+      <description>Tier 0 foundation parent for the IKE Network — the apex of the
+        parent inheritance forest, inherited by ike-tooling, ike-docs,
+        and ike-platform. Carries shared publishing metadata, GPG
+        signing, and Maven Central publishing configuration.</description>
+      <scope>required</scope>
+      <hashes>
+        <hash alg="MD5">4861c2d91f5315ae16e6d381ab776295</hash>
+        <hash alg="SHA-1">4afc8947e350270efb31619ea72252be9600400d</hash>
+        <hash alg="SHA-256">b0f1174b8b14d70f8993296cff2d83869ab68b36f7c0805224de1040f480af9b</hash>
+        <hash alg="SHA-512">66f649231b69e41e582dddcaf5e5f49d98645f341b34a4563b12e5afd6fa562d573a96b915a233286f1d824a85a49d5f7441ce4c6a4376842e40f12c699debe7</hash>
+        <hash alg="SHA-384">671f0977a818e3b7857e4c2541bc70e53422db31de9aa06edf3bf28a60f471f4304fe94894d25a52739554c6dea55def</hash>
+        <hash alg="SHA3-384">2511991bcd905dcf6ec3f440fa6fef55b94e776c4fc36e6723e241bfa26c5b9b3ba903fa4b60452ec60552d6d48d9b48</hash>
+        <hash alg="SHA3-256">7fecf8403f801f26fe771f150ffd242907d55fa5f88c76fa2a5ad51dc44cfe49</hash>
+        <hash alg="SHA3-512">6c5465212bf0eed21f914ff15d2bc521e4075978dc48ee6383691e22ce9d82ac0ee4ab3901809b2cfc8710e6a756bbc862a0831b8a713b22976f861fe8e989ff</hash>
+      </hashes>
+      <licenses>
+        <license>
+          <id>Apache-2.0</id>
+        </license>
+      </licenses>
+      <purl>pkg:maven/network.ike/ike-base-parent@15?classifier=site-theme&amp;type=zip</purl>
+      <externalReferences>
+        <reference type="website">
+          <url>https://ike.network/ike-base-parent/</url>
+        </reference>
+        <reference type="distribution-intake">
+          <url>https://nexus.tinkar.org/repository/ike-staging/</url>
+        </reference>
+        <reference type="vcs">
+          <url>https://github.com/IKE-Network/ike-base-parent</url>
+        </reference>
+      </externalReferences>
+    </component>
+    <component type="library" bom-ref="pkg:maven/network.ike.tooling/ike-build-standards@289?classifier=site-theme&amp;type=zip">
+      <publisher>IKE Network</publisher>
+      <group>network.ike.tooling</group>
+      <name>ike-build-standards</name>
+      <version>289</version>
+      <description>Versioned Claude instruction files for IKE projects.
+        Modular standards (Maven, Java, IKE-specific) distributed
+        as a classified Maven artifact.</description>
+      <scope>required</scope>
+      <hashes>
+        <hash alg="MD5">05b786c71fb67aab3c27afe7fef1276f</hash>
+        <hash alg="SHA-1">d5f20460e6d3cf66ffc3e400bbe7005c9c1bf8be</hash>
+        <hash alg="SHA-256">7a4bd807de6b5ef1b36b8da584610d76951ebff6a4421a3967669ff3fe69911b</hash>
+        <hash alg="SHA-512">f87b21029a4b8ed9d73abc81d8a9b14551bbeccf185833125371c576d011ac3cf8496a508b648466e51d93e8561a8a952fa55a40309342717489e290c4e3b3f2</hash>
+        <hash alg="SHA-384">fb88e4c9046458f7c6da5473272929ca16cc05c607d04ead94c990d6ebd2c81180f4d3f992e35f08bdf0198864dd9d23</hash>
+        <hash alg="SHA3-384">149c20c1de9fbd374f699b2b6b4e2d555f84d93e32540ae198fb7dbfc4639ef474f4113862e9b6c24c3947f3c1e9e6d1</hash>
+        <hash alg="SHA3-256">2afae4a83e57dd7dab053222049021c97b0b353874641a6e6ecc1442c5b4f570</hash>
+        <hash alg="SHA3-512">cb3408990ca9723fe1ac69cade7dd632528d022162fbe8de43077990dbbfd45689cbb41bbfff7ffec481446557bfc4fc45d0e33bfb838395a7ad40f1be9c4268</hash>
+      </hashes>
+      <licenses>
+        <license>
+          <id>Apache-2.0</id>
+        </license>
+      </licenses>
+      <purl>pkg:maven/network.ike.tooling/ike-build-standards@289?classifier=site-theme&amp;type=zip</purl>
+      <externalReferences>
+        <reference type="website">
+          <url>https://ike.network/ike-tooling/ike-build-standards/</url>
+        </reference>
+        <reference type="distribution-intake">
+          <url>https://nexus.tinkar.org/repository/ike-staging/</url>
+        </reference>
+        <reference type="vcs">
+          <url>https://github.com/IKE-Network/ike-tooling/ike-build-standards</url>
+        </reference>
+      </externalReferences>
+    </component>
+    <component type="library" bom-ref="pkg:maven/network.ike.tooling/ike-build-standards@289?classifier=built-with&amp;type=zip">
+      <publisher>IKE Network</publisher>
+      <group>network.ike.tooling</group>
+      <name>ike-build-standards</name>
+      <version>289</version>
+      <description>Versioned Claude instruction files for IKE projects.
+        Modular standards (Maven, Java, IKE-specific) distributed
+        as a classified Maven artifact.</description>
+      <scope>required</scope>
+      <hashes>
+        <hash alg="MD5">f4de41beb08f2f4c6717ebe29c02f656</hash>
+        <hash alg="SHA-1">baa68e228a45a1d3ee6cd101bc8864d11bde2df7</hash>
+        <hash alg="SHA-256">f959e2fcf3f63677c5bf3a4872f1939e8da77e5002f8c489376f7794730613ba</hash>
+        <hash alg="SHA-512">d07642f6aba2e106dce612e961c12e0b3d98736bc7b47e91de3b2941e20ceee9b1e68589603296fa39a0462f306883fdf98a9addf58ac497226e8d87246a1636</hash>
+        <hash alg="SHA-384">8603a0a0df23443f5548a4cb4c7c1936fbf3d2beecfdb4909790ff6b2eb6742254c12739e0b063f600b9bb514db29d41</hash>
+        <hash alg="SHA3-384">7f5f557e90fcab967bb21b8df5837d4c2b82e02da753a4711bb90dd5c5fe0e3dcac8c644556b2118dd250eb20c9f1c21</hash>
+        <hash alg="SHA3-256">dca85b217b0980b4401856e3dc875044a82d11df807c07444b541ad88b0da4ad</hash>
+        <hash alg="SHA3-512">e4180ee49bfffef5b11551837545cee866ae73d45871eccbf2ea5dbc2aa5cd89edcc5da4f232ec88bf47fe4c230eabdf743e25390a3768527029775f9d5536bf</hash>
+      </hashes>
+      <licenses>
+        <license>
+          <id>Apache-2.0</id>
+        </license>
+      </licenses>
+      <purl>pkg:maven/network.ike.tooling/ike-build-standards@289?classifier=built-with&amp;type=zip</purl>
+      <externalReferences>
+        <reference type="website">
+          <url>https://ike.network/ike-tooling/ike-build-standards/</url>
+        </reference>
+        <reference type="distribution-intake">
+          <url>https://nexus.tinkar.org/repository/ike-staging/</url>
+        </reference>
+        <reference type="vcs">
+          <url>https://github.com/IKE-Network/ike-tooling/ike-build-standards</url>
+        </reference>
+      </externalReferences>
+    </component>
+  </components>
+  <dependencies>
+    <dependency ref="pkg:maven/network.ike.docs/koncept-asciidoc-extension@156?type=jar">
+      <dependency ref="pkg:maven/network.ike.docs/koncept-core@156?type=jar"/>
+      <dependency ref="pkg:maven/network.ike.docs/source-coloring-core@156?type=jar"/>
+      <dependency ref="pkg:maven/org.asciidoctor/asciidoctorj-api@4.0.0-alpha-ike-1?type=jar"/>
+      <dependency ref="pkg:maven/org.yaml/snakeyaml@2.2?type=jar"/>
+      <dependency ref="pkg:maven/org.slf4j/slf4j-api@2.0.12?type=jar"/>
+      <dependency ref="pkg:maven/com.sparrowwallet/toucan@0.9.0?type=jar"/>
+      <dependency ref="pkg:maven/network.ike/ike-base-parent@15?classifier=site-theme&amp;type=zip"/>
+      <dependency ref="pkg:maven/network.ike.tooling/ike-build-standards@289?classifier=site-theme&amp;type=zip"/>
+      <dependency ref="pkg:maven/network.ike.tooling/ike-build-standards@289?classifier=built-with&amp;type=zip"/>
+    </dependency>
+    <dependency ref="pkg:maven/network.ike.docs/koncept-core@156?type=jar"/>
+    <dependency ref="pkg:maven/network.ike.docs/source-coloring-core@156?type=jar"/>
+    <dependency ref="pkg:maven/org.asciidoctor/asciidoctorj-api@4.0.0-alpha-ike-1?type=jar"/>
+    <dependency ref="pkg:maven/org.yaml/snakeyaml@2.2?type=jar"/>
+    <dependency ref="pkg:maven/org.slf4j/slf4j-api@2.0.12?type=jar"/>
+    <dependency ref="pkg:maven/com.sparrowwallet/toucan@0.9.0?type=jar"/>
+    <dependency ref="pkg:maven/network.ike/ike-base-parent@15?classifier=site-theme&amp;type=zip"/>
+    <dependency ref="pkg:maven/network.ike.tooling/ike-build-standards@289?classifier=site-theme&amp;type=zip"/>
+    <dependency ref="pkg:maven/network.ike.tooling/ike-build-standards@289?classifier=built-with&amp;type=zip"/>
+  </dependencies>
+</bom>

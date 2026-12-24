@@ -10,8 +10,8 @@
 
 	<meta name="keywords" content="AsciiDoc,documentation pipeline,Maven,PDF,IKE Network,knowledge engineering" />
 	<meta name="generator" content="Maven Site Plugin, Doxia Site Renderer 2.0.0, Skin sentry-maven-skin 7.0.00, with org.apache.maven.plugins:maven-project-info-reports-plugin:3.9.0:dependency-management" />
-	<meta property="article:published_time" content="2026-12-13T00:00:00" />
-	<meta property="article:modified_time" content="2026-12-13T00:00:00" />
+	<meta property="article:published_time" content="2026-12-24T00:00:00" />
+	<meta property="article:modified_time" content="2026-12-24T00:00:00" />
 
 
 	<link rel="canonical" href="https://ike.network/ike-docs/dependency-management.html">
@@ -23,8 +23,8 @@
 	"@context": "https://schema.org",
 	"@type": "TechArticle",
 	"headline": "Project Dependency Management",
-	"datePublished": "2026-12-13T00:00:00",
-	"dateModified": "2026-12-13T00:00:00",
+	"datePublished": "2026-12-24T00:00:00",
+	"dateModified": "2026-12-24T00:00:00",
 	"mainEntityOfPage": "https://ike.network/ike-docs/dependency-management.html",
 }
 </script>
@@ -84,13 +84,13 @@
 					<div class="header-title">IKE Documentation Pipeline</div>
 						<div class="header-subtitle">
 							<span class="version-prefix">Version</span>
-							<span class="version">155</span>
+							<span class="version">156</span>
 						</div>
 					</div>
 					<div class="navbar-brand header-xxs visible-xs">
 						<div class="header-title">IKE Documentation Pipeline</div>
 						<div class="header-subtitle">
-							Version <strong>155</strong>
+							Version <strong>156</strong>
 						</div>
 					</div>
 					<form class="navbar-form site-search site-search-xs visible-xs" ng-show="showSearchInput">
@@ -155,6 +155,7 @@
 <li><a href="../semantic-linebreak-core/semantic-linebreak-core/index.html"><i class="fas fa-file-alt"></i> Semantic Linebreak Core</a></li>
 <li><a href="../asciidoctorj-api-jpms/asciidoctorj-api-jpms/index.html"><i class="fas fa-file-alt"></i> AsciidoctorJ API JPMS</a></li>
 <li><a href="../asciidoctorj-java-jpms/asciidoctorj-java-jpms/index.html"><i class="fas fa-file-alt"></i> AsciidoctorJ Java JPMS</a></li>
+<li><a href="../typst-pdf-jpms/typst-pdf-jpms/index.html"><i class="fas fa-file-alt"></i> Typst PDF JPMS</a></li>
 <li><a href="../semantic-linebreak-asciidoctor/semantic-linebreak-asciidoctor/index.html"><i class="fas fa-file-alt"></i> Semantic Linebreak Asciidoctor</a></li>
 <li><a href="../source-coloring-core/source-coloring-core/index.html"><i class="fas fa-file-alt"></i> Source Coloring Core</a></li>
 <li><a href="semantic-linebreak/index.html"><i class="fas fa-file-alt"></i> Semantic Linebreak</a></li>
@@ -184,7 +185,7 @@
 
 					<div class="col-md-12">
 					<div class="page-header visible-print-block">
-							<h3><small>IKE Docs</small><br/>							IKE Docs 155
+							<h3><small>IKE Docs</small><br/>							IKE Docs 156
 							</h3>
 						</div>
 						<div class="parents hidden-xs">
@@ -233,18 +234,32 @@
    </thead>
    <tbody>
     <tr class="b">
+     <td>com.dylibso.chicory</td>
+     <td><a href="https://github.com/dylibso/chicory/runtime" class="externalLink">runtime</a><sup class="visible-print-inline">[1]</sup></td>
+     <td>1.7.5</td>
+     <td>jar</td>
+     <td><a href="https://www.apache.org/licenses/LICENSE-2.0.txt" class="externalLink">Apache-2.0</a><sup class="visible-print-inline">[2]</sup></td>
+    </tr>
+    <tr class="a">
+     <td>fr.yuzutech.typst</td>
+     <td><a href="https://github.com/ggrossetie/typst-pdf-wasm" class="externalLink">typst-pdf</a><sup class="visible-print-inline">[3]</sup></td>
+     <td>0.1.1</td>
+     <td>jar</td>
+     <td><a href="https://www.apache.org/licenses/LICENSE-2.0" class="externalLink">Apache-2.0</a><sup class="visible-print-inline">[4]</sup></td>
+    </tr>
+    <tr class="b">
      <td>org.asciidoctor</td>
-     <td><a href="https://github.com/asciidoctor/asciidoctorj" class="externalLink">asciidoctorj-api</a><sup class="visible-print-inline">[1]</sup></td>
+     <td><a href="https://github.com/asciidoctor/asciidoctorj" class="externalLink">asciidoctorj-api</a><sup class="visible-print-inline">[5]</sup></td>
      <td>4.0.0-alpha-ike-1</td>
      <td>jar</td>
-     <td><a href="http://www.apache.org/licenses/LICENSE-2.0.txt" class="externalLink">The Apache Software License, Version 2.0</a><sup class="visible-print-inline">[2]</sup></td>
+     <td><a href="http://www.apache.org/licenses/LICENSE-2.0.txt" class="externalLink">The Apache Software License, Version 2.0</a><sup class="visible-print-inline">[6]</sup></td>
     </tr>
     <tr class="a">
      <td>org.asciidoctor</td>
-     <td><a href="https://github.com/asciidoctor/asciidoctorj" class="externalLink">asciidoctorj-java</a><sup class="visible-print-inline">[1]</sup></td>
+     <td><a href="https://github.com/asciidoctor/asciidoctorj" class="externalLink">asciidoctorj-java</a><sup class="visible-print-inline">[5]</sup></td>
      <td>4.0.0-alpha-ike-1</td>
      <td>jar</td>
-     <td><a href="http://www.apache.org/licenses/LICENSE-2.0.txt" class="externalLink">The Apache Software License, Version 2.0</a><sup class="visible-print-inline">[2]</sup></td>
+     <td><a href="http://www.apache.org/licenses/LICENSE-2.0.txt" class="externalLink">The Apache Software License, Version 2.0</a><sup class="visible-print-inline">[6]</sup></td>
     </tr>
    </tbody>
   </table>
@@ -263,8 +278,12 @@
 <div class="footnotes visible-print-block">
 								Links:
 								<ul class="list-unstyled">
-								<li>[1] https://github.com/asciidoctor/asciidoctorj</li>
-								<li>[2] http://www.apache.org/licenses/LICENSE-2.0.txt</li>
+								<li>[1] https://github.com/dylibso/chicory/runtime</li>
+								<li>[2] https://www.apache.org/licenses/LICENSE-2.0.txt</li>
+								<li>[3] https://github.com/ggrossetie/typst-pdf-wasm</li>
+								<li>[4] https://www.apache.org/licenses/LICENSE-2.0</li>
+								<li>[5] https://github.com/asciidoctor/asciidoctorj</li>
+								<li>[6] http://www.apache.org/licenses/LICENSE-2.0.txt</li>
 								</ul>
 							</div>
 						</div>
@@ -345,9 +364,9 @@
 	<footer class="footer">
 
 		<p class="footer-title" ng-class="{'text-center': $matchMedia.size == 'xs'}">
-			<strong>IKE Documentation Pipeline 155</strong>
+			<strong>IKE Documentation Pipeline 156</strong>
 			<span class="hidden-xs">|</span><br class="hidden-sm hidden-md hidden-lg"/>
-			Documentation as of <strong><time datetime="2026-12-13">2026-12-13</time></strong>
+			Documentation as of <strong><time datetime="2026-12-24">2026-12-24</time></strong>
 		</p>
 	<div class="visible-xs navbar navbar-inverse site-logo site-logo-xs">
 			<ul class="nav navbar-nav">
@@ -452,6 +471,11 @@ angular.module("sentry.site").constant("SITE_MENU", [
 {
 	path: "../asciidoctorj-java-jpms/asciidoctorj-java-jpms/index.html",
 	title: "AsciidoctorJ Java JPMS",
+	parents: [{ title: "Modules" }]
+},
+{
+	path: "../typst-pdf-jpms/typst-pdf-jpms/index.html",
+	title: "Typst PDF JPMS",
 	parents: [{ title: "Modules" }]
 },
 {

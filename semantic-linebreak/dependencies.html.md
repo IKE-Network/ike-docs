@@ -1,12 +1,12 @@
 ---
-date_published: 2026-12-12
-date_modified: 2026-12-12
+date_published: 2026-12-23
+date_modified: 2026-12-23
 canonical_url: https://github.com/IKE-Network/ike-docs/dependencies.html
 ---
 
 # Dependencies (SBOM)
 
-Full transitive dependency graph for `semantic-linebreak` 155, generated from [bom.json](bom.json)[1] (CycloneDX 1.6) at build time. Same SBOM source as the SPDX-grouped [licenses.html](licenses.html)[2] and the curated [built-with.html](built-with.html)[3] — three views of the same data.
+Full transitive dependency graph for `semantic-linebreak` 156, generated from [bom.json](bom.json)[1] (CycloneDX 1.6) at build time. Same SBOM source as the SPDX-grouped [licenses.html](licenses.html)[2] and the curated [built-with.html](built-with.html)[3] — three views of the same data.
 
 ## [#summary](#summary)Summary
 
@@ -21,11 +21,11 @@ Sorted by group, artifact, version. Click [bom.json](bom.json)[1] for the raw ma
 | Group | Artifact | Version | License | Type |
 | --- | --- | --- | --- | --- |
 | `network.ike` | `ike-base-parent` | `15` | `Apache-2.0` | library |
-| `network.ike.docs` | `semantic-linebreak-asciidoctor` | `155` | `Apache-2.0` | library |
-| `network.ike.docs` | `semantic-linebreak-core` | `155` | `Apache-2.0` | library |
-| `network.ike.tooling` | `ike-build-standards` | `288` | `Apache-2.0` | library |
-| `network.ike.tooling` | `ike-build-standards` | `288` | `Apache-2.0` | library |
-| `network.ike.tooling` | `ike-build-standards` | `288` | `Apache-2.0` | library |
+| `network.ike.docs` | `semantic-linebreak-asciidoctor` | `156` | `Apache-2.0` | library |
+| `network.ike.docs` | `semantic-linebreak-core` | `156` | `Apache-2.0` | library |
+| `network.ike.tooling` | `ike-build-standards` | `289` | `Apache-2.0` | library |
+| `network.ike.tooling` | `ike-build-standards` | `289` | `Apache-2.0` | library |
+| `network.ike.tooling` | `ike-build-standards` | `289` | `Apache-2.0` | library |
 | `org.apache.maven` | `maven-artifact` | `3.9.9` | `Apache-2.0` | library |
 | `org.apache.maven` | `maven-model` | `3.9.9` | `Apache-2.0` | library |
 | `org.apache.maven` | `maven-plugin-api` | `3.9.9` | `Apache-2.0` | library |
@@ -43,7 +43,7 @@ Sorted by group, artifact, version. Click [bom.json](bom.json)[1] for the raw ma
 
 - [Software Bill of Materials (CycloneDX, JSON)](bom.json)[1] — raw machine-readable form. Includes purls, hashes, and dependency-graph edges that this page summarizes.
 - [bom.xml](bom.xml)[4] — same content in XML.
-- As a Maven artifact: pull `semantic-linebreak:​155` with `<classifier>cyclonedx</classifier><type>json</type>` from Nexus / Maven Central.
+- As a Maven artifact: pull `semantic-linebreak:​156` with `<classifier>cyclonedx</classifier><type>json</type>` from Nexus / Maven Central.
 
 ## [#see-also](#see-also)See also
 
