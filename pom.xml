@@ -806,6 +806,7 @@
                     <configuration>
                         <source>${java.version}</source>
                         <detectJavaApiLink>true</detectJavaApiLink>
+                        <detectOfflineLinks>false</detectOfflineLinks>
                         <doclint>${ike.javadoc.doclint}</doclint>
                         <failOnWarnings>${ike.javadoc.failOnWarnings}</failOnWarnings>
                         <quiet>true</quiet>
