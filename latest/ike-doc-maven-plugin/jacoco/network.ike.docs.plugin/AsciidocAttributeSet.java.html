@@ -135,7 +135,7 @@ final class AsciidocAttributeSet {
      */
     static Map&lt;String, Object&gt; fromConfiguration(Map&lt;String, String&gt; configured) {
 <span class="fc" id="L137">        Map&lt;String, Object&gt; a = new LinkedHashMap&lt;&gt;();</span>
-<span class="pc bpc" id="L138" title="1 of 2 branches missed.">        if (configured != null) {</span>
+<span class="fc bfc" id="L138" title="All 2 branches covered.">        if (configured != null) {</span>
 <span class="fc" id="L139">            configured.forEach((name, value) -&gt; {</span>
 <span class="fc bfc" id="L140" title="All 4 branches covered.">                if (value == null || &quot;true&quot;.equals(value)) {</span>
 <span class="fc" id="L141">                    a.put(name, &quot;&quot;);</span>

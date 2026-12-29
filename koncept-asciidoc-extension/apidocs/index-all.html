@@ -33,7 +33,7 @@ loadScripts(document, 'script');</script>
 <li><a href="search.html">Search</a></li>
 <li><a href="help-doc.html#index">Help</a></li>
 </ul>
-<div class="about-language"><b>Koncept Extension</b> 156</div>
+<div class="about-language"><b>Koncept Extension</b> 157</div>
 </div>
 </div>
 <div class="sub-nav">
@@ -125,6 +125,24 @@ static projection of the ANF statement card the assistant surface draws for the 
 <dt><a href="network/ike/docs/koncept/DecisionFigure.Text.html#bold()" class="member-name-link">bold()</a> - Method in record class network.ike.docs.koncept.<a href="network/ike/docs/koncept/DecisionFigure.Text.html" title="class in network.ike.docs.koncept">DecisionFigure.Text</a></dt>
 <dd>
 <div class="block">Returns the value of the <code>bold</code> record component.</div>
+</dd>
+<dt><a href="network/ike/docs/koncept/BpmnBlockProcessor.html" class="type-name-link" title="class in network.ike.docs.koncept">BpmnBlockProcessor</a> - Class in <a href="network/ike/docs/koncept/package-summary.html">network.ike.docs.koncept</a></dt>
+<dd>
+<div class="block">The <code>[bpmn]</code> block in the documentation build (IKE-Network/ike-issues#1520): a BPMN
+diagram written as text, drawn by the code that draws it in Komet.</div>
+</dd>
+<dt><a href="network/ike/docs/koncept/BpmnBlockProcessor.html#%3Cinit%3E()" class="member-name-link">BpmnBlockProcessor()</a> - Constructor for class network.ike.docs.koncept.<a href="network/ike/docs/koncept/BpmnBlockProcessor.html" title="class in network.ike.docs.koncept">BpmnBlockProcessor</a></dt>
+<dd>
+<div class="block">Creates a new block processor instance.</div>
+</dd>
+<dt><a href="network/ike/docs/koncept/BpmnLinkTreeprocessor.html" class="type-name-link" title="class in network.ike.docs.koncept">BpmnLinkTreeprocessor</a> - Class in <a href="network/ike/docs/koncept/package-summary.html">network.ike.docs.koncept</a></dt>
+<dd>
+<div class="block">Reports what is wrong with the <code>[bpmn]</code> blocks of a document and checks their links,
+once the whole document is read (IKE-Network/ike-issues#1520).</div>
+</dd>
+<dt><a href="network/ike/docs/koncept/BpmnLinkTreeprocessor.html#%3Cinit%3E()" class="member-name-link">BpmnLinkTreeprocessor()</a> - Constructor for class network.ike.docs.koncept.<a href="network/ike/docs/koncept/BpmnLinkTreeprocessor.html" title="class in network.ike.docs.koncept">BpmnLinkTreeprocessor</a></dt>
+<dd>
+<div class="block">Creates the treeprocessor.</div>
 </dd>
 <dt><a href="network/ike/docs/koncept/KonceptDefinition.html#broader()" class="member-name-link">broader()</a> - Method in record class network.ike.docs.koncept.<a href="network/ike/docs/koncept/KonceptDefinition.html" title="class in network.ike.docs.koncept">KonceptDefinition</a></dt>
 <dd>
@@ -1134,6 +1152,8 @@ file and returns its absolute path.</div>
 </dd>
 <dt><a href="network/ike/docs/koncept/DecisionFigureTornado.Money.html#print(double)" class="member-name-link">print(double)</a> - Method in interface network.ike.docs.koncept.<a href="network/ike/docs/koncept/DecisionFigureTornado.Money.html" title="interface in network.ike.docs.koncept">DecisionFigureTornado.Money</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="network/ike/docs/koncept/BpmnLinkTreeprocessor.html#process(org.asciidoctor.ast.Document)" class="member-name-link">process(Document)</a> - Method in class network.ike.docs.koncept.<a href="network/ike/docs/koncept/BpmnLinkTreeprocessor.html" title="class in network.ike.docs.koncept">BpmnLinkTreeprocessor</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="network/ike/docs/koncept/FrontBackMatterTreeprocessor.html#process(org.asciidoctor.ast.Document)" class="member-name-link">process(Document)</a> - Method in class network.ike.docs.koncept.<a href="network/ike/docs/koncept/FrontBackMatterTreeprocessor.html" title="class in network.ike.docs.koncept">FrontBackMatterTreeprocessor</a></dt>
 <dd>
 <div class="block">Add a <code>front-matter</code>/<code>back-matter</code> role to level-1 special
@@ -1147,6 +1167,8 @@ sections.</div>
 other backends' output unchanged.</div>
 </dd>
 <dt><a href="network/ike/docs/koncept/KonceptGlossaryProcessor.html#process(org.asciidoctor.ast.Document,java.lang.String)" class="member-name-link">process(Document, String)</a> - Method in class network.ike.docs.koncept.<a href="network/ike/docs/koncept/KonceptGlossaryProcessor.html" title="class in network.ike.docs.koncept">KonceptGlossaryProcessor</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="network/ike/docs/koncept/SourcemapPreprocessor.html#process(org.asciidoctor.ast.Document,org.asciidoctor.extension.PreprocessorReader)" class="member-name-link">process(Document, PreprocessorReader)</a> - Method in class network.ike.docs.koncept.<a href="network/ike/docs/koncept/SourcemapPreprocessor.html" title="class in network.ike.docs.koncept">SourcemapPreprocessor</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="network/ike/docs/koncept/DocumentIdIncludeProcessor.html#process(org.asciidoctor.ast.Document,org.asciidoctor.extension.PreprocessorReader,java.lang.String,java.util.Map)" class="member-name-link">process(Document, PreprocessorReader, String, Map)</a> - Method in class network.ike.docs.koncept.<a href="network/ike/docs/koncept/DocumentIdIncludeProcessor.html" title="class in network.ike.docs.koncept">DocumentIdIncludeProcessor</a></dt>
 <dd>&nbsp;</dd>
@@ -1165,6 +1187,8 @@ other backends' output unchanged.</div>
 <dt><a href="network/ike/docs/koncept/KonceptSigilInlineMacro.html#process(org.asciidoctor.ast.StructuralNode,java.lang.String,java.util.Map)" class="member-name-link">process(StructuralNode, String, Map)</a> - Method in class network.ike.docs.koncept.<a href="network/ike/docs/koncept/KonceptSigilInlineMacro.html" title="class in network.ike.docs.koncept">KonceptSigilInlineMacro</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="network/ike/docs/koncept/AnfBlockProcessor.html#process(org.asciidoctor.ast.StructuralNode,org.asciidoctor.extension.Reader,java.util.Map)" class="member-name-link">process(StructuralNode, Reader, Map)</a> - Method in class network.ike.docs.koncept.<a href="network/ike/docs/koncept/AnfBlockProcessor.html" title="class in network.ike.docs.koncept">AnfBlockProcessor</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="network/ike/docs/koncept/BpmnBlockProcessor.html#process(org.asciidoctor.ast.StructuralNode,org.asciidoctor.extension.Reader,java.util.Map)" class="member-name-link">process(StructuralNode, Reader, Map)</a> - Method in class network.ike.docs.koncept.<a href="network/ike/docs/koncept/BpmnBlockProcessor.html" title="class in network.ike.docs.koncept">BpmnBlockProcessor</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="network/ike/docs/koncept/CalculateBlockProcessor.html#process(org.asciidoctor.ast.StructuralNode,org.asciidoctor.extension.Reader,java.util.Map)" class="member-name-link">process(StructuralNode, Reader, Map)</a> - Method in class network.ike.docs.koncept.<a href="network/ike/docs/koncept/CalculateBlockProcessor.html" title="class in network.ike.docs.koncept">CalculateBlockProcessor</a></dt>
 <dd>&nbsp;</dd>
@@ -1396,6 +1420,14 @@ inactive version.</div>
 </dd>
 <dt><a href="network/ike/docs/koncept/DecisionFigure.Stroke.html#solid(java.lang.String,double)" class="member-name-link">solid(String, double)</a> - Static method in record class network.ike.docs.koncept.<a href="network/ike/docs/koncept/DecisionFigure.Stroke.html" title="class in network.ike.docs.koncept">DecisionFigure.Stroke</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="network/ike/docs/koncept/SourcemapPreprocessor.html" class="type-name-link" title="class in network.ike.docs.koncept">SourcemapPreprocessor</a> - Class in <a href="network/ike/docs/koncept/package-summary.html">network.ike.docs.koncept</a></dt>
+<dd>
+<div class="block">Has Asciidoctor keep, for every block and section, the file and the line it was read from.</div>
+</dd>
+<dt><a href="network/ike/docs/koncept/SourcemapPreprocessor.html#%3Cinit%3E()" class="member-name-link">SourcemapPreprocessor()</a> - Constructor for class network.ike.docs.koncept.<a href="network/ike/docs/koncept/SourcemapPreprocessor.html" title="class in network.ike.docs.koncept">SourcemapPreprocessor</a></dt>
+<dd>
+<div class="block">Creates the preprocessor.</div>
+</dd>
 <dt><a href="network/ike/docs/koncept/KonceptDefinition.html#state()" class="member-name-link">state()</a> - Method in record class network.ike.docs.koncept.<a href="network/ike/docs/koncept/KonceptDefinition.html" title="class in network.ike.docs.koncept">KonceptDefinition</a></dt>
 <dd>
 <div class="block">Returns the value of the <a href="./network/ike/docs/koncept/KonceptDefinition.html#param-state"><code>state</code></a> record component.</div>
