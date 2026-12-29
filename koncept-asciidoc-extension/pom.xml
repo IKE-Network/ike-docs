@@ -61,6 +61,14 @@
             <version>${project.version}</version>
         </dependency>
 
+        <!-- The model, the text form and the figures of a BPMN diagram (IKE-Network/ike-issues#1520):
+             the [bpmn] block is drawn in the build by the code that draws it in Komet. -->
+        <dependency>
+            <groupId>network.ike.docs</groupId>
+            <artifactId>bpmn-core</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
         <!-- AsciidoctorJ 4's interface, provided by the plugin that runs the
              extension (IKE-Network/ike-issues#1421). -->
         <dependency>

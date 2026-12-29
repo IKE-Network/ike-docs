@@ -4,9 +4,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
-/** A Maven log that keeps its warnings and errors and drops the rest. */
+/** A Maven log that keeps its plain info lines, its warnings and its errors, and drops the rest. */
 final class RecordingLog implements org.apache.maven.api.plugin.Log {
 
+    final List<String> infos = new ArrayList<>();
     final List<String> warnings = new ArrayList<>();
     final List<String> errors = new ArrayList<>();
 
@@ -17,7 +18,7 @@ final class RecordingLog implements org.apache.maven.api.plugin.Log {
     @Override public void debug(Supplier<String> c) {}
     @Override public void debug(Supplier<String> c, Throwable e) {}
     @Override public boolean isInfoEnabled() { return false; }
-    @Override public void info(CharSequence c) {}
+    @Override public void info(CharSequence c) { infos.add(String.valueOf(c)); }
     @Override public void info(CharSequence c, Throwable e) {}
     @Override public void info(Throwable e) {}
     @Override public void info(Supplier<String> c) {}

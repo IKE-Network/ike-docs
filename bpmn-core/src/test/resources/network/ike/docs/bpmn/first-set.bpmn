@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="book-loan-definitions" name="Book loan" targetNamespace="https://example.org/bpmn/library">
+  <bpmn:process id="book-loan-reader" name="Reader" isExecutable="false">
+    <bpmn:startEvent id="wants" name="Wants a book"/>
+    <bpmn:task id="ask" name="Ask for the book"/>
+    <bpmn:receiveTask id="got" name="Receive the book"/>
+    <bpmn:intermediateThrowEvent id="read" name="Reading"/>
+    <bpmn:task id="back" name="Bring it back"/>
+    <bpmn:endEvent id="over"/>
+    <bpmn:sequenceFlow id="s-wants-ask" sourceRef="wants" targetRef="ask"/>
+    <bpmn:sequenceFlow id="s-ask-got" sourceRef="ask" targetRef="got"/>
+    <bpmn:sequenceFlow id="s-got-read" sourceRef="got" targetRef="read"/>
+    <bpmn:sequenceFlow id="s-read-back" sourceRef="read" targetRef="back"/>
+    <bpmn:sequenceFlow id="s-back-over" sourceRef="back" targetRef="over"/>
+  </bpmn:process>
+  <bpmn:process id="book-loan" name="Book loan" isExecutable="false">
+    <bpmn:laneSet id="library-lanes">
+      <bpmn:lane id="desk" name="Front desk">
+        <bpmn:flowNodeRef>done</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>shelve</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>wait</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>hand</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>fee</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>refused</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>refuse</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>valid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>check</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>asked</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="stacks" name="Stacks">
+        <bpmn:flowNodeRef>join</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>log</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>fetch</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>fork</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="asked" name="Request&#10;arrives"><bpmn:messageEventDefinition/></bpmn:startEvent>
+    <bpmn:userTask id="check" name="1&#10;Check the card"/>
+    <bpmn:exclusiveGateway id="valid" name="Card valid?" default="s-valid-refuse"/>
+    <bpmn:sendTask id="refuse" name="Tell the reader"/>
+    <bpmn:endEvent id="refused" name="Refused"/>
+    <bpmn:businessRuleTask id="fee" name="4  Work out the fee"/>
+    <bpmn:intermediateThrowEvent id="hand" name="Book handed over"><bpmn:messageEventDefinition/></bpmn:intermediateThrowEvent>
+    <bpmn:intermediateCatchEvent id="wait" name="Book returned"><bpmn:messageEventDefinition/></bpmn:intermediateCatchEvent>
+    <bpmn:callActivity id="shelve" name="Shelve the book" calledElement="shelving"/>
+    <bpmn:endEvent id="done" name="Receipt sent"><bpmn:messageEventDefinition/></bpmn:endEvent>
+    <bpmn:parallelGateway id="fork"/>
+    <bpmn:task id="fetch" name="2&#10;Fetch the book"/>
+    <bpmn:subProcess id="log" name="3&#10;Record the loan"/>
+    <bpmn:parallelGateway id="join"/>
+    <bpmn:sequenceFlow id="s-asked-check" sourceRef="asked" targetRef="check"/>
+    <bpmn:sequenceFlow id="s-check-valid" sourceRef="check" targetRef="valid"/>
+    <bpmn:sequenceFlow id="s-valid-fork" name="valid" sourceRef="valid" targetRef="fork"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">valid</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="s-valid-refuse" sourceRef="valid" targetRef="refuse"/>
+    <bpmn:sequenceFlow id="s-refuse-refused" sourceRef="refuse" targetRef="refused"/>
+    <bpmn:sequenceFlow id="s-fee-hand" sourceRef="fee" targetRef="hand"/>
+    <bpmn:sequenceFlow id="s-hand-wait" sourceRef="hand" targetRef="wait"/>
+    <bpmn:sequenceFlow id="s-wait-shelve" sourceRef="wait" targetRef="shelve"/>
+    <bpmn:sequenceFlow id="s-shelve-done" sourceRef="shelve" targetRef="done"/>
+    <bpmn:sequenceFlow id="s-fork-fetch" sourceRef="fork" targetRef="fetch"/>
+    <bpmn:sequenceFlow id="s-fork-log" sourceRef="fork" targetRef="log"/>
+    <bpmn:sequenceFlow id="s-fetch-join" sourceRef="fetch" targetRef="join"/>
+    <bpmn:sequenceFlow id="s-log-join" sourceRef="log" targetRef="join"/>
+    <bpmn:sequenceFlow id="s-join-fee" sourceRef="join" targetRef="fee"/>
+  </bpmn:process>
+  <bpmn:collaboration id="book-loan-collaboration">
+    <bpmn:participant id="library" name="Library" processRef="book-loan"/>
+    <bpmn:participant id="reader" name="Reader" processRef="book-loan-reader"/>
+    <bpmn:participant id="catalogue" name="Catalogue" processRef="catalogue"/>
+    <bpmn:participant id="supplier" name="Supplier"/>
+    <bpmn:messageFlow id="m-catalogue-check" name="Reader record" sourceRef="catalogue" targetRef="check"/>
+    <bpmn:messageFlow id="m-ask-asked" sourceRef="ask" targetRef="asked"/>
+    <bpmn:messageFlow id="return-flow" name="The book" sourceRef="back" targetRef="wait"/>
+    <bpmn:messageFlow id="m-refuse-reader" name="Refusal" sourceRef="refuse" targetRef="reader"/>
+    <bpmn:messageFlow id="m-hand-reader" name="Book" sourceRef="hand" targetRef="reader"/>
+    <bpmn:messageFlow id="m-done-reader" sourceRef="done" targetRef="reader"/>
+  </bpmn:collaboration>
+  <bpmndi:BPMNDiagram id="book-loan-diagram">
+    <bpmndi:BPMNPlane id="book-loan-plane" bpmnElement="book-loan-collaboration">
+      <bpmndi:BPMNEdge id="m-catalogue-check-di" bpmnElement="m-catalogue-check"><di:waypoint x="215" y="-40"/><di:waypoint x="215" y="38"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="s-wants-ask-di" bpmnElement="s-wants-ask"><di:waypoint x="96" y="520"/><di:waypoint x="140" y="520"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="s-ask-got-di" bpmnElement="s-ask-got"><di:waypoint x="250" y="520"/><di:waypoint x="900" y="520"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="m-ask-asked-di" bpmnElement="m-ask-asked"><di:waypoint x="195" y="478"/><di:waypoint x="195" y="300"/><di:waypoint x="98" y="300"/><di:waypoint x="98" y="98"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="s-got-read-di" bpmnElement="s-got-read"><di:waypoint x="1010" y="520"/><di:waypoint x="1040" y="520"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="s-read-back-di" bpmnElement="s-read-back"><di:waypoint x="1076" y="520"/><di:waypoint x="1100" y="520"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="s-back-over-di" bpmnElement="s-back-over"><di:waypoint x="1210" y="520"/><di:waypoint x="1320" y="520"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="return-flow-di" bpmnElement="return-flow"><di:waypoint x="1155" y="478"/><di:waypoint x="1155" y="300"/><di:waypoint x="1068" y="300"/><di:waypoint x="1068" y="98"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="s-asked-check-di" bpmnElement="s-asked-check"><di:waypoint x="116" y="80"/><di:waypoint x="160" y="80"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="s-check-valid-di" bpmnElement="s-check-valid"><di:waypoint x="270" y="80"/><di:waypoint x="310" y="80"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="s-valid-fork-di" bpmnElement="s-valid-fork"><di:waypoint x="335" y="105"/><di:waypoint x="335" y="305"/><di:waypoint x="400" y="305"/><bpmndi:BPMNLabel><dc:Bounds x="340" y="190" width="30" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="s-valid-refuse-di" bpmnElement="s-valid-refuse"><di:waypoint x="360" y="80"/><di:waypoint x="420" y="80"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="s-refuse-refused-di" bpmnElement="s-refuse-refused"><di:waypoint x="530" y="80"/><di:waypoint x="580" y="80"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="m-refuse-reader-di" bpmnElement="m-refuse-reader"><di:waypoint x="475" y="122"/><di:waypoint x="475" y="440"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="s-fee-hand-di" bpmnElement="s-fee-hand"><di:waypoint x="890" y="80"/><di:waypoint x="950" y="80"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="s-hand-wait-di" bpmnElement="s-hand-wait"><di:waypoint x="986" y="80"/><di:waypoint x="1050" y="80"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="m-hand-reader-di" bpmnElement="m-hand-reader"><di:waypoint x="968" y="98"/><di:waypoint x="968" y="440"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="s-wait-shelve-di" bpmnElement="s-wait-shelve"><di:waypoint x="1086" y="80"/><di:waypoint x="1130" y="80"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="s-shelve-done-di" bpmnElement="s-shelve-done"><di:waypoint x="1240" y="80"/><di:waypoint x="1300" y="80"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="m-done-reader-di" bpmnElement="m-done-reader"><di:waypoint x="1318" y="98"/><di:waypoint x="1318" y="440"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="s-fork-fetch-di" bpmnElement="s-fork-fetch"><di:waypoint x="450" y="305"/><di:waypoint x="500" y="305"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="s-fork-log-di" bpmnElement="s-fork-log"><di:waypoint x="425" y="330"/><di:waypoint x="425" y="372.5"/><di:waypoint x="640" y="372.5"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="s-fetch-join-di" bpmnElement="s-fetch-join"><di:waypoint x="610" y="305"/><di:waypoint x="770" y="305"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="s-log-join-di" bpmnElement="s-log-join"><di:waypoint x="750" y="372.5"/><di:waypoint x="795" y="372.5"/><di:waypoint x="795" y="330"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="s-join-fee-di" bpmnElement="s-join-fee"><di:waypoint x="795" y="280"/><di:waypoint x="795" y="130"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="supplier-di" bpmnElement="supplier" isHorizontal="true" isExpanded="false"><dc:Bounds x="440" y="-100" width="300" height="60"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="catalogue-di" bpmnElement="catalogue" isHorizontal="true" isExpanded="false"><dc:Bounds x="0" y="-100" width="400" height="60"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="reader-di" bpmnElement="reader" isHorizontal="true"><dc:Bounds x="0" y="440" width="1400" height="160"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="wants-di" bpmnElement="wants"><dc:Bounds x="60" y="502" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="44" y="542" width="68" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ask-di" bpmnElement="ask"><dc:Bounds x="140" y="478" width="110" height="84"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="got-di" bpmnElement="got"><dc:Bounds x="900" y="478" width="110" height="84"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="read-di" bpmnElement="read"><dc:Bounds x="1040" y="502" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="1038" y="542" width="40" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="back-di" bpmnElement="back"><dc:Bounds x="1100" y="478" width="110" height="84"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="over-di" bpmnElement="over"><dc:Bounds x="1320" y="502" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="library-di" bpmnElement="library" isHorizontal="true"><dc:Bounds x="0" y="0" width="1400" height="400"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="desk-di" bpmnElement="desk" isHorizontal="true"><dc:Bounds x="30" y="0" width="1370" height="220"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="stacks-di" bpmnElement="stacks" isHorizontal="true"><dc:Bounds x="30" y="220" width="1370" height="180"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="asked-di" bpmnElement="asked"><dc:Bounds x="80" y="62" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="58" y="102" width="80" height="28"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="check-di" bpmnElement="check"><dc:Bounds x="160" y="38" width="110" height="84"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="valid-di" bpmnElement="valid"><dc:Bounds x="310" y="55" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="304" y="25" width="62" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="refuse-di" bpmnElement="refuse"><dc:Bounds x="420" y="38" width="110" height="84"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="refused-di" bpmnElement="refused"><dc:Bounds x="580" y="62" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="576" y="102" width="44" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="fee-di" bpmnElement="fee"><dc:Bounds x="760" y="30" width="130" height="100"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="hand-di" bpmnElement="hand"><dc:Bounds x="950" y="62" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="925" y="25" width="86" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="wait-di" bpmnElement="wait"><dc:Bounds x="1050" y="62" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="1032" y="25" width="72" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shelve-di" bpmnElement="shelve"><dc:Bounds x="1130" y="38" width="110" height="84"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="done-di" bpmnElement="done"><dc:Bounds x="1300" y="62" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="1286" y="102" width="64" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="fork-di" bpmnElement="fork"><dc:Bounds x="400" y="280" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="fetch-di" bpmnElement="fetch"><dc:Bounds x="500" y="263" width="110" height="84"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="log-di" bpmnElement="log" isExpanded="false"><dc:Bounds x="640" y="330.5" width="110" height="84"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="join-di" bpmnElement="join"><dc:Bounds x="770" y="280" width="50" height="50"/></bpmndi:BPMNShape>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

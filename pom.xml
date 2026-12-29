@@ -2209,6 +2209,7 @@ IKE projects require Java 21+ (JRuby 10 baseline).
         <subproject>minimal-fonts</subproject>
         <subproject>docbook-xsl</subproject>
         <subproject>koncept-core</subproject>
+        <subproject>bpmn-core</subproject>
         <subproject>koncept-asciidoc-extension</subproject>
         <subproject>typst-asciidoc-converter</subproject>
         <subproject>ike-doc-maven-plugin</subproject>

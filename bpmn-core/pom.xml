@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ~ Copyright 2026 IKE Network
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~     http://www.apache.org/licenses/LICENSE-2.0
+  -->
+<project xmlns="http://maven.apache.org/POM/4.1.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.1.0
+                             http://maven.apache.org/xsd/maven-4.1.0.xsd">
+    <modelVersion>4.1.0</modelVersion>
+
+    <parent>
+        <groupId>network.ike.docs</groupId>
+        <artifactId>ike-docs</artifactId>
+    </parent>
+
+    <artifactId>bpmn-core</artifactId>
+    <packaging>jar</packaging>
+
+    <name>BPMN Core</name>
+    <url>https://github.com/IKE-Network/ike-docs</url>
+    <description>
+        The model of a BPMN diagram as a [bpmn] block of an IKE Document holds it (IKE-Network/ike-issues#1518):
+        the diagram as Java records, the reader and writer of the block's text in its two parts, the process and
+        the layout, and the reader and writer of BPMN 2.0 XML with its diagram interchange. Plain Java with no
+        dependencies and no knowledge base, so that the documentation build and Komet both use it.
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>${junit-jupiter.version}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>

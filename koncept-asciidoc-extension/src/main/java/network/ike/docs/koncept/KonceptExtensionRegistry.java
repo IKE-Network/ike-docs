@@ -146,6 +146,17 @@ public class KonceptExtensionRegistry implements ExtensionRegistry {
         asciidoctor.getExtensionRegistry()
                 .treeprocessor(KonceptGlossaryTreeprocessor.class);
 
+        // The [bpmn] block: a BPMN diagram written as text and drawn by bpmn-core, which draws it
+        // in Komet too (IKE-Network/ike-issues#1520). The treeprocessor checks the links between
+        // diagrams once the whole document is read: a link to a missing anchor, or to a text with
+        // no cross reference back, is a fatal finding. The preprocessor has Asciidoctor keep the
+        // file of each block, which the second check reads. Safe for all backends: SVG in the
+        // page, Typst drawing code, or an SVG file.
+        asciidoctor.getExtensionRegistry()
+                .preprocessor(SourcemapPreprocessor.class)
+                .block(BpmnBlockProcessor.class)
+                .treeprocessor(BpmnLinkTreeprocessor.class);
+
         // The glossary Postprocessor is NOT registered here: idoc:asciidoc
         // registers it, with EmptyParagraphPostprocessor, for each output
         // that runs it (its DocOutput), so each output chooses its

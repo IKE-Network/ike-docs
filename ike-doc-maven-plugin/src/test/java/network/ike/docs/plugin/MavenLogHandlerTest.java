@@ -11,7 +11,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  * How {@code idoc:asciidoc} logs Asciidoctor's messages: its warnings and
  * errors as Maven warnings, never as errors, and with the document's name
  * where Asciidoctor gives no place (KEC, 2026-12-05,
- * IKE-Network/ike-issues#1440).
+ * IKE-Network/ike-issues#1440). A fatal message of an extension is an error
+ * only in a strict build (KEC, 2026-12-29, IKE-Network/ike-issues#1520).
  */
 class MavenLogHandlerTest {
 
@@ -27,16 +28,37 @@ class MavenLogHandlerTest {
     }
 
     @Test
-    void errors_fatal_errors_and_warnings_are_maven_warnings() {
+    void errors_and_warnings_are_maven_warnings() {
         handler.log(new LogRecord(Severity.ERROR, new Place("/doc/a.adoc", 7), "include file not found: b.adoc"));
-        handler.log(new LogRecord(Severity.FATAL, new Place("/doc/a.adoc", 9), "something fatal"));
         handler.log(new LogRecord(Severity.WARN, new Place("/doc/a.adoc", 3), "a warning"));
 
         assertThat(log.errors).isEmpty();
+        assertThat(handler.fatal()).isEmpty();
         assertThat(log.warnings).containsExactly(
                 "/doc/a.adoc:7 — include file not found: b.adoc",
-                "/doc/a.adoc:9 — something fatal",
                 "/doc/a.adoc:3 — a warning");
+    }
+
+    @Test
+    void a_fatal_message_is_a_maven_warning_and_is_kept_once() {
+        handler.log(new LogRecord(Severity.FATAL, new Place("/doc/a.adoc", 9), "something fatal"));
+        handler.log(new LogRecord(Severity.FATAL, new Place("/doc/a.adoc", 9), "something fatal"));
+
+        assertThat(log.errors).isEmpty();
+        assertThat(log.warnings).containsExactly("/doc/a.adoc:9 — something fatal");
+        assertThat(handler.fatal()).containsExactly("/doc/a.adoc:9 — something fatal");
+    }
+
+    @Test
+    void in_a_strict_build_a_fatal_message_is_a_maven_error_and_is_kept_once() {
+        AsciidocMojo.MavenLogHandler strict = new AsciidocMojo.MavenLogHandler(log, true);
+        strict.log(new LogRecord(Severity.FATAL, new Place("/doc/a.adoc", 9), "something fatal"));
+        strict.log(new LogRecord(Severity.FATAL, new Place("/doc/a.adoc", 9), "something fatal"));
+        strict.log(new LogRecord(Severity.ERROR, new Place("/doc/a.adoc", 7), "an error"));
+
+        assertThat(log.errors).containsExactly("/doc/a.adoc:9 — something fatal");
+        assertThat(log.warnings).containsExactly("/doc/a.adoc:7 — an error");
+        assertThat(strict.fatal()).containsExactly("/doc/a.adoc:9 — something fatal");
     }
 
     @Test

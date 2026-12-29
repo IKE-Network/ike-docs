@@ -1,0 +1,111 @@
+process: k:BookLoan[Book loan] @id=book-loan
+  main pool library: Library
+    lane desk: Front desk
+      message start asked: Request +
+        arrives
+        then check
+      user task check: 1 +
+        Check the card
+        then valid
+      exclusive valid: Card valid?
+        then fork when "valid"
+        then refuse otherwise
+      send task refuse: Tell the reader
+        then refused
+        sends to reader: Refusal
+      end refused: Refused
+      rule task fee: 4  Work out the fee
+        concept = k:LateFee[Late fee]
+        then hand
+      send event hand: Book handed over
+        then wait
+        sends to reader: Book
+      receive event wait: Book returned
+        then shelve
+      subprocess shelve: Shelve the book
+        process = k:Shelving[] @id=shelving
+        then done
+      message end done: Receipt sent
+        sends to reader
+    lane stacks: Stacks
+      parallel fork:
+        then fetch
+        then log
+      task fetch: 2 +
+        Fetch the book
+        then join
+      subprocess log: 3 +
+        Record the loan
+        then join
+      parallel join:
+        then fee
+  pool reader: Reader
+    start wants: Wants a book
+      then ask
+    task ask: Ask for the book
+      then got
+      sends to asked
+    receive task got: Receive the book
+      then read
+    event read: Reading
+      then back
+    task back: Bring it back
+      then over
+      sends to wait @id=return-flow: The book
+    end over:
+  pool catalogue: Catalogue
+    process = k:Catalogue[Catalogue search] @id=catalogue
+    sends to check: Reader record
+  pool supplier: Supplier
+layout:
+  library at 0,0 size 1400x400
+  reader at 0,440 size 1400x160
+  catalogue at 0,-100 size 400x60
+  supplier at 440,-100 size 300x60
+  desk at 30,0 size 1370x220
+  stacks at 30,220 size 1370x180
+  asked at 80,62 label 58,102 80x28
+  check at 160,38
+  valid at 310,55 label 304,25 62x14
+  refuse at 420,38
+  refused at 580,62 label 576,102 44x14
+  fee at 760,30 size 130x100
+  hand at 950,62 label 925,25 86x14
+  wait at 1050,62 label 1032,25 72x14
+  shelve at 1130,38
+  done at 1300,62 label 1286,102 64x14
+  fork at 400,280
+  fetch at 500,263
+  log at 640,330.5
+  join at 770,280
+  wants at 60,502 label 44,542 68x14
+  ask at 140,478
+  got at 900,478
+  read at 1040,502 label 1038,542 40x14
+  back at 1100,478
+  over at 1320,502
+  asked then check: 116,80 160,80
+  check then valid: 270,80 310,80
+  valid then fork: 335,105 335,305 400,305 label 340,190 30x14
+  valid then refuse: 360,80 420,80
+  refuse then refused: 530,80 580,80
+  fee then hand: 890,80 950,80
+  hand then wait: 986,80 1050,80
+  wait then shelve: 1086,80 1130,80
+  shelve then done: 1240,80 1300,80
+  fork then fetch: 450,305 500,305
+  fork then log: 425,330 425,372.5 640,372.5
+  fetch then join: 610,305 770,305
+  log then join: 750,372.5 795,372.5 795,330
+  join then fee: 795,280 795,130
+  wants then ask: 96,520 140,520
+  ask then got: 250,520 900,520
+  got then read: 1010,520 1040,520
+  read then back: 1076,520 1100,520
+  back then over: 1210,520 1320,520
+  refuse sends to reader: 475,122 475,440
+  hand sends to reader: 968,98 968,440
+  done sends to reader: 1318,98 1318,440
+  ask sends to asked: 195,478 195,300 98,300 98,98
+  back sends to wait: 1155,478 1155,300 1068,300 1068,98
+  catalogue sends to check: 215,-40 215,38

@@ -46,3 +46,6 @@ ike-build-tools/src/site/asciidoc/ike-workspace-conventions.adoc
 
 # ike:* goal reports
 ike꞉*.md
+
+# IKE local state (never committed)
+.ike/vcs-state

@@ -62,6 +62,14 @@ import java.util.logging.Logger;
  * broken cross-references and missing images; the findings are reported, and
  * fail the build only in strict mode.
  *
+ * <p>A message an extension logs as fatal is such a finding too.
+ * Asciidoctor itself logs none while it converts. The {@code [bpmn]}
+ * block's link checks log them: a diagram that links to an anchor that
+ * nothing has, or to a text with no cross reference back. It is a warning,
+ * and fails the build only in strict mode (KEC, 2026-12-29,
+ * IKE-Network/ike-issues#1520). Every output is still written first, so
+ * the pages can be looked at.
+ *
  * <p>Usage:
  * <pre>{@code
  * <execution>
@@ -276,7 +284,7 @@ public class AsciidocMojo implements org.apache.maven.api.plugin.Mojo {
 
         try (Asciidoctor asciidoctor = Asciidoctor.Factory.create()) {
             // Route AsciidoctorJ log messages through Maven's logger
-            MavenLogHandler logHandler = new MavenLogHandler(getLog());
+            MavenLogHandler logHandler = new MavenLogHandler(getLog(), strict);
             asciidoctor.registerLogHandler(logHandler);
 
             // The Koncept extensions register through their service file when
@@ -307,6 +315,17 @@ public class AsciidocMojo implements org.apache.maven.api.plugin.Mojo {
             if (hadErrors && strict) {
                 throw new MojoException(
                         "ike:asciidoc: one or more outputs failed (strict mode)");
+            }
+            List<String> fatal = logHandler.fatal();
+            if (!fatal.isEmpty() && strict) {
+                throw new MojoException("ike:asciidoc: " + fatal.size()
+                        + (fatal.size() == 1 ? " fatal finding: " : " fatal findings, the first: ")
+                        + fatal.getFirst() + " (strict mode)");
+            }
+            if (!fatal.isEmpty()) {
+                getLog().info("ike:asciidoc: " + fatal.size()
+                        + (fatal.size() == 1 ? " fatal finding" : " fatal findings")
+                        + ", which would fail a strict build");
             }
         }
 
@@ -630,15 +649,41 @@ public class AsciidocMojo implements org.apache.maven.api.plugin.Mojo {
      * IKE-Network/ike-issues#1440). {@code asciidoctor-maven-plugin} logged
      * them at INFO. A message Asciidoctor gives no place in a source file
      * names the document being converted.
+     *
+     * <p>A fatal message is kept by the handler, and only an extension logs
+     * one. In strict mode it is a Maven error, and the goal fails the build
+     * for it once every output is written. In any other mode it is a Maven
+     * warning like the rest, and the goal says how many a strict build would
+     * fail for (KEC, 2026-12-29, IKE-Network/ike-issues#1520).
      */
     static class MavenLogHandler implements LogHandler {
 
         private final Log log;
+        private final boolean strict;
         private final java.util.Set<String> seen = new java.util.HashSet<>();
+        private final List<String> fatal = new java.util.concurrent.CopyOnWriteArrayList<>();
         private volatile String document;
 
+        /**
+         * A handler for a build that is not strict: a fatal message is a
+         * warning.
+         *
+         * @param log the Maven log the messages go to
+         */
         MavenLogHandler(Log log) {
+            this(log, false);
+        }
+
+        /**
+         * A handler for a build of the given mode.
+         *
+         * @param log    the Maven log the messages go to
+         * @param strict whether a fatal message is a Maven error, as it is
+         *               in a strict build, which fails for it
+         */
+        MavenLogHandler(Log log, boolean strict) {
             this.log = log;
+            this.strict = strict;
         }
 
         /**
@@ -648,6 +693,15 @@ public class AsciidocMojo implements org.apache.maven.api.plugin.Mojo {
          */
         void converting(String document) {
             this.document = document;
+        }
+
+        /**
+         * The fatal messages logged so far, each once, in the order they came.
+         *
+         * @return the messages, each with its place
+         */
+        List<String> fatal() {
+            return List.copyOf(fatal);
         }
 
         @Override
@@ -669,8 +723,14 @@ public class AsciidocMojo implements org.apache.maven.api.plugin.Mojo {
             if (!seen.add(key)) return;
 
             Severity severity = record.getSeverity();
-            if (severity == Severity.ERROR || severity == Severity.FATAL
-                    || severity == Severity.WARN) {
+            if (severity == Severity.FATAL) {
+                fatal.add(msg);
+                if (strict) {
+                    log.error(msg);
+                } else {
+                    log.warn(msg);
+                }
+            } else if (severity == Severity.ERROR || severity == Severity.WARN) {
                 log.warn(msg);
             } else if (severity == Severity.INFO) {
                 log.info(msg);
