@@ -20,9 +20,20 @@ package network.ike.docs.bpmn;
  *
  * @param line    the line of the text it was found on, counted from 1; 0 when it belongs to no
  *                line, as in a diagram that was not read from text
- * @param message what is wrong
+ * @param message what is wrong, as sentences that name a step as the drawing does
+ * @param fault   what it is about, when a program can help to correct it; null for any other
  */
-public record BpmnProblem(int line, String message) {
+public record BpmnProblem(int line, String message, BpmnFault fault) {
+
+    /**
+     * A problem that has a message alone.
+     *
+     * @param line    the line of the text it was found on; 0 when it belongs to no line
+     * @param message what is wrong
+     */
+    public BpmnProblem(int line, String message) {
+        this(line, message, null);
+    }
 
     /**
      * The problem as one line of a report.

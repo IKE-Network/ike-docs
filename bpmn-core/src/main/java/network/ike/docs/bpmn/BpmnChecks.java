@@ -18,6 +18,7 @@ package network.ike.docs.bpmn;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -43,6 +44,11 @@ final class BpmnChecks {
             }
 
             @Override
+            public int request(String step) {
+                return 0;
+            }
+
+            @Override
             public int shape(String id) {
                 return 0;
             }
@@ -59,6 +65,9 @@ final class BpmnChecks {
         /** The line of a flow in the process part. */
         int flow(BpmnFlowEnds ends);
 
+        /** The line of the topic of a step's request. */
+        int request(String step);
+
         /** The line of a shape in the layout part. */
         int shape(String id);
 
@@ -69,181 +78,313 @@ final class BpmnChecks {
     private enum What { POOL, LANE, STEP }
 
     static List<BpmnProblem> check(BpmnDiagram diagram, Lines lines) {
-        List<BpmnProblem> problems = new ArrayList<>();
-        BpmnProcess process = diagram.process();
-        Map<String, What> elements = new HashMap<>();
-        Map<String, String> poolOf = new HashMap<>();
-        Set<String> identifiers = new HashSet<>();
-        int mainPools = 0;
+        return new Check(diagram, lines).run();
+    }
 
-        for (BpmnPool pool : process.pools()) {
-            claim(pool.id(), What.POOL, lines, elements, identifiers, problems);
+    /** One check of one diagram. Its messages name a step as the drawing does. */
+    private static final class Check {
+        private final BpmnDiagram diagram;
+        private final Lines lines;
+        private final List<BpmnProblem> problems = new ArrayList<>();
+        private final Map<String, What> elements = new HashMap<>();
+        private final Map<String, String> poolOf = new HashMap<>();
+        private final Set<String> identifiers = new HashSet<>();
+        private final Set<BpmnFlowEnds> flows = new HashSet<>();
+        /** The flows whose two ends are there, which are the ones the layout must draw. */
+        private final Set<BpmnFlowEnds> drawn = new HashSet<>();
+        /** The flows that reach what is not there, by the identifier they name. */
+        private final Map<String, List<BpmnFlowEnds>> missing = new LinkedHashMap<>();
+        /** The words of those flows, for the message. */
+        private final Map<BpmnFlowEnds, String> words = new HashMap<>();
+        private final Names names;
+
+        Check(BpmnDiagram diagram, Lines lines) {
+            this.diagram = diagram;
+            this.lines = lines;
+            this.names = new Names(diagram.process());
+        }
+
+        List<BpmnProblem> run() {
+            BpmnProcess process = diagram.process();
+            for (BpmnPool pool : process.pools()) {
+                elements(pool);
+            }
+            for (BpmnPool pool : process.pools()) {
+                for (BpmnMessageFlow flow : pool.sends()) {
+                    message(pool.id(), flow);
+                }
+                for (BpmnStep step : pool.allSteps()) {
+                    int defaults = 0;
+                    for (BpmnSequenceFlow flow : step.then()) {
+                        if (flow.otherwise()) {
+                            defaults++;
+                        }
+                        sequence(pool, step, flow, defaults);
+                    }
+                    for (BpmnMessageFlow flow : step.sends()) {
+                        message(step.id(), flow);
+                    }
+                }
+            }
+            missing.forEach(this::missingStep);
+            layout(process, diagram.layout());
+            problems.sort((a, b) -> Integer.compare(a.line(), b.line()));
+            return List.copyOf(problems);
+        }
+
+        private void problem(int line, String message) {
+            problems.add(new BpmnProblem(line, message));
+        }
+
+        private void problem(int line, String message, BpmnFault fault) {
+            problems.add(new BpmnProblem(line, message, fault));
+        }
+
+        // -------------------------------------------------- pools, lanes and steps
+
+        private void elements(BpmnPool pool) {
+            boolean another = pool.main() && diagram.process().pools().stream().filter(BpmnPool::main).findFirst()
+                    .filter(first -> first != pool).isPresent();
+            claim(pool.id(), What.POOL);
             poolOf.put(pool.id(), pool.id());
-            if (pool.main() && ++mainPools > 1) {
-                problems.add(new BpmnProblem(lines.element(pool.id()), "a diagram has one main pool; "
-                        + pool.id() + " is another"));
+            if (another) {
+                problem(lines.element(pool.id()), "A process has one main pool, and " + names.of(pool.id()) + " is another.");
             }
             if (pool.link() != null) {
-                link(pool.id(), pool.link(), lines, problems);
+                link(pool.id(), pool.link());
                 if (!pool.closed()) {
-                    problems.add(new BpmnProblem(lines.element(pool.id()), "pool " + pool.id()
-                            + " is a link to another process, so it holds no lanes and no steps"));
+                    problem(lines.element(pool.id()), capital(names.of(pool.id()))
+                            + " stands for another process, so nothing can be drawn inside it.");
                 }
                 if (pool.main()) {
-                    problems.add(new BpmnProblem(lines.element(pool.id()), "the main pool " + pool.id()
-                            + " is this diagram's own process, so it is not a link"));
+                    problem(lines.element(pool.id()), capital(names.of(pool.id()))
+                            + " is the main pool of this process, so it cannot stand for another process.");
                 }
             }
             for (BpmnLane lane : pool.lanes()) {
-                claim(lane.id(), What.LANE, lines, elements, identifiers, problems);
+                claim(lane.id(), What.LANE);
                 poolOf.put(lane.id(), pool.id());
             }
             for (BpmnStep step : pool.allSteps()) {
-                claim(step.id(), What.STEP, lines, elements, identifiers, problems);
+                claim(step.id(), What.STEP);
                 poolOf.put(step.id(), pool.id());
+                if (step.request() != null && !step.kind().doneByPerson()) {
+                    problem(lines.request(step.id()), "Only a user task can have a request, and " + names.of(step.id())
+                            + " is " + a(step.kind()) + ".");
+                }
                 if (step.link() != null) {
-                    link(step.id(), step.link(), lines, problems);
+                    link(step.id(), step.link());
                     if (step.kind() != BpmnStepKind.SUBPROCESS) {
-                        problems.add(new BpmnProblem(lines.element(step.id()), "only a pool or a sub-process is a "
-                                + "link to another process; " + step.id() + " is a " + step.kind().words()));
+                        problem(lines.element(step.id()), "Only a pool or a sub-process can stand for another process, and "
+                                + names.of(step.id()) + " is " + a(step.kind()) + ".");
                     }
                 }
             }
         }
 
-        Set<BpmnFlowEnds> flows = new HashSet<>();
-        // the flows whose two ends are there, which are the ones the layout must draw
-        Set<BpmnFlowEnds> drawn = new HashSet<>();
-        for (BpmnPool pool : process.pools()) {
-            for (BpmnMessageFlow flow : pool.sends()) {
-                message(pool.id(), flow, lines, elements, poolOf, identifiers, flows, drawn, problems);
+        private void claim(String id, What what) {
+            if (!identifiers.add(id)) {
+                problem(lines.element(id), "The identifier " + id + " is used twice.");
             }
-            for (BpmnStep step : pool.allSteps()) {
-                int defaults = 0;
-                for (BpmnSequenceFlow flow : step.then()) {
-                    BpmnFlowEnds ends = BpmnFlowEnds.of(step.id(), flow);
-                    int line = lines.flow(ends);
-                    What target = elements.get(flow.target());
-                    if (target == null) {
-                        problems.add(new BpmnProblem(line, "then " + flow.target() + ": the process has no step "
-                                + flow.target()));
-                    } else if (target != What.STEP) {
-                        problems.add(new BpmnProblem(line, "then " + flow.target() + ": a sequence flow reaches a "
-                                + "step, and " + flow.target() + " is a " + target.name().toLowerCase()));
-                    } else if (!pool.id().equals(poolOf.get(flow.target()))) {
-                        problems.add(new BpmnProblem(line, "then " + flow.target() + ": a sequence flow stays in "
-                                + "its pool, and " + flow.target() + " is in pool " + poolOf.get(flow.target())
-                                + "; a message between pools is written sends to"));
+            elements.putIfAbsent(id, what);
+        }
+
+        private void link(String id, BpmnConcept link) {
+            if (link.identifier() == null) {
+                problem(lines.element(id), capital(names.of(id)) + " stands for another process. Name the block that shows "
+                        + "that process with @id=.");
+            }
+        }
+
+        // -------------------------------------------------- flows
+
+        private void sequence(BpmnPool pool, BpmnStep step, BpmnSequenceFlow flow, int defaults) {
+            BpmnFlowEnds ends = BpmnFlowEnds.of(step.id(), flow);
+            int line = lines.flow(ends);
+            What target = elements.get(flow.target());
+            String arrow = "The arrow from " + names.of(step.id()) + " to " + names.of(flow.target());
+            if (target == null) {
+                missing(ends, flow.condition());
+            } else if (target != What.STEP) {
+                problem(line, arrow + " does not go to a step. What happens next is always a step.");
+            } else if (!pool.id().equals(poolOf.get(flow.target()))) {
+                problem(line, arrow + " goes into another pool. Between pools a message is sent, written sends to.");
+            }
+            if (flow.otherwise() && flow.test() != null) {
+                problem(line, arrow + " is marked otherwise and also has a condition. It can have one of them.");
+            }
+            switch (flow.test()) {
+                case null -> { }
+                case BpmnCondition.Chosen chosen -> {
+                    if (!step.kind().doneByPerson()) {
+                        problem(line, arrow + " is taken when a person chooses it. A person chooses only at a user task, and "
+                                + names.of(step.id()) + " is " + a(step.kind()) + ".");
                     }
-                    if (flow.otherwise() && !flow.condition().isEmpty()) {
-                        problems.add(new BpmnProblem(line, "then " + flow.target()
-                                + ": a flow has a condition or is the default flow, not both"));
-                    }
-                    if (flow.otherwise() && ++defaults > 1) {
-                        problems.add(new BpmnProblem(line, "step " + step.id() + " has one default flow; then "
-                                + flow.target() + " otherwise is another"));
-                    }
-                    if (target == What.STEP) {
-                        drawn.add(ends);
-                    }
-                    flow(ends, flow.idFrom(step.id()), line, identifiers, flows, problems);
                 }
-                for (BpmnMessageFlow flow : step.sends()) {
-                    message(step.id(), flow, lines, elements, poolOf, identifiers, flows, drawn, problems);
+                case BpmnCondition.DoneFewerTimes counted -> {
+                    if (elements.get(counted.step()) != What.STEP) {
+                        problem(line, arrow + " counts how often a step was done that is not there: " + counted.step() + ".");
+                    }
+                }
+            }
+            if (flow.otherwise() && defaults > 1) {
+                problem(line, capital(names.of(step.id())) + " has more than one arrow marked otherwise.");
+            }
+            if (target == What.STEP) {
+                drawn.add(ends);
+            }
+            flow(ends, flow.idFrom(step.id()), line);
+        }
+
+        private void message(String source, BpmnMessageFlow flow) {
+            BpmnFlowEnds ends = BpmnFlowEnds.of(source, flow);
+            int line = lines.flow(ends);
+            What target = elements.get(flow.target());
+            String message = "The message from " + names.of(source) + " to " + names.of(flow.target());
+            if (target == null) {
+                missing(ends, flow.name());
+            } else if (target == What.LANE) {
+                problem(line, message + " goes to a lane. A message goes to a step or to a pool.");
+            } else if (poolOf.get(source).equals(poolOf.get(flow.target()))) {
+                problem(line, message + " stays in one pool. A message goes to another pool. What happens next in the same "
+                        + "pool is written then.");
+            }
+            if (target == What.POOL || target == What.STEP) {
+                drawn.add(ends);
+            }
+            flow(ends, flow.idFrom(source), line);
+        }
+
+        private void missing(BpmnFlowEnds ends, String said) {
+            missing.computeIfAbsent(ends.target(), id -> new ArrayList<>()).add(ends);
+            words.put(ends, said);
+        }
+
+        /** One message for a step that is not there, however many flows reach it. */
+        private void missingStep(String id, List<BpmnFlowEnds> reach) {
+            BpmnFault.MissingStep fault = new BpmnFault.MissingStep(id, reach);
+            BpmnFlowEnds first = reach.getFirst();
+            boolean arrows = fault.isStep();
+            String what = arrows ? "a step" : "a step or a pool";
+            String message;
+            if (reach.size() == 1) {
+                String said = Names.oneLine(words.get(first));
+                message = (arrows ? "The arrow" : "The message") + (said.isEmpty() ? "" : " \u201c" + said + "\u201d")
+                        + " from " + names.of(first.source()) + " goes to " + what + " that is not there: " + id + ".";
+            } else {
+                List<String> from = reach.stream().map(ends -> names.of(ends.source())).distinct().toList();
+                message = reach.size() + (arrows ? " arrows go to " : " arrows or messages go to ") + what
+                        + " that is not there: " + id + ". They come from " + and(from) + ".";
+            }
+            problem(lines.flow(first), message, fault);
+        }
+
+        private void flow(BpmnFlowEnds ends, String id, int line) {
+            String said = (ends.kind() == BpmnFlowKind.SEQUENCE ? "The arrow from " : "The message from ")
+                    + names.of(ends.source()) + " to " + names.of(ends.target());
+            if (!flows.add(ends)) {
+                problem(line, said + " is written twice. If there are to be two, give one of them an identifier with @id=.");
+            } else if (!identifiers.add(id)) {
+                problem(line, said + " has the identifier " + id + ", which is used twice. Give it another with @id=.");
+            }
+        }
+
+        // -------------------------------------------------- the layout
+
+        private void layout(BpmnProcess process, BpmnLayout layout) {
+            for (BpmnPool pool : process.pools()) {
+                placed(pool.id(), layout);
+                pool.lanes().forEach(lane -> placed(lane.id(), layout));
+                pool.allSteps().forEach(step -> placed(step.id(), layout));
+            }
+            for (BpmnFlowEnds ends : flows) {
+                BpmnPath path = layout.flows().get(ends);
+                if (path == null && !drawn.contains(ends)) {
+                    continue;
+                }
+                String said = (ends.kind() == BpmnFlowKind.SEQUENCE ? "The arrow from " : "The message from ")
+                        + names.of(ends.source()) + " to " + names.of(ends.target());
+                if (path == null) {
+                    problem(lines.flow(ends), said + " is not in the drawing. It needs a line under layout that begins with "
+                            + ends.words() + ".", new BpmnFault.NotDrawn(ends));
+                } else if (path.points().size() < 2) {
+                    problem(lines.path(ends), said + " needs two points or more: where it begins and where it ends.");
+                }
+            }
+            // what stands in the layout for a step that a flow names is part of that one mistake, and not another
+            for (String id : layout.shapes().keySet()) {
+                if (!elements.containsKey(id) && !missing.containsKey(id)) {
+                    problem(lines.shape(id), "The drawing has a place for a step that is not there: " + id + ".",
+                            new BpmnFault.LeftoverPlace(id));
+                }
+            }
+            for (BpmnFlowEnds ends : layout.flows().keySet()) {
+                if (!flows.contains(ends) && !missing.containsKey(ends.source()) && !missing.containsKey(ends.target())) {
+                    problem(lines.path(ends), "The drawing has a line for "
+                            + (ends.kind() == BpmnFlowKind.SEQUENCE ? "an arrow" : "a message") + " that is not there: from "
+                            + names.of(ends.source()) + " to " + names.of(ends.target()) + ".", new BpmnFault.LeftoverPath(ends));
                 }
             }
         }
 
-        BpmnLayout layout = diagram.layout();
-        for (BpmnPool pool : process.pools()) {
-            placed(pool.id(), "pool", lines, layout, problems);
-            for (BpmnLane lane : pool.lanes()) {
-                placed(lane.id(), "lane", lines, layout, problems);
+        private void placed(String id, BpmnLayout layout) {
+            if (!layout.shapes().containsKey(id)) {
+                problem(lines.element(id), capital(names.of(id)) + " has no place in the drawing. It needs a line under layout "
+                        + "that begins with " + id + " at.", new BpmnFault.NotPlaced(id));
             }
-            for (BpmnStep step : pool.allSteps()) {
-                placed(step.id(), "step", lines, layout, problems);
-            }
-        }
-        for (BpmnFlowEnds ends : flows) {
-            BpmnPath path = layout.flows().get(ends);
-            if (path == null && !drawn.contains(ends)) {
-                continue;
-            }
-            if (path == null) {
-                problems.add(new BpmnProblem(lines.flow(ends), "the layout has no line for the flow " + ends.words()));
-            } else if (path.points().size() < 2) {
-                problems.add(new BpmnProblem(lines.path(ends), "the flow " + ends.words()
-                        + " has two points or more, its start and its end"));
-            }
-        }
-        for (String id : layout.shapes().keySet()) {
-            if (!elements.containsKey(id)) {
-                problems.add(new BpmnProblem(lines.shape(id), "the layout places " + id
-                        + ", and the process has no pool, lane or step " + id));
-            }
-        }
-        for (BpmnFlowEnds ends : layout.flows().keySet()) {
-            if (!flows.contains(ends)) {
-                problems.add(new BpmnProblem(lines.path(ends), "the layout draws the flow " + ends.words()
-                        + ", and the process has no such flow"));
-            }
-        }
-        problems.sort((a, b) -> Integer.compare(a.line(), b.line()));
-        return List.copyOf(problems);
-    }
-
-    private static void claim(String id, What what, Lines lines, Map<String, What> elements,
-                              Set<String> identifiers, List<BpmnProblem> problems) {
-        if (!identifiers.add(id)) {
-            problems.add(new BpmnProblem(lines.element(id), "the identifier " + id + " is used twice"));
-        }
-        elements.putIfAbsent(id, what);
-    }
-
-    private static void link(String id, BpmnConcept link, Lines lines, List<BpmnProblem> problems) {
-        if (link.identifier() == null) {
-            problems.add(new BpmnProblem(lines.element(id), "the link of " + id
-                    + " names the block that shows the other process, with @id="));
         }
     }
 
-    private static void message(String source, BpmnMessageFlow flow, Lines lines, Map<String, What> elements,
-                                Map<String, String> poolOf, Set<String> identifiers, Set<BpmnFlowEnds> flows,
-                                Set<BpmnFlowEnds> drawn, List<BpmnProblem> problems) {
-        BpmnFlowEnds ends = BpmnFlowEnds.of(source, flow);
-        int line = lines.flow(ends);
-        What target = elements.get(flow.target());
-        if (target == null) {
-            problems.add(new BpmnProblem(line, "sends to " + flow.target() + ": the process has no step and no pool "
-                    + flow.target()));
-        } else if (target == What.LANE) {
-            problems.add(new BpmnProblem(line, "sends to " + flow.target()
-                    + ": a message reaches a step or a pool, and " + flow.target() + " is a lane"));
-        } else if (poolOf.get(source).equals(poolOf.get(flow.target()))) {
-            problems.add(new BpmnProblem(line, "sends to " + flow.target() + ": a message goes from one pool to "
-                    + "another, and both ends are in pool " + poolOf.get(source)
-                    + "; what happens next in a pool is written then"));
+    /** What the things of a process are called in a message: by the words drawn on them, where they have any. */
+    static final class Names {
+        private final Map<String, String> called = new HashMap<>();
+
+        Names(BpmnProcess process) {
+            Map<String, Integer> uses = new HashMap<>();
+            for (BpmnPool pool : process.pools()) {
+                uses.merge(oneLine(pool.name()), 1, Integer::sum);
+                pool.lanes().forEach(lane -> uses.merge(oneLine(lane.name()), 1, Integer::sum));
+                pool.allSteps().forEach(step -> uses.merge(oneLine(step.name()), 1, Integer::sum));
+            }
+            for (BpmnPool pool : process.pools()) {
+                put(pool.id(), pool.name(), "the pool ", "the pool ", uses);
+                pool.lanes().forEach(lane -> put(lane.id(), lane.name(), "the lane ", "the lane ", uses));
+                pool.allSteps().forEach(step -> put(step.id(), step.name(), "", "the " + words(step.kind()) + " ", uses));
+            }
         }
-        if (target == What.POOL || target == What.STEP) {
-            drawn.add(ends);
+
+        private void put(String id, String name, String before, String kind, Map<String, Integer> uses) {
+            String said = oneLine(name);
+            called.putIfAbsent(id, said.isEmpty() ? kind + id
+                    : before + "\u201c" + said + "\u201d" + (uses.get(said) > 1 ? " (" + id + ")" : ""));
         }
-        flow(ends, flow.idFrom(source), line, identifiers, flows, problems);
+
+        /** What a thing is called; its identifier when the process does not have it. */
+        String of(String id) {
+            return called.getOrDefault(id, id);
+        }
+
+        static String oneLine(String words) {
+            return words == null ? "" : words.strip().replaceAll("\\s+", " ");
+        }
     }
 
-    private static void flow(BpmnFlowEnds ends, String id, int line, Set<String> identifiers,
-                             Set<BpmnFlowEnds> flows, List<BpmnProblem> problems) {
-        if (!flows.add(ends)) {
-            problems.add(new BpmnProblem(line, "the flow " + ends.words() + " is written twice; a second flow "
-                    + "between the same two ends has an identifier of its own, given with @id="));
-        } else if (!identifiers.add(id)) {
-            problems.add(new BpmnProblem(line, "the identifier " + id + " of the flow " + ends.words()
-                    + " is used twice; give the flow another with @id="));
-        }
+    private static String capital(String words) {
+        return Character.toUpperCase(words.charAt(0)) + words.substring(1);
     }
 
-    private static void placed(String id, String what, Lines lines, BpmnLayout layout, List<BpmnProblem> problems) {
-        if (!layout.shapes().containsKey(id)) {
-            problems.add(new BpmnProblem(lines.element(id), "the layout has no line for the " + what + " " + id));
-        }
+    private static String and(List<String> names) {
+        return names.size() == 1 ? names.getFirst()
+                : String.join(", ", names.subList(0, names.size() - 1)) + " and " + names.getLast();
+    }
+
+    private static String words(BpmnStepKind kind) {
+        return kind.words() + (kind.family() == BpmnStepFamily.GATEWAY ? " gateway" : "");
+    }
+
+    /** A kind of step as a sentence names one: a user task, an exclusive gateway. */
+    private static String a(BpmnStepKind kind) {
+        String words = words(kind);
+        return ("aeiou".indexOf(words.charAt(0)) >= 0 ? "an " : "a ") + words;
     }
 }

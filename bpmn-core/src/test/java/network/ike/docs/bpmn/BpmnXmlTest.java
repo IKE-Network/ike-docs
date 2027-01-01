@@ -238,9 +238,9 @@ class BpmnXmlTest {
                 "the shape of b has no bounds that can be used, and is not kept",
                 "the edge of s-a-b has a point that cannot be used, and is not kept"), messages(read));
         assertEquals(1, read.diagram().layout().shapes().size());
-        assertEquals(List.of("the layout has no line for the step a", "the layout has no line for the step b",
-                        "the layout has no line for the flow a then b"),
-                read.diagram().problems().stream().map(BpmnProblem::toString).toList());
+        assertEquals(List.of(new BpmnFault.NotPlaced("a"), new BpmnFault.NotPlaced("b"),
+                        new BpmnFault.NotDrawn(new BpmnFlowEnds(BpmnFlowKind.SEQUENCE, "a", "b", null))),
+                read.diagram().problems().stream().map(BpmnProblem::fault).toList());
     }
 
     @Test
@@ -282,5 +282,38 @@ class BpmnXmlTest {
                 + (drawing.isEmpty() ? "" : "<bpmndi:BPMNDiagram id=\"w-diagram\"><bpmndi:BPMNPlane id=\"w-plane\" "
                 + "bpmnElement=\"w-collaboration\">" + drawing + "</bpmndi:BPMNPlane></bpmndi:BPMNDiagram>")
                 + "</definitions>";
+    }
+
+    @Test
+    void whatAKernelReadsIsAnExpressionInALanguageOfItsOwn() {
+        BpmnDiagram diagram = Fixtures.sound(Fixtures.REVIEW);
+        String xml = BpmnXml.write(diagram);
+
+        assertTrue(xml.contains("<sequenceFlow id=\"s-check-accepted\" name=\"Accept\" sourceRef=\"check\" "
+                + "targetRef=\"accepted\"><conditionExpression xsi:type=\"tFormalExpression\" "
+                + "language=\"https://ike.network/bpmn/condition\">chosen</conditionExpression></sequenceFlow>"), xml);
+        assertTrue(xml.contains("<sequenceFlow id=\"s-check-again\" name=\"Send back\" sourceRef=\"check\" "
+                + "targetRef=\"again\"/>"), xml);
+
+        BpmnXml.Read read = BpmnXml.read(xml, KEY);
+        assertEquals(List.of(), read.problems());
+        for (String step : List.of("draft", "check", "again")) {
+            assertEquals(diagram.step(step).then(), read.diagram().step(step).then());
+        }
+    }
+
+    @Test
+    void aConditionThatIsNoneOfOursAndOneOfADefaultFlowAreSaid() {
+        String xml = BpmnXml.write(Fixtures.sound(Fixtures.REVIEW));
+        BpmnXml.Read read = BpmnXml.read(xml.replace(">chosen<", ">maybe<")
+                .replace("default=\"s-again-stopped\"", "default=\"s-again-draft\""), KEY);
+
+        assertEquals(List.of("the condition of the sequence flow s-check-accepted is not kept: \"maybe\" is not a "
+                        + "condition that a program can check. After if stands chosen, or step done fewer than number times.",
+                "the condition \"draft done fewer than 3 times\" of the default flow s-again-draft is not kept"),
+                messages(read));
+        assertEquals(new BpmnSequenceFlow(null, "accepted", "Accept", false), read.diagram().step("check").then().get(0));
+        assertEquals(new BpmnSequenceFlow(null, "draft", "fewer than three drafts", true),
+                read.diagram().step("again").then().get(0));
     }
 }

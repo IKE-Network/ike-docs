@@ -269,7 +269,7 @@ class BpmnTextTest {
 
     @Test
     void aProblemNamesItsLine() {
-        assertEquals(List.of("line 4: then nowhere: the process has no step nowhere"),
+        assertEquals(List.of("line 4: The arrow from \u201cGo\u201d goes to a step that is not there: nowhere."),
                 problems(SMALL.replace("      then work\n", "      then nowhere\n")
                         .replace("  go then work: 76,60 120,60\n", "")));
     }
@@ -277,25 +277,25 @@ class BpmnTextTest {
     @Test
     void saysWhatIsWrongWithTheProcess() {
         assertProblem(SMALL.replace("task work:", "chore work:"), "line 5: \"chore\" is not a kind of step");
-        assertProblem(SMALL.replace("end stop:", "end go:"), "the identifier go is used twice");
+        assertProblem(SMALL.replace("end stop:", "end go:"), "The identifier go is used twice.");
         assertProblem(SMALL.replace("task work:", "task 9work:"), "line 5: \"9work\" is not an identifier");
         assertProblem(SMALL.replace("then stop", "then b"),
-                "line 6: then b: a sequence flow reaches a step, and b is a pool");
+                "line 6: The arrow from \u201cWork\u201d to the pool \u201cB\u201d does not go to a step.");
         assertProblem(SMALL.replace("sends to b", "sends to stop"),
-                "line 7: sends to stop: a message goes from one pool to another");
-        assertProblem(SMALL.replace("  pool b: B", "  main pool b: B"), "line 9: a diagram has one main pool");
+                "line 7: The message from \u201cWork\u201d to the end stop stays in one pool.");
+        assertProblem(SMALL.replace("  pool b: B", "  main pool b: B"), "line 9: A process has one main pool, and the pool \u201cB\u201d is another.");
         assertProblem(SMALL.replace("      then stop\n", "      then stop\n      then stop\n"),
-                "line 7: the flow work then stop is written twice");
+                "line 7: The arrow from \u201cWork\u201d to the end stop is written twice.");
         assertProblem(SMALL.replace("      then stop\n", "      then stop when \"x\" otherwise\n"),
-                "a flow has a condition or is the default flow, not both");
-        assertProblem(SMALL.replace("    end stop:", "\t    end stop:"), "line 8: the line is indented with a tab");
+                "The arrow to stop has both when and otherwise.");
+        assertProblem(SMALL.replace("    end stop:", "\t    end stop:"), "line 8: This line is indented with a tab.");
         assertProblem(SMALL.replace("  pool b: B", "  pool b: B\n    process = k:Other[]"),
-                "line 9: the link of b names the block that shows the other process, with @id=");
+                "line 9: The pool \u201cB\u201d stands for another process. Name the block that shows that process with @id=");
         assertProblem(SMALL.replace("task work: Work", "task work: Work\n      process = k:Other[] @id=other"),
-                "only a pool or a sub-process is a link to another process; work is a task");
+                "Only a pool or a sub-process can stand for another process, and \u201cWork\u201d is a task.");
         assertProblem(SMALL.replace("  pool b: B", "  pool b: B\n    then stop"),
-                "line 10: a sequence flow leaves a step, not a pool");
-        assertProblem(SMALL.replace("  pool b: B", "  swimming pool b: B"), "line 9: a process holds pools");
+                "line 10: A line that begins with then stands under a step");
+        assertProblem(SMALL.replace("  pool b: B", "  swimming pool b: B"), "line 9: Directly under the process stand its pools");
     }
 
     @Test
@@ -333,8 +333,8 @@ class BpmnTextTest {
 
     @Test
     void aLineBreakWithNothingAfterItIsSaid() {
-        assertProblem(SMALL.replace("  pool b: B\n", "  pool b: B +\n\n"), "line 9: the line ends with a space and a plus sign");
-        assertProblem(SMALL + "  b at 0,160 size 400x60 +", "line 19: the line ends with a space and a plus sign");
+        assertProblem(SMALL.replace("  pool b: B\n", "  pool b: B +\n\n"), "line 9: This line ends with a plus sign");
+        assertProblem(SMALL + "  b at 0,160 size 400x60 +", "line 19: This line ends with a plus sign");
     }
 
     @Test
@@ -355,54 +355,54 @@ class BpmnTextTest {
         assertEquals(alone, BpmnText.write(Fixtures.sound(alone)));
         assertEquals(Fixtures.sound(alone), Fixtures.sound(alone.replace("  work then stop:", "  work then stop @id=only:")));
 
-        assertProblem(text.replace("then stop @id=late when", "then stop when"), "the flow work then stop is written twice");
+        assertProblem(text.replace("then stop @id=late when", "then stop when"), "The arrow from \u201cWork\u201d to the end stop is written twice.");
         assertProblem(text.replace("  work then stop @id=late: 230,70 300,70\n", ""),
-                "the layout has no line for the flow work then stop @id=late");
+                "It needs a line under layout that begins with work then stop @id=late.");
         assertProblem(text.replace("then stop when \"done\"", "then stop @id=early when \"done\"")
                 .replace("  work then stop: 230,60", "  work then stop: 230,60"),
-                "line 18: more than one flow is written work then stop; the line says which with @id=");
+                "line 18: The process has more than one line work then stop. Say which one this is with @id=");
     }
 
     @Test
     void aSequenceFlowDoesNotLeaveItsPool() {
         String text = SMALL.replace("  pool b: B\n", "  pool b: B\n    task far: Far\n")
                 .replace("      then stop\n", "      then far\n");
-        assertProblem(text, "line 6: then far: a sequence flow stays in its pool, and far is in pool b");
+        assertProblem(text, "line 6: The arrow from \u201cWork\u201d to \u201cFar\u201d goes into another pool.");
     }
 
     @Test
     void saysWhatIsWrongWithTheLayout() {
-        assertProblem(SMALL.replace("  work at 120,18\n", ""), "line 5: the layout has no line for the step work");
+        assertProblem(SMALL.replace("  work at 120,18\n", ""), "line 5: \u201cWork\u201d has no place in the drawing.");
         assertProblem(SMALL.replace("  work then stop: 230,60 300,60\n", ""),
-                "line 6: the layout has no line for the flow work then stop");
+                "line 6: The arrow from \u201cWork\u201d to the end stop is not in the drawing.");
         assertProblem(SMALL.replace("  b at 0,160 size 400x60\n", "  b at 0,160\n"),
-                "line 12: a pool and a lane always have a size");
-        assertProblem(SMALL + "  ghost at 1,1\n", "line 19: the layout places ghost");
-        assertProblem(SMALL + "  go then stop: 1,1 2,2\n", "line 19: the layout draws the flow go then stop");
-        assertProblem(SMALL + "  go at 1,1\n", "line 19: the layout places go twice");
-        assertProblem(SMALL.replace("76,60 120,60", "76,60 120;60"), "line 16: the points of a flow");
-        assertProblem(SMALL.replace("76,60 120,60", "76,60"), "line 16: the flow go then work has two points or more");
-        assertProblem(SMALL.replace("  go at 40,42\n", "  go is at 40,42\n"), "line 13: a line of the layout is");
-        assertProblem(SMALL + "layout:\n", "line 19: the text has one layout part");
-        assertProblem(SMALL.replace("size 400x60", "size -400x60"), "line 12: a line of the layout is");
+                "line 12: A pool and a lane need a size.");
+        assertProblem(SMALL + "  ghost at 1,1\n", "line 19: The drawing has a place for a step that is not there: ghost.");
+        assertProblem(SMALL + "  go then stop: 1,1 2,2\n", "line 19: The drawing has a line for an arrow that is not there: from \u201cGo\u201d to the end stop.");
+        assertProblem(SMALL + "  go at 1,1\n", "line 19: There are two places for go under layout.");
+        assertProblem(SMALL.replace("76,60 120,60", "76,60 120;60"), "line 16: The points of an arrow");
+        assertProblem(SMALL.replace("76,60 120,60", "76,60"), "line 16: The arrow from \u201cGo\u201d to \u201cWork\u201d needs two points or more");
+        assertProblem(SMALL.replace("  go at 40,42\n", "  go is at 40,42\n"), "line 13: A line under layout is written");
+        assertProblem(SMALL + "layout:\n", "line 19: The text already has a layout part");
+        assertProblem(SMALL.replace("size 400x60", "size -400x60"), "line 12: A line under layout is written");
     }
 
     @Test
     void aTextWithNoLayoutPartSaysSoOnce() {
         String text = SMALL.substring(0, SMALL.indexOf("layout:"));
-        assertEquals(List.of("the text has no layout part, which begins with the line layout:"), problems(text));
+        assertEquals(List.of("The text does not say where anything is drawn. That part begins with the line layout:"), problems(text));
         assertNotNull(BpmnText.read(text).diagram());
     }
 
     @Test
     void aTextWithNoProcessHasNoDiagram() {
         assertNull(BpmnText.read("").diagram());
-        assertEquals(List.of("the text has no process line"), problems(""));
+        assertEquals(List.of("The text has no line that begins with process:."), problems(""));
         assertNull(BpmnText.read("pool a: A\n").diagram());
-        assertProblem("pool a: A\n", "line 1: a diagram begins with the line process:");
-        assertProblem("process: k:Small[Small]\n", "line 1: the process has an identifier");
-        assertProblem("process: Small\n", "line 1: the process is written as a concept");
-        assertProblem("process: k:Sm]all[Small] @id=small\n", "line 1: the process is written as a concept");
+        assertProblem("pool a: A\n", "line 1: The text begins with the line process:");
+        assertProblem("process: k:Small[Small]\n", "line 1: The process needs an identifier");
+        assertProblem("process: Small\n", "line 1: After process: stands a concept");
+        assertProblem("process: k:Sm]all[Small] @id=small\n", "line 1: After process: stands a concept");
     }
 
     @Test
@@ -413,7 +413,86 @@ class BpmnTextTest {
         BpmnDiagram diagram = new BpmnDiagram(new BpmnProcess(new BpmnConcept("K", "", "k"), List.of(pool)), null);
 
         List<String> problems = diagram.problems().stream().map(BpmnProblem::toString).toList();
-        assertTrue(problems.contains("then gone: the process has no step gone"), problems.toString());
-        assertTrue(problems.contains("the layout has no line for the pool a"), problems.toString());
+        assertTrue(problems.contains("The arrow from the start go goes to a step that is not there: gone."), problems.toString());
+        assertTrue(problems.contains("The pool \u201cA\u201d has no place in the drawing. It needs a line under layout that begins with a at."), problems.toString());
+    }
+
+    // ------------------------------------------------------------ what a kernel reads
+
+    @Test
+    void readsWhatAKernelReadsApartFromTheWords() {
+        BpmnDiagram diagram = Fixtures.sound(Fixtures.REVIEW);
+
+        BpmnStep check = diagram.step("check");
+        assertEquals(new BpmnConcept("DraftReview", "Draft review", null), check.request());
+        assertEquals(new BpmnConcept("Deciding", "Deciding", null), check.concept());
+        assertEquals(List.of(new BpmnSequenceFlow(null, "accepted", "Accept", false, new BpmnCondition.Chosen()),
+                new BpmnSequenceFlow(null, "again", "Send back", true)), check.then());
+        assertEquals(List.of(new BpmnSequenceFlow(null, "draft", "fewer than three drafts", false,
+                        new BpmnCondition.DoneFewerTimes("draft", 3)),
+                new BpmnSequenceFlow(null, "stopped", "", true)), diagram.step("again").then());
+        assertEquals(Fixtures.REVIEW, BpmnText.write(diagram));
+    }
+
+    @Test
+    void aConditionNeedsNoWordsAndWordsMayLookLikeOne() {
+        BpmnStep work = Fixtures.sound(Fixtures.REVIEW
+                .replace("when \"Accept\" if chosen", "if   chosen")
+                .replace("otherwise \"Send back\"", "otherwise \"send \"it\" back if chosen\"")
+                .replace("when \"fewer than three drafts\" if", "when \"a\" if chosen\" if")).step("check");
+        assertEquals(new BpmnSequenceFlow(null, "accepted", "", false, new BpmnCondition.Chosen()), work.then().get(0));
+        assertEquals("chosen", work.then().get(0).label());
+        assertEquals(new BpmnSequenceFlow(null, "again", "send \"it\" back if chosen", true), work.then().get(1));
+    }
+
+    @Test
+    void wordsThatLookLikeWhatAKernelReadsComeBackAsWords() {
+        for (String words : List.of("a\" if chosen", "\" otherwise \"b", "if chosen", "one +\ntwo\" if chosen", "\"")) {
+            for (boolean otherwise : List.of(false, true)) {
+                for (BpmnCondition test : java.util.Arrays.asList(null, new BpmnCondition.DoneFewerTimes("work", 2))) {
+                    if (otherwise && test != null) {
+                        continue;
+                    }
+                    BpmnDiagram small = Fixtures.sound(SMALL);
+                    BpmnSequenceFlow flow = new BpmnSequenceFlow(null, "stop", words, otherwise, test);
+                    BpmnPool pool = small.process().pools().get(0);
+                    List<BpmnStep> steps = pool.steps().stream()
+                            .map(step -> step.id().equals("work") ? step.withThen(List.of(flow)) : step).toList();
+                    BpmnDiagram diagram = new BpmnDiagram(new BpmnProcess(small.process().concept(), List.of(
+                            new BpmnPool("a", "A", true, null, null, List.of(), steps, List.of()),
+                            small.process().pools().get(1))), small.layout());
+                    assertEquals(diagram, Fixtures.sound(BpmnText.write(diagram)), words);
+                }
+            }
+        }
+    }
+
+    @Test
+    void saysWhyAKernelCouldNotReadALine() {
+        String text = Fixtures.REVIEW;
+        assertProblem(text.replace("if chosen", "if the reviewer agrees"),
+                "\"the reviewer agrees\" is not a condition that a program can check");
+        assertProblem(text.replace("if chosen", "if chosen otherwise"), "\"chosen otherwise\" is not a condition");
+        assertProblem(text.replace("if draft done", "if gone done"),
+                "counts how often a step was done that is not there: gone.");
+        assertProblem(text.replace("if draft done", "if review done"), "counts how often a step was done that is not there: review.");
+        assertProblem(text.replace("than 3 times", "than 0 times"), "The number of times is one or more, and not 0.");
+        assertProblem(text.replace("otherwise \"Send back\"", "otherwise \"Send back\" if chosen"),
+                "is marked otherwise and also has a condition.");
+        assertProblem(text.replace("if draft done fewer than 3 times", "if chosen"),
+                "is an exclusive gateway.");
+        assertProblem(text.replace("user task draft", "send task draft"),
+                "Only a user task can have a request, and ");
+        assertProblem(text.replace("Review\n    start", "Review\n    request = k:Topic[Topic]\n    start"),
+                "Only a user task has a line request =, and pool review is not one.");
+        assertProblem(text.replace("      request = k:DraftWriting[Draft writing]\n",
+                "      request = k:DraftWriting[Draft writing]\n      request = k:Other[Other]\n"),
+                "There is already a line request = for step draft, and this is another.");
+    }
+
+    @Test
+    void theLineOfARequestIsTheLineThatIsWrong() {
+        List<BpmnProblem> problems = BpmnText.read(Fixtures.REVIEW.replace("user task draft", "send task draft")).problems();
+        assertEquals(6, problems.get(0).line());
     }
 }

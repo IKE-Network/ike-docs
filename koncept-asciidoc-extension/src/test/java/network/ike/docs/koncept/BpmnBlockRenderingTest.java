@@ -314,7 +314,7 @@ class BpmnBlockRenderingTest {
         html(BLOCK.replace("then done\n", "then nowhere\n") + TARGETS);
 
         assertTrue(logged(Severity.WARN).stream().anyMatch(record -> record.getMessage().equals(
-                "bpmn: line 7 of the block: then nowhere: the process has no step nowhere")),
+                "bpmn: line 7 of the block: The arrow from \u201cShelve the book\u201d goes to a step that is not there: nowhere.")),
                 () -> LOGGED.stream().map(LogRecord::getMessage).toList().toString());
     }
 
@@ -326,7 +326,7 @@ class BpmnBlockRenderingTest {
         assertFalse(html.contains("<svg"), html);
         assertEquals(1, logged(Severity.ERROR).size(), () -> LOGGED.stream().map(LogRecord::getMessage).toList().toString());
         assertTrue(logged(Severity.WARN).stream().anyMatch(record -> record.getMessage().equals(
-                "bpmn: the text has no process line")), "and what is wrong is said");
+                "bpmn: The text has no line that begins with process:.")), "and what is wrong is said");
     }
 
     @Test

@@ -60,7 +60,22 @@ import java.util.regex.Pattern;
  * a plus sign, and the name goes on in the next line. Nothing else in a name is a mark, a backslash
  * and a quotation mark included, with one exception: a name that itself ends with a space and a
  * plus sign is written with a backslash before the plus sign, so that it is not read as a break.
- * A condition runs from the first quotation mark after {@code when} to the last one of its line.
+ * The words of a flow run from the first quotation mark after {@code when} or {@code otherwise} to
+ * the last one of its line.
+ *
+ * <p>What a kernel reads is written apart from what a person reads. After {@code if} stands one of
+ * the forms of {@link BpmnCondition}, and a line {@code request =} under a user task names the
+ * topic of the request that the step asks:
+ *
+ * <pre>
+ *     user task check: Reviewer decides
+ *       request = k:DraftReview[Draft review]
+ *       then accepted when "Accept" if chosen
+ *       then again otherwise "Send back"
+ *     exclusive again: Is a round left?
+ *       then draft when "fewer than three drafts" if draft done fewer than 3 times
+ *       then stopped otherwise
+ * </pre>
  *
  * <p>A flow has no identifier in the text unless a line gives one with {@code @id=}; otherwise it
  * is the one {@link BpmnIds#ofFlow} makes from its two ends. Two flows of one kind between the same
@@ -82,9 +97,10 @@ public final class BpmnText {
     private static final Pattern DELIMITER = Pattern.compile("^-{2,}$");
     private static final Pattern PROCESS = Pattern.compile("^process\\s*:\\s*(.*)$");
     private static final Pattern CONCEPT = Pattern.compile("^k:([^\\[\\]\\s]*)\\[(.*?)](?:\\s+@id=(\\S+))?\\s*$");
-    private static final Pattern PROPERTY = Pattern.compile("^(process|concept)\\s*=\\s*(.*)$");
+    private static final Pattern PROPERTY = Pattern.compile("^(process|concept|request)\\s*=\\s*(.*)$");
     private static final Pattern THEN = Pattern.compile(
-            "^then\\s+(\\S+)(?:\\s+@id=(\\S+))?(?:\\s+when\\s+\"(.*)\")?(\\s+otherwise)?\\s*$", Pattern.DOTALL);
+            "^then\\s+(\\S+)(?:\\s+@id=(\\S+))?(?:\\s+when\\s+\"(.*)\")?"
+                    + "(?:(\\s+otherwise)(?:\\s+\"(.*)\")?)?(?:\\s+if\\s+(\\S.*?))?\\s*$", Pattern.DOTALL);
     private static final Pattern SENDS = Pattern.compile(
             "^sends\\s+to\\s+([^\\s:]+)(?:\\s+@id=([^\\s:]+))?\\s*(?::\\s?(.*))?$", Pattern.DOTALL);
     private static final Pattern ELEMENT = Pattern.compile("^([^:\\n]*?)\\s*:\\s?(.*)$", Pattern.DOTALL);
@@ -153,17 +169,25 @@ public final class BpmnText {
         return reader.read(raw);
     }
 
-    /** One line of the process part, with the lines indented under it. */
-    private record Line(int number, int indent, String text, List<Line> children) {
+    /** One line of the process part, with the last line its words go on to, and the lines indented under it. */
+    record Line(int number, int last, int indent, String text, List<Line> children) {
+
+        /** The last line of all that is indented under this one, or of this one. */
+        int end() {
+            return children.isEmpty() ? last : children.getLast().end();
+        }
     }
 
     /** One reading of one text: the lines seen, where each thing was written, and what is wrong. */
-    private static final class Reader implements BpmnChecks.Lines {
+    static final class Reader implements BpmnChecks.Lines {
         private final List<BpmnProblem> problems = new ArrayList<>();
-        private final Map<String, Integer> elementLines = new HashMap<>();
-        private final Map<BpmnFlowEnds, Integer> flowLines = new HashMap<>();
-        private final Map<String, Integer> shapeLines = new HashMap<>();
-        private final Map<BpmnFlowEnds, Integer> pathLines = new HashMap<>();
+        private final Map<String, Line> elementLines = new HashMap<>();
+        private final Map<BpmnFlowEnds, Line> flowLines = new HashMap<>();
+        private final Map<String, Integer> requestLines = new HashMap<>();
+        private final Map<String, Line> shapeLines = new LinkedHashMap<>();
+        private final Map<BpmnFlowEnds, Line> pathLines = new LinkedHashMap<>();
+        /** The line that begins the layout part; 0 when there is none. */
+        private int layoutLine;
         /** The family of each step, for the usual size of a shape; null for a pool or a lane. */
         private final Map<String, BpmnStepFamily> families = new HashMap<>();
         /** The identifiers given to the flows of each kind between each two ends; null for a flow given none. */
@@ -182,14 +206,15 @@ public final class BpmnText {
                     continue;
                 }
                 if (text.indexOf('\t') >= 0 && text.indexOf('\t') < text.length() - text.stripLeading().length()) {
-                    problem(number, "the line is indented with a tab; indent with spaces");
+                    problem(number, "This line is indented with a tab. Use spaces.");
                 }
                 int indent = text.length() - text.stripLeading().length();
                 if (stripped.equals(LAYOUT)) {
                     if (inLayout) {
-                        problem(number, "the text has one layout part; this line begins another");
+                        problem(number, "The text already has a layout part, and this line begins another.");
                     }
                     inLayout = true;
+                    layoutLine = number;
                     continue;
                 }
                 // a line that ends with a space and a plus sign goes on in the next line, as in AsciiDoc
@@ -207,14 +232,14 @@ public final class BpmnText {
                     }
                     whole.append(part, 0, part.length() - 1).append('\n');
                     if (index + 1 >= raw.size() || raw.get(index + 1).isBlank()) {
-                        problem(number, "the line ends with a space and a plus sign, which is a line break, and "
-                                + "nothing follows it; a plus sign that is no line break is written \\+");
+                        problem(number, "This line ends with a plus sign, which means that the name goes on in the next "
+                                + "line, and nothing follows. For a plus sign that belongs to the name, write \\+.");
                         break;
                     }
                     index++;
                     part = raw.get(index).strip();
                 }
-                Line line = new Line(number, indent, whole.toString(), new ArrayList<>());
+                Line line = new Line(number, index + 1, indent, whole.toString(), new ArrayList<>());
                 if (inLayout) {
                     layoutLines.add(line);
                     continue;
@@ -234,28 +259,28 @@ public final class BpmnText {
             for (Line root : roots) {
                 Matcher matcher = PROCESS.matcher(root.text());
                 if (!matcher.matches()) {
-                    problem(root.number(), "a diagram begins with the line process: k:Key[Label] @id=anchor, and "
-                            + "every other line of the process is indented under it: " + root.text());
+                    problem(root.number(), "The text begins with the line process: k:Key[Label] @id=anchor, and every "
+                            + "other line of the process is indented under it. This line is not: " + root.text());
                 } else if (process != null) {
-                    problem(root.number(), "a block defines one process; this line begins another");
+                    problem(root.number(), "A block has one process, and this line begins another.");
                 } else {
                     process = process(root, matcher.group(1));
                 }
             }
             if (process == null) {
                 if (roots.isEmpty()) {
-                    problems.add(new BpmnProblem(0, "the text has no process line"));
+                    problems.add(new BpmnProblem(0, "The text has no line that begins with process:."));
                 }
                 return new Parsed(null, problems);
             }
             if (!inLayout) {
-                problems.add(new BpmnProblem(0, "the text has no layout part, which begins with the line " + LAYOUT));
+                problems.add(new BpmnProblem(0, "The text does not say where anything is drawn. That part begins with the line " + LAYOUT));
             }
             BpmnLayout layout = layout(layoutLines);
             BpmnDiagram diagram = new BpmnDiagram(process, layout);
             for (BpmnProblem problem : BpmnChecks.check(diagram, this)) {
                 // with no layout part at all, one problem says so; it is not said again for every element
-                if (inLayout || !problem.message().startsWith("the layout has no line")) {
+                if (inLayout || !(problem.fault() instanceof BpmnFault.NotPlaced || problem.fault() instanceof BpmnFault.NotDrawn)) {
                     problems.add(problem);
                 }
             }
@@ -270,13 +295,13 @@ public final class BpmnText {
         // -------------------------------------------------- the process part
 
         private BpmnProcess process(Line root, String rest) {
-            BpmnConcept concept = concept(root.number(), rest, "the process");
+            BpmnConcept concept = concept(root.number(), rest, "process:");
             if (concept == null) {
                 return null;
             }
             if (concept.identifier() == null) {
-                problem(root.number(), "the process has an identifier, which is the block's anchor: "
-                        + "process: " + concept.token() + " @id=anchor");
+                problem(root.number(), "The process needs an identifier, by which other documents link to it. "
+                        + "Write process: " + concept.token() + " @id=anchor");
                 return null;
             }
             List<BpmnPool> pools = new ArrayList<>();
@@ -286,8 +311,8 @@ public final class BpmnText {
                         ? element.group(1).strip().split("\\s+") : new String[0];
                 boolean main = head.length == 3 && head[0].equals("main") && head[1].equals("pool");
                 if (!main && !(head.length == 2 && head[0].equals("pool"))) {
-                    problem(child.number(), "a process holds pools, written pool id: name or main pool id: name: "
-                            + child.text());
+                    problem(child.number(), "Directly under the process stand its pools, written pool id: name or main "
+                            + "pool id: name. This line is not a pool: " + child.text());
                     continue;
                 }
                 String id = head[head.length - 1];
@@ -305,7 +330,7 @@ public final class BpmnText {
         }
 
         private BpmnPool pool(Line line, String id, String name, boolean main) {
-            elementLines.put(id, line.number());
+            elementLines.put(id, line);
             BpmnConcept[] properties = new BpmnConcept[2];
             List<BpmnLane> lanes = new ArrayList<>();
             List<BpmnStep> steps = new ArrayList<>();
@@ -316,7 +341,7 @@ public final class BpmnText {
                     continue;
                 }
                 if (text.equals("then") || text.startsWith("then ")) {
-                    problem(child.number(), "a sequence flow leaves a step, not a pool: " + text);
+                    problem(child.number(), "A line that begins with then stands under a step, and this one stands under a pool: " + text);
                     continue;
                 }
                 if (text.startsWith("sends ")) {
@@ -328,7 +353,7 @@ public final class BpmnText {
                 }
                 Matcher element = ELEMENT.matcher(text);
                 if (!element.matches()) {
-                    problem(child.number(), "not a line of a pool: " + text);
+                    problem(child.number(), "This line under a pool is not a lane, a step or a message: " + text);
                     continue;
                 }
                 String[] head = element.group(1).strip().split("\\s+");
@@ -347,12 +372,12 @@ public final class BpmnText {
         }
 
         private BpmnLane lane(Line line, String id, String name) {
-            elementLines.put(id, line.number());
+            elementLines.put(id, line);
             List<BpmnStep> steps = new ArrayList<>();
             for (Line child : line.children()) {
                 Matcher element = ELEMENT.matcher(child.text());
                 if (isFlowOrProperty(child.text()) || !element.matches()) {
-                    problem(child.number(), "a lane holds steps: " + child.text());
+                    problem(child.number(), "Under a lane stand only steps, and this line is not a step: " + child.text());
                     continue;
                 }
                 BpmnStep step = step(child, element.group(1).strip().split("\\s+"), element.group(2));
@@ -365,41 +390,51 @@ public final class BpmnText {
 
         private BpmnStep step(Line line, String[] head, String rest) {
             if (head.length < 2) {
-                problem(line.number(), "a step is written kind id: name, such as task inputs: Receive results: "
-                        + line.text());
+                problem(line.number(), "A step is written kind id: name, such as task inputs: Receive results. "
+                        + "This line is not: " + line.text());
                 return null;
             }
             String id = head[head.length - 1];
             String words = String.join(" ", List.of(head).subList(0, head.length - 1));
             BpmnStepKind kind = BpmnStepKind.ofWords(words).orElse(null);
             if (kind == null) {
-                problem(line.number(), "\"" + words + "\" is not a kind of step; the kinds are " + kinds());
+                problem(line.number(), "\"" + words + "\" is not a kind of step. The kinds are " + kinds() + ".");
                 return null;
             }
             if (!identifier(line.number(), id)) {
                 return null;
             }
-            elementLines.put(id, line.number());
+            elementLines.put(id, line);
             families.put(id, kind.family());
-            BpmnConcept[] properties = new BpmnConcept[2];
+            BpmnConcept[] properties = new BpmnConcept[3];
             List<BpmnSequenceFlow> then = new ArrayList<>();
             List<BpmnMessageFlow> sends = new ArrayList<>();
             for (Line child : line.children()) {
                 String text = child.text();
                 if (property(child, properties, "step " + id)) {
+                    if (PROPERTY.matcher(text).replaceFirst("$1").equals("request")) {
+                        requestLines.putIfAbsent(id, child.number());
+                    }
                     continue;
                 }
                 if (text.equals("then") || text.startsWith("then ")) {
                     Matcher matcher = THEN.matcher(text);
                     if (!matcher.matches() || !BpmnIds.isIdentifier(matcher.group(1))
                             || matcher.group(2) != null && !BpmnIds.isIdentifier(matcher.group(2))) {
-                        problem(child.number(), "a sequence flow is written then target, then target when "
-                                + "\"condition\" or then target otherwise: " + text);
+                        problem(child.number(), "An arrow is written then target, then target when "
+                                + "\"words\" or then target otherwise \"words\", with if and a condition at the end. "
+                                + "This line is not: " + text);
                         continue;
                     }
-                    BpmnSequenceFlow flow = new BpmnSequenceFlow(matcher.group(2), matcher.group(1), matcher.group(3),
-                            matcher.group(4) != null);
-                    seen(BpmnFlowEnds.of(id, flow), child.number());
+                    boolean otherwise = matcher.group(4) != null;
+                    if (otherwise && matcher.group(3) != null) {
+                        problem(child.number(), "The arrow to " + matcher.group(1) + " has both when and otherwise. "
+                                + "It can have one of them. The words of an arrow marked otherwise follow otherwise.");
+                    }
+                    BpmnSequenceFlow flow = new BpmnSequenceFlow(matcher.group(2), matcher.group(1),
+                            matcher.group(3) != null ? matcher.group(3) : matcher.group(5), otherwise,
+                            condition(child.number(), matcher.group(6)));
+                    seen(BpmnFlowEnds.of(id, flow), child);
                     then.add(flow);
                 } else if (text.startsWith("sends ")) {
                     BpmnMessageFlow flow = sends(child, id);
@@ -407,10 +442,23 @@ public final class BpmnText {
                         sends.add(flow);
                     }
                 } else {
-                    problem(child.number(), "a step holds its flows and its properties, and this is neither: " + text);
+                    problem(child.number(), "Under a step stand its arrows, its messages and its properties, and this line is none of them: " + text);
                 }
             }
-            return new BpmnStep(id, kind, rest, properties[0], properties[1], then, sends);
+            return new BpmnStep(id, kind, rest, properties[0], properties[1], properties[2], then, sends);
+        }
+
+        /** Reads what stands after {@code if}; null when nothing does, or when it is no condition. */
+        private BpmnCondition condition(int line, String text) {
+            if (text == null) {
+                return null;
+            }
+            try {
+                return BpmnCondition.of(text);
+            } catch (IllegalArgumentException e) {
+                problem(line, e.getMessage());
+                return null;
+            }
         }
 
         private static String kinds() {
@@ -421,21 +469,32 @@ public final class BpmnText {
             return String.join(", ", words);
         }
 
-        /** Reads a {@code process =} or {@code concept =} line into its place; false when the line is no property. */
+        /**
+         * Reads a {@code process =}, {@code concept =} or {@code request =} line into its place; false when the
+         * line is no property. A pool has no place for a request.
+         */
         private boolean property(Line line, BpmnConcept[] properties, String owner) {
             Matcher matcher = PROPERTY.matcher(line.text());
             if (!matcher.matches()) {
                 return false;
             }
-            int place = matcher.group(1).equals("process") ? 0 : 1;
+            int place = switch (matcher.group(1)) {
+                case "process" -> 0;
+                case "concept" -> 1;
+                default -> 2;
+            };
+            if (place >= properties.length) {
+                problem(line.number(), "Only a user task has a line request =, and " + owner + " is not one.");
+                return true;
+            }
             BpmnConcept concept = concept(line.number(), matcher.group(2).strip(), matcher.group(1) + " =");
             if (properties[place] != null) {
-                problem(line.number(), owner + " has one " + matcher.group(1) + " = line; this is another");
+                problem(line.number(), "There is already a line " + matcher.group(1) + " = for " + owner + ", and this is another.");
             } else {
                 properties[place] = concept;
             }
             for (Line child : line.children()) {
-                problem(child.number(), "nothing is indented under a property: " + child.text());
+                problem(child.number(), "Nothing stands under a property, and this line is indented under one: " + child.text());
             }
             return true;
         }
@@ -444,15 +503,15 @@ public final class BpmnText {
             Matcher matcher = SENDS.matcher(line.text());
             if (!matcher.matches() || !BpmnIds.isIdentifier(matcher.group(1))
                     || matcher.group(2) != null && !BpmnIds.isIdentifier(matcher.group(2))) {
-                problem(line.number(), "a message flow is written sends to target or sends to target: name: "
-                        + line.text());
+                problem(line.number(), "A message is written sends to target or sends to target: name. "
+                        + "This line is not: " + line.text());
                 return null;
             }
             BpmnMessageFlow flow = new BpmnMessageFlow(matcher.group(2), matcher.group(1),
                     matcher.group(3));
-            seen(BpmnFlowEnds.of(source, flow), line.number());
+            seen(BpmnFlowEnds.of(source, flow), line);
             for (Line child : line.children()) {
-                problem(child.number(), "nothing is indented under a flow: " + child.text());
+                problem(child.number(), "Nothing stands under a message, and this line is indented under one: " + child.text());
             }
             return flow;
         }
@@ -460,7 +519,7 @@ public final class BpmnText {
         private BpmnConcept concept(int line, String text, String what) {
             Matcher matcher = CONCEPT.matcher(text);
             if (!matcher.matches() || matcher.group(3) != null && !BpmnIds.isIdentifier(matcher.group(3))) {
-                problem(line, what + " is written as a concept, k:Key[Label] or k:Key[Label] @id=identifier: " + text);
+                problem(line, "After " + what + " stands a concept, written k:Key[Label] or k:Key[Label] @id=identifier. This is not: " + text);
                 return null;
             }
             return new BpmnConcept(matcher.group(1), matcher.group(2), matcher.group(3));
@@ -470,13 +529,13 @@ public final class BpmnText {
             if (BpmnIds.isIdentifier(word)) {
                 return true;
             }
-            problem(line, "\"" + word + "\" is not an identifier: a letter, then letters, digits, hyphens, "
-                    + "underscores and full stops");
+            problem(line, "\"" + word + "\" is not an identifier. An identifier begins with a letter, and goes on with "
+                    + "letters, digits, hyphens, underscores and full stops.");
             return false;
         }
 
         /** Keeps the line a flow was written on, and its identifier among those of the flows between its two ends. */
-        private void seen(BpmnFlowEnds flow, int line) {
+        private void seen(BpmnFlowEnds flow, Line line) {
             flowLines.put(flow, line);
             flowIds.computeIfAbsent(flow.ends(), ends -> new ArrayList<>()).add(flow.id());
         }
@@ -494,16 +553,16 @@ public final class BpmnText {
                 }
                 Matcher shape = SHAPE.matcher(line.text());
                 if (!shape.matches()) {
-                    problem(line.number(), "a line of the layout is id at x,y, with size WxH and label x,y WxH when "
-                            + "needed, or source then target: x,y x,y: " + line.text());
+                    problem(line.number(), "A line under layout is written id at x,y, with size WxH and label x,y WxH "
+                            + "when needed, or source then target: x,y x,y. This line is not: " + line.text());
                     continue;
                 }
                 String id = shape.group(1);
                 if (shapes.containsKey(id)) {
-                    problem(line.number(), "the layout places " + id + " twice");
+                    problem(line.number(), "There are two places for " + id + " under layout.");
                     continue;
                 }
-                shapeLines.put(id, line.number());
+                shapeLines.put(id, line);
                 double width;
                 double height;
                 if (shape.group(4) != null) {
@@ -513,7 +572,7 @@ public final class BpmnText {
                     BpmnStepFamily family = families.get(id);
                     if (family == null) {
                         if (elementLines.containsKey(id)) {
-                            problem(line.number(), "a pool and a lane always have a size: " + id
+                            problem(line.number(), "A pool and a lane need a size. Write " + id
                                     + " at x,y size WxH");
                         }
                         // an element the process does not have is reported by the checks
@@ -544,8 +603,8 @@ public final class BpmnText {
                 if (given.size() == 1) {
                     ends = new BpmnFlowEnds(kind, ends.source(), ends.target(), given.get(0));
                 } else if (given.size() > 1 && !given.contains(null)) {
-                    problem(line.number(), "more than one flow is written " + ends.words()
-                            + "; the line says which with @id=");
+                    problem(line.number(), "The process has more than one line " + ends.words()
+                            + ". Say which one this is with @id=.");
                     return;
                 }
             }
@@ -561,17 +620,17 @@ public final class BpmnText {
             for (String word : rest.isEmpty() ? new String[0] : rest.split("\\s+")) {
                 Matcher point = POINT.matcher(word);
                 if (!point.matches()) {
-                    problem(line.number(), "the points of a flow are written x,y x,y, and \"" + word
-                            + "\" is not a point");
+                    problem(line.number(), "The points of an arrow are written x,y x,y, and \"" + word
+                            + "\" is not a point.");
                     return;
                 }
                 points.add(new BpmnPoint(Double.parseDouble(point.group(1)), Double.parseDouble(point.group(2))));
             }
             if (flows.containsKey(ends)) {
-                problem(line.number(), "the layout draws the flow " + ends.words() + " twice");
+                problem(line.number(), "There are two lines for " + ends.words() + " under layout.");
                 return;
             }
-            pathLines.put(ends, line.number());
+            pathLines.put(ends, line);
             flows.put(ends, new BpmnPath(points, label));
         }
 
@@ -579,22 +638,58 @@ public final class BpmnText {
 
         @Override
         public int element(String id) {
-            return elementLines.getOrDefault(id, 0);
+            return number(elementLines.get(id));
         }
 
         @Override
         public int flow(BpmnFlowEnds ends) {
-            return flowLines.getOrDefault(ends, 0);
+            return number(flowLines.get(ends));
+        }
+
+        @Override
+        public int request(String step) {
+            return requestLines.getOrDefault(step, 0);
         }
 
         @Override
         public int shape(String id) {
-            return shapeLines.getOrDefault(id, 0);
+            return number(shapeLines.get(id));
         }
 
         @Override
         public int path(BpmnFlowEnds ends) {
-            return pathLines.getOrDefault(ends, 0);
+            return number(pathLines.get(ends));
+        }
+
+        private static int number(Line line) {
+            return line == null ? 0 : line.number();
+        }
+
+        // -------------------------------------------------- what a change of the text needs of a reading
+
+        /** The line of a pool, a lane or a step, with the lines under it; null when the text has none. */
+        Line elementLine(String id) {
+            return elementLines.get(id);
+        }
+
+        /** The line of a flow in the process part; null when the text has none. */
+        Line flowLine(BpmnFlowEnds ends) {
+            return flowLines.get(ends);
+        }
+
+        /** The lines of the layout that place something, by its identifier, in the order of the text. */
+        Map<String, Line> shapeLines() {
+            return shapeLines;
+        }
+
+        /** The lines of the layout that draw a flow, in the order of the text. */
+        Map<BpmnFlowEnds, Line> pathLines() {
+            return pathLines;
+        }
+
+        /** The line that begins the layout part; 0 when there is none. */
+        int layoutLine() {
+            return layoutLine;
         }
     }
 
@@ -703,22 +798,36 @@ public final class BpmnText {
         }
     }
 
-    private static void step(StringBuilder text, int level, BpmnStep step) {
+    /** Writes the words of a flow in quotation marks. */
+    private static void quoted(StringBuilder text, int level, String words) {
+        text.append(" \"");
+        words(text, level, words, false);
+        text.append('"');
+    }
+
+    static void step(StringBuilder text, int level, BpmnStep step) {
         element(text, level, step.kind().words(), step.id(), step.name());
         properties(text, level + 1, step.link(), step.concept());
+        if (step.request() != null) {
+            indent(text, level + 1);
+            text.append("request = ").append(step.request().token()).append('\n');
+        }
         for (BpmnSequenceFlow flow : step.then()) {
             indent(text, level + 1);
             text.append("then ").append(flow.target());
             if (flow.id() != null) {
                 text.append(" @id=").append(flow.id());
             }
-            if (!flow.condition().isEmpty()) {
-                text.append(" when \"");
-                words(text, level + 1, flow.condition(), false);
-                text.append('"');
-            }
             if (flow.otherwise()) {
                 text.append(" otherwise");
+            } else if (!flow.condition().isEmpty()) {
+                text.append(" when");
+            }
+            if (!flow.condition().isEmpty()) {
+                quoted(text, level + 1, flow.condition());
+            }
+            if (flow.test() != null) {
+                text.append(" if ").append(flow.test().text());
             }
             text.append('\n');
         }
@@ -740,7 +849,7 @@ public final class BpmnText {
         text.append('\n');
     }
 
-    private static void shape(StringBuilder text, String id, BpmnStepFamily family, BpmnLayout layout) {
+    static void shape(StringBuilder text, String id, BpmnStepFamily family, BpmnLayout layout) {
         BpmnShape shape = layout.shapes().get(id);
         if (shape == null) {
             return;
@@ -772,7 +881,7 @@ public final class BpmnText {
         text.append('\n');
     }
 
-    private static void label(StringBuilder text, BpmnBounds label) {
+    static void label(StringBuilder text, BpmnBounds label) {
         if (label != null) {
             text.append(" label ").append(BpmnNumbers.text(label.x())).append(',').append(BpmnNumbers.text(label.y()))
                     .append(' ').append(BpmnNumbers.text(label.width())).append('x')

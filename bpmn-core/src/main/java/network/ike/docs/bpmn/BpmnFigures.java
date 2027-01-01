@@ -27,8 +27,11 @@ import network.ike.docs.figure.Figure.Text;
 import network.ike.docs.figure.FigureText;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
 import java.util.function.Predicate;
 
 /**
@@ -59,6 +62,9 @@ import java.util.function.Predicate;
  * <p>The name of an event, a gateway or a flow is drawn outside the shape: in the rectangle that
  * the layout gives for it, or else under the shape, or beside the middle of the flow.
  *
+ * <p>A flow that reaches a step that the process does not have is drawn in red. At its end stands
+ * a dashed circle with a question mark, and the word <em>missing</em> under it.
+ *
  * <p>A pool or a sub-process that names another process is drawn as a link. Its marks lead to the
  * anchor of that process, and its name has the colour of a link. A sub-process that names another
  * process has a thick outline, as BPMN draws a call to a process.
@@ -74,6 +80,8 @@ public final class BpmnFigures {
     public static final String INK = "#22242a";
     /** The colour inside a shape. */
     public static final String PAPER = "#ffffff";
+    /** The colour of a flow that reaches what is not there. */
+    public static final String WRONG = "#b3261e";
     /** The colour of the name of a pool or a sub-process that leads to another process. */
     public static final String LINK = "#0b5cad";
 
@@ -121,7 +129,7 @@ public final class BpmnFigures {
      */
     public static Figure figure(BpmnDiagram diagram, Predicate<String> known) {
         Objects.requireNonNull(known, "known");
-        Draft draft = new Draft(diagram.layout(), known);
+        Draft draft = new Draft(diagram, known);
         for (BpmnPool pool : diagram.process().pools()) {
             draft.pool(pool);
         }
@@ -150,6 +158,31 @@ public final class BpmnFigures {
         return draft.figure();
     }
 
+    /**
+     * Where the name of a step is drawn beside its shape: the name of an event and of a gateway is,
+     * and the name of an activity is inside it.
+     *
+     * @param step  the step
+     * @param shape its place
+     * @return the room its words take; empty when nothing is drawn beside the shape
+     */
+    static Optional<BpmnBounds> nameBeside(BpmnStep step, BpmnShape shape) {
+        if ((step.kind().family() != BpmnStepFamily.EVENT && step.kind().family() != BpmnStepFamily.GATEWAY) || step.name() == null || step.name().isBlank()) {
+            return Optional.empty();
+        }
+        BpmnBounds room = nameRoom(shape);
+        List<String> lines = Draft.lines(step.name(), LABEL_SIZE, room.width() > 0 ? room.width() + 2 : LABEL_WIDTH);
+        double wide = lines.stream().mapToDouble(line -> FigureText.width(line, LABEL_SIZE, false)).max().orElse(0);
+        return Optional.of(new BpmnBounds(room.x() + room.width() / 2 - wide / 2, room.y(), wide, lines.size() * LABEL_SIZE * LEADING));
+    }
+
+    /** The rectangle a name beside a shape is centred in: the one the layout gives, or else one under the shape. */
+    private static BpmnBounds nameRoom(BpmnShape shape) {
+        BpmnBounds b = shape.bounds();
+        return shape.label() != null ? shape.label()
+                : new BpmnBounds(b.x() + b.width() / 2 - LABEL_WIDTH / 2, b.y() + b.height() + GAP, LABEL_WIDTH, 0);
+    }
+
     /** The marks of one figure while they are gathered, in the coordinates of the layout. */
     private static final class Draft {
 
@@ -165,8 +198,16 @@ public final class BpmnFigures {
         private double right = Double.NEGATIVE_INFINITY;
         private double bottom = Double.NEGATIVE_INFINITY;
 
-        Draft(BpmnLayout layout, Predicate<String> known) {
-            this.layout = layout;
+        /** The identifiers of the pools and the steps, which are what a flow can reach. */
+        private final Set<String> present = new HashSet<>();
+
+        Draft(BpmnDiagram diagram, Predicate<String> known) {
+            this.layout = diagram.layout();
+            for (BpmnPool pool : diagram.process().pools()) {
+                present.add(pool.id());
+                pool.lanes().forEach(lane -> present.add(lane.id()));
+                pool.allSteps().forEach(step -> present.add(step.id()));
+            }
             this.known = known;
         }
 
@@ -335,7 +376,8 @@ public final class BpmnFigures {
                 shaft[shaft.length - 2] -= end[2] * back;
                 shaft[shaft.length - 1] -= end[3] * back;
             }
-            line(shaft, 2, 0, "bpmn-sequence-flow", null);
+            boolean missing = !present.contains(flow.target());
+            line(shaft, 2, 0, missing ? "bpmn-sequence-flow bpmn-missing" : "bpmn-sequence-flow", missing ? WRONG : INK, null);
             if (flow.otherwise()) {
                 double[] start = start(points);
                 if (start != null) {
@@ -347,9 +389,13 @@ public final class BpmnFigures {
                 }
             }
             if (end != null) {
-                polygon(head(end, 10, 4.5), INK, 1, "bpmn-sequence-flow-end", null);
+                String ink = missing ? WRONG : INK;
+                polygon(head(end, 10, 4.5), ink, 1, "bpmn-sequence-flow-end", ink, null);
+                if (missing) {
+                    missing(end);
+                }
             }
-            beside(flow.condition(), path, points);
+            beside(flow.label(), path, points);
         }
 
         void messageFlow(String source, BpmnMessageFlow flow) {
@@ -371,15 +417,38 @@ public final class BpmnFigures {
                 shaft[shaft.length - 2] -= end[2] * back;
                 shaft[shaft.length - 1] -= end[3] * back;
             }
-            line(shaft, 1.5, 8, "bpmn-message-flow", null);
+            boolean missing = !present.contains(flow.target());
+            line(shaft, 1.5, 8, missing ? "bpmn-message-flow bpmn-missing" : "bpmn-message-flow", missing ? WRONG : INK, null);
             if (start != null) {
                 circle(points[0] + start[0] * ring, points[1] + start[1] * ring, ring, PAPER, 1.5,
                         "bpmn-message-flow-start", null);
             }
             if (end != null) {
-                polygon(head(end, 10, 4.5), PAPER, 1.5, "bpmn-message-flow-end", null);
+                polygon(head(end, 10, 4.5), PAPER, 1.5, "bpmn-message-flow-end", missing ? WRONG : INK, null);
+                if (missing) {
+                    missing(end);
+                }
             }
             beside(flow.name(), path, points);
+        }
+
+        /**
+         * The mark of a step that is not there, where the flow would reach it: a dashed circle with a
+         * question mark, and the word under it, so that the mark does not depend on its colour.
+         */
+        private void missing(double[] end) {
+            double r = 14;
+            double cx = end[0] + end[2] * r;
+            double cy = end[1] + end[3] * r;
+            marks.add(new Circle(cx, cy, r, PAPER, new Stroke(WRONG, 1.5, 4), "bpmn-missing", null));
+            grow(cx - r - 1, cy - r - 1, cx + r + 1, cy + r + 1);
+            double size = 16;
+            names.add(new Text(cx, cy - size * LEADING / 2, "?", size, true, false, WRONG, Anchor.MIDDLE, false,
+                    "bpmn-missing", null));
+            double top = cy + r + GAP;
+            names.add(new Text(cx, top, "missing", LABEL_SIZE, true, false, WRONG, Anchor.MIDDLE, false, "bpmn-missing",
+                    null));
+            grow(cx - 24, top, cx + 24, top + LABEL_SIZE * LEADING);
         }
 
         /** The points of a path as one array, without a point that repeats the one before it. */
@@ -452,13 +521,7 @@ public final class BpmnFigures {
 
         /** A name outside its shape: in the rectangle the layout gives, or else under the shape. */
         private void outside(String name, BpmnShape shape, String role) {
-            BpmnBounds b = shape.bounds();
-            BpmnBounds label = shape.label();
-            if (label == null) {
-                label = new BpmnBounds(b.x() + b.width() / 2 - LABEL_WIDTH / 2, b.y() + b.height() + GAP, LABEL_WIDTH,
-                        0);
-            }
-            label(name, label, role);
+            label(name, nameRoom(shape), role);
         }
 
         /** The name of a flow: in the rectangle the layout gives, or else beside the middle of the flow. */
@@ -563,12 +626,20 @@ public final class BpmnFigures {
         }
 
         private void polygon(double[] points, String fill, double stroke, String role, String link) {
-            marks.add(new Polygon(points, fill, Stroke.solid(INK, stroke), role, link));
+            polygon(points, fill, stroke, role, INK, link);
+        }
+
+        private void polygon(double[] points, String fill, double stroke, String role, String colour, String link) {
+            marks.add(new Polygon(points, fill, Stroke.solid(colour, stroke), role, link));
             grow(points, stroke);
         }
 
         private void line(double[] points, double stroke, double dash, String role, String link) {
-            marks.add(new Polyline(points, new Stroke(INK, stroke, dash), role, link));
+            line(points, stroke, dash, role, INK, link);
+        }
+
+        private void line(double[] points, double stroke, double dash, String role, String colour, String link) {
+            marks.add(new Polyline(points, new Stroke(colour, stroke, dash), role, link));
             grow(points, stroke);
         }
 

@@ -46,6 +46,17 @@ public record BpmnDiagram(BpmnProcess process, BpmnLayout layout) {
     }
 
     /**
+     * What a pool, a lane or a step is called in a message to a person: the words drawn on it in
+     * quotation marks, or its kind and its identifier when nothing is drawn on it.
+     *
+     * @param id its identifier
+     * @return what it is called; the identifier itself when the process has none of it
+     */
+    public String called(String id) {
+        return new BpmnChecks.Names(process).of(id);
+    }
+
+    /**
      * The links of the diagram to other processes: each pool and each step that names a process
      * by an anchor, with that anchor. A drawing leads from the pool or the step to the block
      * with the anchor.

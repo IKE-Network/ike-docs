@@ -104,6 +104,16 @@ public enum BpmnStepKind {
     }
 
     /**
+     * Whether a person does a step of this kind. Only such a step asks a request, and only at such
+     * a step does a person choose the way that is taken.
+     *
+     * @return whether the kind is a user task
+     */
+    public boolean doneByPerson() {
+        return this == USER_TASK;
+    }
+
+    /**
      * The kind that some words name.
      *
      * @param words the words, with one space between them

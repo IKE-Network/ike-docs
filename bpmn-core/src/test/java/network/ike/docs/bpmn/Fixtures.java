@@ -26,6 +26,41 @@ final class Fixtures {
     private Fixtures() {
     }
 
+    /** The trial process: a person's choice, a count, the words of a default flow, and two topics. */
+    static final String REVIEW = """
+            process: k:TrialReview[Review of a draft] @id=trial-review
+              main pool review: Review
+                start begins: Review begins
+                  then draft
+                user task draft: Author writes the draft
+                  request = k:DraftWriting[Draft writing]
+                  then check when "Hand in"
+                user task check: Reviewer decides
+                  concept = k:Deciding[Deciding]
+                  request = k:DraftReview[Draft review]
+                  then accepted when "Accept" if chosen
+                  then again otherwise "Send back"
+                exclusive again: Is a round left?
+                  then draft when "fewer than three drafts" if draft done fewer than 3 times
+                  then stopped otherwise
+                end accepted: Accepted
+                end stopped: Stopped
+            layout:
+              review at 0,0 size 700x260
+              begins at 40,42
+              draft at 120,18
+              check at 280,18
+              again at 440,39
+              accepted at 300,180
+              stopped at 560,42
+              begins then draft: 76,60 120,60
+              draft then check: 230,60 280,60
+              check then accepted: 335,102 335,180
+              check then again: 390,60 440,60
+              again then draft: 460,39 460,10 175,10 175,18
+              again then stopped: 482,60 560,60
+            """;
+
     /** The diagram as the text of a block, in the form the writer gives. */
     static String text() {
         return resource("first-set.txt");

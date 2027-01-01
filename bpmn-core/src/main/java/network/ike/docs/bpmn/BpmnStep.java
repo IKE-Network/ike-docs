@@ -30,11 +30,13 @@ import java.util.Objects;
  * @param link    the process a sub-process is drawn in, with the anchor of the block that shows
  *                it; null when the step is no link
  * @param concept the concept the step is bound to; null when it is bound to none
+ * @param request the topic of the request that the step asks, by which the services that may act
+ *                are found; null when the text names none
  * @param then    the sequence flows that leave the step, in the order of the text
  * @param sends   the message flows that leave the step, in the order of the text
  */
 public record BpmnStep(String id, BpmnStepKind kind, String name, BpmnConcept link, BpmnConcept concept,
-                       List<BpmnSequenceFlow> then, List<BpmnMessageFlow> sends) {
+                       BpmnConcept request, List<BpmnSequenceFlow> then, List<BpmnMessageFlow> sends) {
 
     /**
      * Checks the identifier, and keeps the name and the lists as the model keeps them.
@@ -47,6 +49,22 @@ public record BpmnStep(String id, BpmnStepKind kind, String name, BpmnConcept li
         name = BpmnNames.name(name);
         then = then == null ? List.of() : List.copyOf(then);
         sends = sends == null ? List.of() : List.copyOf(sends);
+    }
+
+    /**
+     * A step that names no topic of a request.
+     *
+     * @param id      the step's identifier
+     * @param kind    the kind of step
+     * @param name    the words drawn on the step
+     * @param link    the process a sub-process is drawn in; null when the step is no link
+     * @param concept the concept the step is bound to; null when it is bound to none
+     * @param then    the sequence flows that leave the step
+     * @param sends   the message flows that leave the step
+     */
+    public BpmnStep(String id, BpmnStepKind kind, String name, BpmnConcept link, BpmnConcept concept,
+                    List<BpmnSequenceFlow> then, List<BpmnMessageFlow> sends) {
+        this(id, kind, name, link, concept, null, then, sends);
     }
 
     /**
@@ -68,7 +86,7 @@ public record BpmnStep(String id, BpmnStepKind kind, String name, BpmnConcept li
      * @return the step with those flows
      */
     public BpmnStep withThen(List<BpmnSequenceFlow> flows) {
-        return new BpmnStep(id, kind, name, link, concept, flows, sends);
+        return new BpmnStep(id, kind, name, link, concept, request, flows, sends);
     }
 
     /**
@@ -78,6 +96,6 @@ public record BpmnStep(String id, BpmnStepKind kind, String name, BpmnConcept li
      * @return the step with those flows
      */
     public BpmnStep withSends(List<BpmnMessageFlow> flows) {
-        return new BpmnStep(id, kind, name, link, concept, then, flows);
+        return new BpmnStep(id, kind, name, link, concept, request, then, flows);
     }
 }

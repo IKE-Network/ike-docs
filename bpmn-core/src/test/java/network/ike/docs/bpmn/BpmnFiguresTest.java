@@ -341,6 +341,32 @@ class BpmnFiguresTest {
     }
 
     @Test
+    void anArrowToAStepThatIsNotThereIsMarkedByAShapeAndAWordAndNotByItsColourAlone() {
+        Figure whole = BpmnFigures.figure(Fixtures.sound(Fixtures.REVIEW));
+        assertEquals(0, marks(whole, Circle.class, "bpmn-missing").size());
+
+        BpmnText.Parsed parsed = BpmnText.read(Fixtures.REVIEW.replace("    end stopped: Stopped\n", ""));
+        Figure figure = BpmnFigures.figure(parsed.diagram());
+        List<Circle> rings = marks(figure, Circle.class, "bpmn-missing");
+        assertEquals(1, rings.size());
+        assertEquals(List.of("?", "missing"), marks(figure, Text.class, "bpmn-missing").stream().map(Text::text).toList());
+        List<Polyline> broken = marks(figure, Polyline.class, "bpmn-sequence-flow bpmn-missing");
+        assertEquals(1, broken.size());
+        assertEquals(BpmnFigures.WRONG, broken.getFirst().stroke().colour());
+        // the ring touches the end of the arrow, where the step was
+        assertEquals(560 + 14 + 6, rings.getFirst().cx(), 0.01);
+        assertEquals(5, marks(figure, Polyline.class, "bpmn-sequence-flow").size(), "the other arrows are as they were");
+        assertTrue(rings.getFirst().cy() + 14 < figure.height() && rings.getFirst().cx() + 14 < figure.width());
+    }
+
+    @Test
+    void aMessageToAPoolThatIsNotThereIsMarkedTheSameWay() {
+        BpmnText.Parsed parsed = BpmnText.read(Fixtures.text().replace("  pool reader", "  pool other"));
+        Figure figure = BpmnFigures.figure(parsed.diagram());
+        assertEquals(3, marks(figure, Circle.class, "bpmn-missing").size(), "one for each message: " + parsed.problems().toString());
+    }
+
+    @Test
     void aDiagramWithNoLayoutIsAnEmptyFigure() {
         BpmnDiagram diagram = new BpmnDiagram(Fixtures.sound(Fixtures.text()).process(), null);
 

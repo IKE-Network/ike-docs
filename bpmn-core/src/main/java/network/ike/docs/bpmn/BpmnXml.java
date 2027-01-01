@@ -71,6 +71,12 @@ public final class BpmnXml {
     /** The target namespace the writer gives a file when the caller gives none. */
     public static final String DEFAULT_TARGET_NAMESPACE = "https://ike.network/bpmn";
 
+    /**
+     * The language of a condition expression that has the text of a {@link BpmnCondition}. Another
+     * tool shows such an expression and does not run it.
+     */
+    public static final String CONDITION_LANGUAGE = "https://ike.network/bpmn/condition";
+
     private static final Set<String> PASSED_OVER = Set.of("incoming", "outgoing");
 
     private BpmnXml() {
@@ -430,12 +436,28 @@ public final class BpmnXml {
                 }
                 String name = BpmnNames.name(attribute(flow, "name"));
                 String condition = "";
+                BpmnCondition test = null;
                 for (Element part : children(flow)) {
-                    if ("conditionExpression".equals(part.getLocalName())) {
+                    if ("conditionExpression".equals(part.getLocalName())
+                            && CONDITION_LANGUAGE.equals(attribute(part, "language"))) {
+                        try {
+                            test = BpmnCondition.of(part.getTextContent());
+                        } catch (IllegalArgumentException e) {
+                            note("the condition of the sequence flow " + flowId + " is not kept: " + e.getMessage());
+                        }
+                    } else if ("conditionExpression".equals(part.getLocalName())) {
                         condition = part.getTextContent().strip();
                     } else {
                         note("the " + part.getLocalName() + " of the sequence flow " + flowId + " is not kept");
                     }
+                }
+                Draft from = nodes.get(source);
+                boolean otherwise = flowId != null && flowId.equals(from.defaultFlow);
+                if (otherwise && (test != null || !condition.isEmpty() && !condition.equals(name))) {
+                    note("the condition \"" + (test != null ? test.text() : condition) + "\" of the default flow "
+                            + flowId + " is not kept");
+                    test = null;
+                    condition = "";
                 }
                 if (condition.isEmpty()) {
                     condition = name;
@@ -443,15 +465,9 @@ public final class BpmnXml {
                     note("the name \"" + name + "\" of the sequence flow " + flowId
                             + " is not kept; the flow has its condition, \"" + condition + "\"");
                 }
-                Draft from = nodes.get(source);
-                boolean otherwise = flowId != null && flowId.equals(from.defaultFlow);
-                if (otherwise && !condition.isEmpty()) {
-                    note("the words \"" + condition + "\" of the default flow " + flowId + " are not kept");
-                    condition = "";
-                }
                 String made = BpmnIds.ofFlow(BpmnFlowKind.SEQUENCE, source, target);
                 String given = given(flowId, made, "sequence flow");
-                from.then.add(new BpmnSequenceFlow(given, target, condition, otherwise));
+                from.then.add(new BpmnSequenceFlow(given, target, condition, otherwise, test));
                 if (flowId != null) {
                     flowsById.put(flowId, new BpmnFlowEnds(BpmnFlowKind.SEQUENCE, source, target, given));
                 }
@@ -641,6 +657,17 @@ public final class BpmnXml {
         return element.hasAttribute(name) ? element.getAttribute(name) : null;
     }
 
+    /** The condition expression of a flow; empty when it has none, as a default flow never has. */
+    private static String expression(BpmnSequenceFlow flow) {
+        if (flow.otherwise() || flow.test() == null && flow.condition().isEmpty()) {
+            return "";
+        }
+        return "<conditionExpression xsi:type=\"tFormalExpression\""
+                + (flow.test() == null ? ">" + escape(flow.condition())
+                        : " language=\"" + CONDITION_LANGUAGE + "\">" + escape(flow.test().text()))
+                + "</conditionExpression>";
+    }
+
     // ---------------------------------------------------------------- writing
 
     /**
@@ -654,9 +681,11 @@ public final class BpmnXml {
     }
 
     /**
-     * Writes a diagram as a BPMN 2.0 file. A flow's condition is written twice, as the flow's
-     * name, which other tools draw beside the arrow, and as its condition expression. A thing the
-     * layout does not place is written with no shape.
+     * Writes a diagram as a BPMN 2.0 file. The words of a flow are its name, which other tools draw
+     * beside the arrow. Its condition expression is the condition that a kernel reads, in
+     * {@link #CONDITION_LANGUAGE}, or else the words again; a default flow has none. A thing the
+     * layout does not place is written with no shape. The concept of a step and the topic of its
+     * request are not written, since BPMN has no place for them.
      *
      * @param diagram         the diagram
      * @param targetNamespace the target namespace of the file, which the text of a block has no
@@ -671,7 +700,7 @@ public final class BpmnXml {
         for (BpmnPool pool : process.pools()) {
             for (BpmnStep step : pool.allSteps()) {
                 for (BpmnSequenceFlow flow : step.then()) {
-                    conditions |= !flow.condition().isEmpty();
+                    conditions |= !expression(flow).isEmpty();
                 }
             }
         }
@@ -739,12 +768,7 @@ public final class BpmnXml {
                     named(xml, flow.condition());
                     xml.append(" sourceRef=\"").append(step.id()).append("\" targetRef=\"").append(flow.target())
                             .append('"');
-                    if (flow.condition().isEmpty()) {
-                        xml.append("/>\n");
-                    } else {
-                        xml.append("><conditionExpression xsi:type=\"tFormalExpression\">")
-                                .append(escape(flow.condition())).append("</conditionExpression></sequenceFlow>\n");
-                    }
+                    xml.append(expression(flow).isEmpty() ? "/>\n" : ">" + expression(flow) + "</sequenceFlow>\n");
                 }
             }
             xml.append("  </process>\n");
