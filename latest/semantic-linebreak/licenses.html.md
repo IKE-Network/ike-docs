@@ -6,7 +6,7 @@ canonical_url: https://github.com/IKE-Network/ike-docs/licenses.html
 
 # Licenses (SPDX)
 
-Licenses for declared dependencies of `semantic-linebreak` 158, grouped by SPDX expression. Rendered from `[bom.json](bom.json)[1]` (CycloneDX) at `pre-site` phase by `ike:render-spdx-licenses` (ike-issues#335).
+Licenses for declared dependencies of `semantic-linebreak` 159, grouped by SPDX expression. Rendered from `[bom.json](bom.json)[1]` (CycloneDX) at `pre-site` phase by `ike:render-spdx-licenses` (ike-issues#335).
 
 ## [#summary](#summary)Summary
 
@@ -23,8 +23,8 @@ Reference: [Apache-2.0 on spdx.org](https://spdx.org/licenses/Apache-2.0.html)[2
 | Group | Artifact | Version |
 | --- | --- | --- |
 | `network.ike` | `ike-base-parent` | `15` |
-| `network.ike.docs` | `semantic-linebreak-asciidoctor` | `158` |
-| `network.ike.docs` | `semantic-linebreak-core` | `158` |
+| `network.ike.docs` | `semantic-linebreak-asciidoctor` | `159` |
+| `network.ike.docs` | `semantic-linebreak-core` | `159` |
 | `network.ike.tooling` | `ike-build-standards` | `289` |
 | `network.ike.tooling` | `ike-build-standards` | `289` |
 | `network.ike.tooling` | `ike-build-standards` | `289` |

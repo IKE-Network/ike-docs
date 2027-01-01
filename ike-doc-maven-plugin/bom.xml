@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<bom serialNumber="urn:uuid:c535a2e1-e3a2-3dc1-9968-f512818721ad" version="1" xmlns="http://cyclonedx.org/schema/bom/1.6">
+<bom serialNumber="urn:uuid:11728d43-04d9-375e-98bd-c9905b2eb8fa" version="1" xmlns="http://cyclonedx.org/schema/bom/1.6">
   <metadata>
     <lifecycles>
       <lifecycle>
@@ -27,11 +27,11 @@
         </component>
       </components>
     </tools>
-    <component type="library" bom-ref="pkg:maven/network.ike.docs/ike-doc-maven-plugin@158?type=maven-plugin">
+    <component type="library" bom-ref="pkg:maven/network.ike.docs/ike-doc-maven-plugin@159?type=maven-plugin">
       <publisher>IKE Network</publisher>
       <group>network.ike.docs</group>
       <name>ike-doc-maven-plugin</name>
-      <version>158</version>
+      <version>159</version>
       <description>Maven plugin (prefix idoc:) driving the IKE documentation pipeline:
         AsciiDoctorJ rendering, 6 PDF renderer dispatch, SVG/DocBook
         post-processing, breadcrumb injection, and ike-doc packaging.</description>
@@ -40,7 +40,7 @@
           <id>Apache-2.0</id>
         </license>
       </licenses>
-      <purl>pkg:maven/network.ike.docs/ike-doc-maven-plugin@158?type=maven-plugin</purl>
+      <purl>pkg:maven/network.ike.docs/ike-doc-maven-plugin@159?type=maven-plugin</purl>
       <externalReferences>
         <reference type="website">
           <url>https://github.com/IKE-Network/ike-docs</url>
@@ -823,31 +823,31 @@
         </reference>
       </externalReferences>
     </component>
-    <component type="library" bom-ref="pkg:maven/network.ike.docs/koncept-asciidoc-extension@158?type=jar">
+    <component type="library" bom-ref="pkg:maven/network.ike.docs/koncept-asciidoc-extension@159?type=jar">
       <publisher>IKE Network</publisher>
       <group>network.ike.docs</group>
       <name>koncept-asciidoc-extension</name>
-      <version>158</version>
+      <version>159</version>
       <description>AsciidoctorJ extension providing inline Koncept markup (k:ConceptName[])
         with SVG badge rendering and auto-generated Referenced Koncepts glossary
         with description logic axiom display.</description>
       <scope>required</scope>
       <hashes>
-        <hash alg="MD5">bd272c691a37ab1093cad9932cda50b6</hash>
-        <hash alg="SHA-1">1e61eb8d1aa96748050e5a9c59cf78a188f70d36</hash>
-        <hash alg="SHA-256">3174f32e2898c8a98d1710992efe8de6b00050aa0d2a705bac91c45ffa1410e1</hash>
-        <hash alg="SHA-512">9723723c3df5bda7424f1346774fd27c0758ecfae3f7285a3c306b58e2ac3b666c8b95bf3c9172f015b5dc3ac2bb7c6bc595a8831aff9457a13b20d4b0b5f4e4</hash>
-        <hash alg="SHA-384">887cfdd8fd4d8f650803b0c8a2226037684e8f19d9d0173361522aaff95fd75afd6be24c6fabc75b7a92c27d46b0b943</hash>
-        <hash alg="SHA3-384">66030fd7ddc7acb9684f365176fb17b28eac5cd8cbbb14c981f2919fa7e05bbff0d18a02052bb377719e869d47027977</hash>
-        <hash alg="SHA3-256">f6304638d1f9be0386cf98e50fb8007aa8ad39a081987fe1d9ddad74fec65c08</hash>
-        <hash alg="SHA3-512">e69960f9e20c674c91fc2dcc7daf69fdd5aefad27dca5bf43fc07823bf8d6dc70307d3fda00a554c4d2a9f9b2bf4e5088b54b608267c42f011f21dfed5215301</hash>
+        <hash alg="MD5">cd99266ebcfef671c344387f27d0536b</hash>
+        <hash alg="SHA-1">197c7bb1a174584ea0f8450ff042ed28ae00273c</hash>
+        <hash alg="SHA-256">22de672fd20f9d9ebf87a6a1cdc3f10b27e4bd2f44f9ff7c308ea0290c3f911b</hash>
+        <hash alg="SHA-512">848288c70fccb9c6599cadd9340ecaa10ec35e3365ff8bae7f0d9bcf27d927fa12e4da24818b554b34f92c35d041f679e2bde90d186bad0035dd08ae38485c29</hash>
+        <hash alg="SHA-384">c315e485d85c2b8a3ba28f9181e631d6f75b12294e130f64835f8b65036417c907b1b41f8d52ae26a26ba4416a5c6151</hash>
+        <hash alg="SHA3-384">71664d352d6d25593662bca3156b50531d139be582a0f9eafe0b7add22d3078699dc2e68e22e701e32872f3496433ca3</hash>
+        <hash alg="SHA3-256">9244a4f67afcb60263a937b6b8cc02116214384f6f0c4866b1c578830e7166b3</hash>
+        <hash alg="SHA3-512">e0a719695cf647ae0b7421ccbc50d3a87eeec0a5b82a822e104eb02e627fbc0aff5cee80da86d41987eb393cb326aa65b20ff468142cd8ad5849aee20f0f109f</hash>
       </hashes>
       <licenses>
         <license>
           <id>Apache-2.0</id>
         </license>
       </licenses>
-      <purl>pkg:maven/network.ike.docs/koncept-asciidoc-extension@158?type=jar</purl>
+      <purl>pkg:maven/network.ike.docs/koncept-asciidoc-extension@159?type=jar</purl>
       <externalReferences>
         <reference type="website">
           <url>https://github.com/IKE-Network/ike-docs</url>
@@ -860,31 +860,31 @@
         </reference>
       </externalReferences>
     </component>
-    <component type="library" bom-ref="pkg:maven/network.ike.docs/koncept-core@158?type=jar">
+    <component type="library" bom-ref="pkg:maven/network.ike.docs/koncept-core@159?type=jar">
       <publisher>IKE Network</publisher>
       <group>network.ike.docs</group>
       <name>koncept-core</name>
-      <version>158</version>
+      <version>159</version>
       <description>Rendering-agnostic Koncept core (ike-issues#623): the shared, JavaFX-free component-kind
         scheme (KonceptKind) and the locked stamp-sigil pentagon geometry (StampSigilGeometry),
         consumed by the koncept AsciiDoc extension and — downstream in the release cascade — by Komet.</description>
       <scope>required</scope>
       <hashes>
-        <hash alg="MD5">9108ff239d11a90108fb1ec4a80320d3</hash>
-        <hash alg="SHA-1">d1cc946ccebf591847aa3e2ae32f667a2da4ef6c</hash>
-        <hash alg="SHA-256">e97f87991305e5dc2dc267d64bbe258e9e18ec621d3013e914898be81411ba35</hash>
-        <hash alg="SHA-512">add8a34c45778d0ec63bfa7f6dd63ca27dac2243551d110230aa7729f0e3d0e8b63d407ed137f4037c156edfa59f371f1f948a90c58ffc19832b1586c265aaea</hash>
-        <hash alg="SHA-384">bdec2db6df2e747bad4754e0bed67325f38679ce09eae90c1a714e37132d7b33e380a072ffde122e48b07f6a7bc10d6a</hash>
-        <hash alg="SHA3-384">6113b6f5fe4c2bbf44f44218cf0c55f9e89e1e5734f05bf02eb5e53571ae3b99e6eafe7513be5ff94c4d2201eac1ca0e</hash>
-        <hash alg="SHA3-256">f0f687e1a5fc1874811e70e3d0fbefcc150a5c2f44c20165daf134bbe317742c</hash>
-        <hash alg="SHA3-512">b449a4cdefe4c6f4f8571b56264b75bd0ecedcfd3433bc62df1cdbb78730aaad6553f96c8c86349aaed4c12cca5407e2f7d608a546cf40331849f8ccd391657a</hash>
+        <hash alg="MD5">7e5df92b70e354248725105130828a58</hash>
+        <hash alg="SHA-1">0fec6ed5b75a3c6101c1ee2bb4dd62618152f175</hash>
+        <hash alg="SHA-256">311b25012da69c418101e0a6e00a22615cb801263952703c4bed5796fea0c999</hash>
+        <hash alg="SHA-512">8a58839546c3f6569a7565b372a87d2a651e6568db658196a13d91381e0ccd332990475cfe7940ee4b31bbaa950bc948a8bdebac2d75f13cde0fd9501259fe17</hash>
+        <hash alg="SHA-384">96af28c91dde62cd5f9e5ea861dd62fd54245ef7dc0f81bda7abaa6880ca4b90950f7f731621948c527c9f5dea114642</hash>
+        <hash alg="SHA3-384">d4ccd0542d15e3494d1222ea773f338565ba3cae2d5c1487f8dbc7a191e39279136d9dad7d0ea99096376a89a032f875</hash>
+        <hash alg="SHA3-256">ec8a417d544932de241cf00a58b723a5b73448998d521e640d2efaa8b0989db2</hash>
+        <hash alg="SHA3-512">09acd3b9db4e6bc980fac35eaa03657c7c9911274702957095dc0dd72bf5035bd94d0d1852b6ba9d3fe6ce262a73a85332b8ee8b73b4fa70f00edf5fc7485bf9</hash>
       </hashes>
       <licenses>
         <license>
           <id>Apache-2.0</id>
         </license>
       </licenses>
-      <purl>pkg:maven/network.ike.docs/koncept-core@158?type=jar</purl>
+      <purl>pkg:maven/network.ike.docs/koncept-core@159?type=jar</purl>
       <externalReferences>
         <reference type="website">
           <url>https://github.com/IKE-Network/ike-docs</url>
@@ -897,32 +897,32 @@
         </reference>
       </externalReferences>
     </component>
-    <component type="library" bom-ref="pkg:maven/network.ike.docs/source-coloring-core@158?type=jar">
+    <component type="library" bom-ref="pkg:maven/network.ike.docs/source-coloring-core@159?type=jar">
       <publisher>IKE Network</publisher>
       <group>network.ike.docs</group>
       <name>source-coloring-core</name>
-      <version>158</version>
+      <version>159</version>
       <description>The one source coloring for IKE documents (IKE-Network/ike-issues#1442): tokenizers for the languages of
         source blocks and for AsciiDoc itself, with one palette. The doc build draws its tokens as HTML spans; Komet
         draws them as colored runs in the text view of an IKE Document. Plain Java with no dependencies, compiled
         for Java 21, so that the Maven tool and Komet can both load it.</description>
       <scope>required</scope>
       <hashes>
-        <hash alg="MD5">a47f873d5bee68974f78507319b66c45</hash>
-        <hash alg="SHA-1">376708f3e0d376b49064d9ffe64ae1f3fa4c9429</hash>
-        <hash alg="SHA-256">d5edfc703770d25aac80224404891e72ea2816fa919fd6e2d8b461ab548549ed</hash>
-        <hash alg="SHA-512">e798698c3132e863aff33fa35eec7583472a4f656d6d8f7d7edd9ef94f48c3e27f134ff84b91245d7daa678c6a68dc2125563e44652084b1cfa3602022fd46c4</hash>
-        <hash alg="SHA-384">bf589dcdab57034877684a7c4f9d20e4b810790a70a7667e1e7fabb66ee2a2492398fbb41d520d3828e24e7ecbb72b16</hash>
-        <hash alg="SHA3-384">e1e99c83529c4360a9c0085342958c7f1b1a008aec6544c25630d322604099238c0e09dd4ccfc77ac59ad36aa76a89ff</hash>
-        <hash alg="SHA3-256">36248579721ea45da009cbe85b1a338b7f24b41cde525786e5540a7ecbc110e2</hash>
-        <hash alg="SHA3-512">cc71f9bb9c7342abf9431a7917fc79956d35c6c4b4a3b29ae0f843aa1b153ca1b760c5cbe14d8769cf24c324a920ead2c52630aa6ae7f867ee07b36d56b87be6</hash>
+        <hash alg="MD5">49fbb3f4acedb5e65d34fce9ef4ab9bc</hash>
+        <hash alg="SHA-1">5582608716c4841fde079dda3b5f39cbcaec5825</hash>
+        <hash alg="SHA-256">39e2074a509f4b5f709382a7fa8bea2cf989b128ba697bf9598664b366f9b423</hash>
+        <hash alg="SHA-512">6a587a9d87efea28fc29d5089aa3d07b3e29b5850b389e88b03c6be529781e9e0bcd335e4fd13378288ca4c1bdb2852920467539a608d44d7e962730a5de0e73</hash>
+        <hash alg="SHA-384">914236c495de0c8dfb652f6be2a5504fecd21c8586d34c144035964cd5488a2697c47dcfeccb04e9a31e9d56df1dda07</hash>
+        <hash alg="SHA3-384">c3afa709e4ec68e7523c49a67c26f97200be8069d6d3be5d9e82ab82243dbabc1eb679703609b4d1fe918e246faeeadf</hash>
+        <hash alg="SHA3-256">6f88083a09c6b5dad0b5daaab1d83bf1461950fdc619792599c9507a0abfc20e</hash>
+        <hash alg="SHA3-512">f539bd6a4f15c1b278de6cc26cd51a9d89d68dfaba850dc8954b4a8f3be7a9741b470d8d429812ae1c1d89a594208eaa0ab246d40378e64fc92e113b12f50ab0</hash>
       </hashes>
       <licenses>
         <license>
           <id>Apache-2.0</id>
         </license>
       </licenses>
-      <purl>pkg:maven/network.ike.docs/source-coloring-core@158?type=jar</purl>
+      <purl>pkg:maven/network.ike.docs/source-coloring-core@159?type=jar</purl>
       <externalReferences>
         <reference type="website">
           <url>https://github.com/IKE-Network/ike-docs</url>
@@ -935,32 +935,32 @@
         </reference>
       </externalReferences>
     </component>
-    <component type="library" bom-ref="pkg:maven/network.ike.docs/bpmn-core@158?type=jar">
+    <component type="library" bom-ref="pkg:maven/network.ike.docs/bpmn-core@159?type=jar">
       <publisher>IKE Network</publisher>
       <group>network.ike.docs</group>
       <name>bpmn-core</name>
-      <version>158</version>
+      <version>159</version>
       <description>The model of a BPMN diagram as a [bpmn] block of an IKE Document holds it (IKE-Network/ike-issues#1518):
         the diagram as Java records, the reader and writer of the block's text in its two parts, the process and
         the layout, and the reader and writer of BPMN 2.0 XML with its diagram interchange. Plain Java with no
         dependencies and no knowledge base, so that the documentation build and Komet both use it.</description>
       <scope>required</scope>
       <hashes>
-        <hash alg="MD5">f4ba09da53de395ec62963e6fd64b479</hash>
-        <hash alg="SHA-1">db7278ad4cfd68b25771c77772dba3231eecc1ef</hash>
-        <hash alg="SHA-256">67ea77b5adfa874037e49d9e12dcb89d3a42f38a80a040474263859473921187</hash>
-        <hash alg="SHA-512">487015390d5976b756772a4862e35162e6613eabfe16902811b7beb8da3aa894066dd062f8bf32ce817f4b7848e52bab980f104ba558e0f6bd142182bfcf4632</hash>
-        <hash alg="SHA-384">073a4af7d0d26652674efc98306392657abea10d64cba429598d56b70ba8908b6e8fd2be462a4ab125de4754ba599099</hash>
-        <hash alg="SHA3-384">23c54e4352908ce045b2ec334d1d15a1f27a6077a4bd8a3dc5d0375d02a4184fc3ab95c1ccad4a05211e5bc86d149d16</hash>
-        <hash alg="SHA3-256">9e55f09eb2eb0241c8f74bf63f72c46c9c81297fa6046fe24615164e51b2db01</hash>
-        <hash alg="SHA3-512">8249b3e9851db4931250c069c627573da599cce8ecf74a4c5ba9efab95f89a75b046af6b22cc4f1c5daa200202fdd021ed3cbf5b48a36c316493c8c9bfe45ee7</hash>
+        <hash alg="MD5">e3e715c89517c7caea0c3ad12fabc91e</hash>
+        <hash alg="SHA-1">c3445865e682b1d75d1f2d34aff5f6dd87da6873</hash>
+        <hash alg="SHA-256">ee142248a8add66db4c6dd28bd65f7c1436db4c0b7014b37585574902eb7d1f8</hash>
+        <hash alg="SHA-512">1d8afd05bc445745e6d590b64a250b97ceff2874636411488864248bd9b8664cdb9dbcca2757d40c50a00634a96fd36c7b59b2a865b46d1cf44dca38ade95ce3</hash>
+        <hash alg="SHA-384">77cd85b9d09bd200b3fb80aa970c33610722465e1e0947f27b335f93ffa6b75ead33b2a2a635a7d360fd1124ae613355</hash>
+        <hash alg="SHA3-384">72a2fcf9cfba4b5ae7fe87e38cbdced62f23a0a159d27cfdec00f2bfe5e227511ec258b69fba6cb9760bb1a5ad3df868</hash>
+        <hash alg="SHA3-256">6aed2f5dd17dfbec13f2fd135065184ea9d02203b182f0287a7694128a79ac9c</hash>
+        <hash alg="SHA3-512">626e43a00213b51aac4a785fee7fc801c6f3aea52e7a49de8c8432e615b1326484ba336e327507b129cd6786c84d751ce2ae864360fdae999d0ed7f6205b2138</hash>
       </hashes>
       <licenses>
         <license>
           <id>Apache-2.0</id>
         </license>
       </licenses>
-      <purl>pkg:maven/network.ike.docs/bpmn-core@158?type=jar</purl>
+      <purl>pkg:maven/network.ike.docs/bpmn-core@159?type=jar</purl>
       <externalReferences>
         <reference type="website">
           <url>https://github.com/IKE-Network/ike-docs</url>
@@ -1004,11 +1004,11 @@
         </reference>
       </externalReferences>
     </component>
-    <component type="library" bom-ref="pkg:maven/network.ike.docs/typst-asciidoc-converter@158?type=jar">
+    <component type="library" bom-ref="pkg:maven/network.ike.docs/typst-asciidoc-converter@159?type=jar">
       <publisher>IKE Network</publisher>
       <group>network.ike.docs</group>
       <name>typst-asciidoc-converter</name>
-      <version>158</version>
+      <version>159</version>
       <description>AsciidoctorJ converter for the `typst` backend: walks the Asciidoctor
         AST and emits Typst source (.typ) for the Typst print target
         (IKE-Network/ike-issues#1307, design topic dev-document-surface-pages).
@@ -1017,21 +1017,21 @@
         block-model writer will consume as well.</description>
       <scope>required</scope>
       <hashes>
-        <hash alg="MD5">4698de49b3408faf78361f08bb466b90</hash>
-        <hash alg="SHA-1">42d244055e15bf3dff7a5b5a5286e1839c7b5abd</hash>
-        <hash alg="SHA-256">dce3fb623b6ef63d6692b6a6490aebf2d44682412a0ee5d20a845fdf41fbb56e</hash>
-        <hash alg="SHA-512">7ab3226cf5a743b0bb70de13569a0801d6eae8a4efe8b89c5eb6452047373e11c36640148c7c8468fd14c2cb2d1295ccc23bae6fb351801e86af25a3c1d05a82</hash>
-        <hash alg="SHA-384">09cc69f300152d4881adbf686d71cd25edb7b73cacd3be15fc5e0299b06d1b05c8417eaebb6443269107befb3f586ce3</hash>
-        <hash alg="SHA3-384">3074f5c8631e1bf0a95df43dda25d0e0f66f34e37154402e41c22e82dff335e59ed0054fec8f70b02f5f698bd86267ab</hash>
-        <hash alg="SHA3-256">9b794d16950f44e44a8600bfc27d4a177e3c50697bff6e334eb6c289f96e3be7</hash>
-        <hash alg="SHA3-512">42e69be7c548638958a5c355bba096a455bf42ce574e8c2284548b34c8738b6a2717273889e7d6c2e34987267061a43a3654f7da5e0014c1cccc045ffb684c3b</hash>
+        <hash alg="MD5">41974fc6a57a961b873c0e2907dd0dfb</hash>
+        <hash alg="SHA-1">08578ccc66b4c13305db3c8f23e38328677092da</hash>
+        <hash alg="SHA-256">9223226b2ca4eb8de2d3673edb2b84060aba5649170e368ff817c3fb9b7000e7</hash>
+        <hash alg="SHA-512">1fb23b1748f637f48bfe68f34fa4a769af5fa7f9f72e97402786ac7a4319a56fb7f25fbc2c02418baecaaeda5293ff505463c1e839fa4276f90931fbeabe4839</hash>
+        <hash alg="SHA-384">654ae21e506daa4e759a8e491473fd864a5c32d8b4d8f97d6400a7af6f44b874a8e4c76dc7aecc6844311097fc349b71</hash>
+        <hash alg="SHA3-384">b69637057969c0c183e9dabfa7ff1f4439bfe956245aa13a2b0b31683be475d9ea9972f746f8e3c792fdedb842cf42ef</hash>
+        <hash alg="SHA3-256">543fa014251ead785fcc4f3dcf20dcba4bf13768d46de4f91058f19a5dcd1213</hash>
+        <hash alg="SHA3-512">bd0f27a4c64288d4c168a61a7cbb87bf118b9cae87d212c0b92c53270039b910c3fe11b1d4ff9e2fabcb1720dd8148787bc1e689b8f2fb97d5dde3f64a7001c2</hash>
       </hashes>
       <licenses>
         <license>
           <id>Apache-2.0</id>
         </license>
       </licenses>
-      <purl>pkg:maven/network.ike.docs/typst-asciidoc-converter@158?type=jar</purl>
+      <purl>pkg:maven/network.ike.docs/typst-asciidoc-converter@159?type=jar</purl>
       <externalReferences>
         <reference type="website">
           <url>https://github.com/IKE-Network/ike-docs</url>
@@ -1044,31 +1044,31 @@
         </reference>
       </externalReferences>
     </component>
-    <component type="library" bom-ref="pkg:maven/network.ike.docs/ike-doc-resources@158?type=jar">
+    <component type="library" bom-ref="pkg:maven/network.ike.docs/ike-doc-resources@159?type=jar">
       <publisher>IKE Network</publisher>
       <group>network.ike.docs</group>
       <name>ike-doc-resources</name>
-      <version>158</version>
+      <version>159</version>
       <description>Shared build resources for the IKE documentation pipeline:
         assembly descriptors, PDF themes, renderer configurations,
         SVGO configs, and AsciiDoc shared docinfo.</description>
       <scope>required</scope>
       <hashes>
-        <hash alg="MD5">93723e48f93a85ffaf8b6bcf2fa1c079</hash>
-        <hash alg="SHA-1">f998669aca056d86f40804af0e49b1546c2d6bc9</hash>
-        <hash alg="SHA-256">3d3c41970e590acd04068d45484a1d022eab374cbfc849698beedfaf83f6c905</hash>
-        <hash alg="SHA-512">225a2d93edf7c404cda423284e59c0bb61942700d6871ecfdfab22f0e48badd86f4a52d9a900cc8fbabaa994ab67fced5b3076dfeeb0792b6d6c06abf812e54d</hash>
-        <hash alg="SHA-384">df922ce9bbf931317cab898d96fd5f83a197f4ddf8907d44ddc8d48140a368cdcda9827552b670ee88da842aed60a917</hash>
-        <hash alg="SHA3-384">aa24967a00b5eab42f71653483b1d0567713136d836d2265ca571a60a1dfffda0ee65c6c86b3eb6c35cdc4edaa3ec5d2</hash>
-        <hash alg="SHA3-256">332021dc3e814cdbb268d53099e58d77fa4d136fa42557f19b2d0b85f78534db</hash>
-        <hash alg="SHA3-512">ede826e151e309481cfc4f9acd613c2000c51ad44d2708895256ad63d9f4801252e871d897a2f45150ca45fd999f6915fd7905eb9dad9fecb2929037ca7825a3</hash>
+        <hash alg="MD5">fa7beee2e9fede01625f12cbc983b807</hash>
+        <hash alg="SHA-1">10c36664635aabfe56ba768628fe927364881b99</hash>
+        <hash alg="SHA-256">ba1ca098b29b70eebe068a17625aed1786cdf06542b81775083e2e3791b4dff6</hash>
+        <hash alg="SHA-512">450e6452cd69894ede60e2291e958a98204907653ff56c083433cb2ed434aab3f73b5db7784feeb66a03ed364c95bae3d15f174d7f1585628887dfaffc9dec9c</hash>
+        <hash alg="SHA-384">7d2a5790f3f1ad8f299f59bdce85a942cb52835e367e8a9da303c66d12f69a80819f51bcf01dbc4a4d0a1ebf0dcc2554</hash>
+        <hash alg="SHA3-384">e53b95c4d9786ad2c94fabee5afad25d91d81b4efdb219668d55d810ec43358e5c5bfc710833490dbe001617e0a39ba8</hash>
+        <hash alg="SHA3-256">c7e4e40aa508b129e5082a570565b26e2c041a0b033bed80d912abc29a6a2f8c</hash>
+        <hash alg="SHA3-512">21f82c46345ff4885d5e4e605cb2f2e0a8f71d5a22c44a1a53861c0bbef4528a73bbaebc830a1c3916952db1d7429d5aa84168d2c7cd2ead8bed702498c82e66</hash>
       </hashes>
       <licenses>
         <license>
           <id>Apache-2.0</id>
         </license>
       </licenses>
-      <purl>pkg:maven/network.ike.docs/ike-doc-resources@158?type=jar</purl>
+      <purl>pkg:maven/network.ike.docs/ike-doc-resources@159?type=jar</purl>
       <externalReferences>
         <reference type="website">
           <url>https://github.com/IKE-Network/ike-docs</url>
@@ -1195,7 +1195,7 @@
     </component>
   </components>
   <dependencies>
-    <dependency ref="pkg:maven/network.ike.docs/ike-doc-maven-plugin@158?type=maven-plugin">
+    <dependency ref="pkg:maven/network.ike.docs/ike-doc-maven-plugin@159?type=maven-plugin">
       <dependency ref="pkg:maven/network.ike.tooling/ike-maven-plugin-support@289?type=jar"/>
       <dependency ref="pkg:maven/network.ike.tooling/ike-build-standards@289?classifier=claude&amp;type=zip"/>
       <dependency ref="pkg:maven/org.apache.maven/maven-api-core@4.0.0-rc-5?type=jar"/>
@@ -1206,9 +1206,9 @@
       <dependency ref="pkg:maven/org.yaml/snakeyaml@2.3?type=jar"/>
       <dependency ref="pkg:maven/org.asciidoctor/asciidoctorj-api@4.0.0-alpha-ike-1?type=jar"/>
       <dependency ref="pkg:maven/org.asciidoctor/asciidoctorj-java@4.0.0-alpha-ike-1?type=jar"/>
-      <dependency ref="pkg:maven/network.ike.docs/koncept-asciidoc-extension@158?type=jar"/>
-      <dependency ref="pkg:maven/network.ike.docs/typst-asciidoc-converter@158?type=jar"/>
-      <dependency ref="pkg:maven/network.ike.docs/ike-doc-resources@158?type=jar"/>
+      <dependency ref="pkg:maven/network.ike.docs/koncept-asciidoc-extension@159?type=jar"/>
+      <dependency ref="pkg:maven/network.ike.docs/typst-asciidoc-converter@159?type=jar"/>
+      <dependency ref="pkg:maven/network.ike.docs/ike-doc-resources@159?type=jar"/>
       <dependency ref="pkg:maven/network.ike/ike-base-parent@15?classifier=site-theme&amp;type=zip"/>
       <dependency ref="pkg:maven/network.ike.tooling/ike-build-standards@289?classifier=site-theme&amp;type=zip"/>
       <dependency ref="pkg:maven/network.ike.tooling/ike-build-standards@289?classifier=built-with&amp;type=zip"/>
@@ -1259,19 +1259,19 @@
     <dependency ref="pkg:maven/org.asciidoctor/asciidoctorj-java@4.0.0-alpha-ike-1?type=jar">
       <dependency ref="pkg:maven/org.asciidoctor/asciidoctorj-api@4.0.0-alpha-ike-1?type=jar"/>
     </dependency>
-    <dependency ref="pkg:maven/network.ike.docs/koncept-asciidoc-extension@158?type=jar">
-      <dependency ref="pkg:maven/network.ike.docs/koncept-core@158?type=jar"/>
-      <dependency ref="pkg:maven/network.ike.docs/source-coloring-core@158?type=jar"/>
-      <dependency ref="pkg:maven/network.ike.docs/bpmn-core@158?type=jar"/>
+    <dependency ref="pkg:maven/network.ike.docs/koncept-asciidoc-extension@159?type=jar">
+      <dependency ref="pkg:maven/network.ike.docs/koncept-core@159?type=jar"/>
+      <dependency ref="pkg:maven/network.ike.docs/source-coloring-core@159?type=jar"/>
+      <dependency ref="pkg:maven/network.ike.docs/bpmn-core@159?type=jar"/>
       <dependency ref="pkg:maven/org.yaml/snakeyaml@2.3?type=jar"/>
       <dependency ref="pkg:maven/com.sparrowwallet/toucan@0.9.0?type=jar"/>
     </dependency>
-    <dependency ref="pkg:maven/network.ike.docs/koncept-core@158?type=jar"/>
-    <dependency ref="pkg:maven/network.ike.docs/source-coloring-core@158?type=jar"/>
-    <dependency ref="pkg:maven/network.ike.docs/bpmn-core@158?type=jar"/>
+    <dependency ref="pkg:maven/network.ike.docs/koncept-core@159?type=jar"/>
+    <dependency ref="pkg:maven/network.ike.docs/source-coloring-core@159?type=jar"/>
+    <dependency ref="pkg:maven/network.ike.docs/bpmn-core@159?type=jar"/>
     <dependency ref="pkg:maven/com.sparrowwallet/toucan@0.9.0?type=jar"/>
-    <dependency ref="pkg:maven/network.ike.docs/typst-asciidoc-converter@158?type=jar"/>
-    <dependency ref="pkg:maven/network.ike.docs/ike-doc-resources@158?type=jar"/>
+    <dependency ref="pkg:maven/network.ike.docs/typst-asciidoc-converter@159?type=jar"/>
+    <dependency ref="pkg:maven/network.ike.docs/ike-doc-resources@159?type=jar"/>
     <dependency ref="pkg:maven/network.ike/ike-base-parent@15?classifier=site-theme&amp;type=zip"/>
     <dependency ref="pkg:maven/network.ike.tooling/ike-build-standards@289?classifier=site-theme&amp;type=zip"/>
     <dependency ref="pkg:maven/network.ike.tooling/ike-build-standards@289?classifier=built-with&amp;type=zip"/>
