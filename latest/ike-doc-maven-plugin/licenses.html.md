@@ -1,12 +1,12 @@
 ---
-date_published: 2026-12-28
-date_modified: 2026-12-28
+date_published: 2026-12-31
+date_modified: 2026-12-31
 canonical_url: https://github.com/IKE-Network/ike-docs/licenses.html
 ---
 
 # Licenses (SPDX)
 
-Licenses for declared dependencies of `ike-doc-maven-plugin` 157, grouped by SPDX expression. Rendered from `[bom.json](bom.json)[1]` (CycloneDX) at `pre-site` phase by `ike:render-spdx-licenses` (ike-issues#335).
+Licenses for declared dependencies of `ike-doc-maven-plugin` 158, grouped by SPDX expression. Rendered from `[bom.json](bom.json)[1]` (CycloneDX) at `pre-site` phase by `ike:render-spdx-licenses` (ike-issues#335).
 
 ## [#summary](#summary)Summary
 
@@ -28,12 +28,12 @@ Reference: [Apache-2.0 on spdx.org](https://spdx.org/licenses/Apache-2.0.html)[2
 | `commons-codec` | `commons-codec` | `1.17.1` |
 | `io.github.java-diff-utils` | `java-diff-utils` | `4.12` |
 | `network.ike` | `ike-base-parent` | `15` |
-| `network.ike.docs` | `bpmn-core` | `157` |
-| `network.ike.docs` | `ike-doc-resources` | `157` |
-| `network.ike.docs` | `koncept-asciidoc-extension` | `157` |
-| `network.ike.docs` | `koncept-core` | `157` |
-| `network.ike.docs` | `source-coloring-core` | `157` |
-| `network.ike.docs` | `typst-asciidoc-converter` | `157` |
+| `network.ike.docs` | `bpmn-core` | `158` |
+| `network.ike.docs` | `ike-doc-resources` | `158` |
+| `network.ike.docs` | `koncept-asciidoc-extension` | `158` |
+| `network.ike.docs` | `koncept-core` | `158` |
+| `network.ike.docs` | `source-coloring-core` | `158` |
+| `network.ike.docs` | `typst-asciidoc-converter` | `158` |
 | `network.ike.tooling` | `ike-build-standards` | `289` |
 | `network.ike.tooling` | `ike-build-standards` | `289` |
 | `network.ike.tooling` | `ike-build-standards` | `289` |

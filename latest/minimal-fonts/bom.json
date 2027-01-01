@@ -1,7 +1,7 @@
 {
   "bomFormat" : "CycloneDX",
   "specVersion" : "1.6",
-  "serialNumber" : "urn:uuid:a9120c89-9bb7-379a-9f97-955d56d84f47",
+  "serialNumber" : "urn:uuid:83a42d06-c85c-32fa-88fa-1484dde3e777",
   "version" : 1,
   "metadata" : {
     "lifecycles" : [
@@ -57,11 +57,11 @@
     },
     "component" : {
       "type" : "library",
-      "bom-ref" : "pkg:maven/network.ike.docs/minimal-fonts@157?type=pom",
+      "bom-ref" : "pkg:maven/network.ike.docs/minimal-fonts@158?type=pom",
       "publisher" : "IKE Network",
       "group" : "network.ike.docs",
       "name" : "minimal-fonts",
-      "version" : "157",
+      "version" : "158",
       "description" : "Minimal Noto font subset for IKE documentation (~4MB)",
       "licenses" : [
         {
@@ -71,7 +71,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/network.ike.docs/minimal-fonts@157?type=pom",
+      "purl" : "pkg:maven/network.ike.docs/minimal-fonts@158?type=pom",
       "externalReferences" : [
         {
           "type" : "website",
@@ -370,7 +370,7 @@
   ],
   "dependencies" : [
     {
-      "ref" : "pkg:maven/network.ike.docs/minimal-fonts@157?type=pom",
+      "ref" : "pkg:maven/network.ike.docs/minimal-fonts@158?type=pom",
       "dependsOn" : [
         "pkg:maven/network.ike.tooling/ike-build-standards@289?classifier=claude&type=zip",
         "pkg:maven/network.ike/ike-base-parent@15?classifier=site-theme&type=zip",

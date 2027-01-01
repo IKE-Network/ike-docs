@@ -1,6 +1,6 @@
 ---
-date_published: 2026-12-28
-date_modified: 2026-12-28
+date_published: 2026-12-31
+date_modified: 2026-12-31
 canonical_url: https://github.com/IKE-Network/ike-docs/dependency-info.html
 ---
 
@@ -12,6 +12,6 @@ canonical_url: https://github.com/IKE-Network/ike-docs/dependency-info.html
 <plugin>
   <groupId>network.ike.docs</groupId>
   <artifactId>semantic-linebreak</artifactId>
-  <version>157</version>
+  <version>158</version>
 </plugin>
 ```

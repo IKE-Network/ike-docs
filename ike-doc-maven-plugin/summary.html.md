@@ -1,6 +1,6 @@
 ---
-date_published: 2026-12-28
-date_modified: 2026-12-28
+date_published: 2026-12-31
+date_modified: 2026-12-31
 canonical_url: https://github.com/IKE-Network/ike-docs/summary.html
 ---
 
@@ -27,6 +27,6 @@ canonical_url: https://github.com/IKE-Network/ike-docs/summary.html
 | --- | --- |
 | GroupId | network.ike.docs |
 | ArtifactId | ike-doc-maven-plugin |
-| Version | 157 |
+| Version | 158 |
 | Type | maven-plugin |
 | Java Version | 25 |

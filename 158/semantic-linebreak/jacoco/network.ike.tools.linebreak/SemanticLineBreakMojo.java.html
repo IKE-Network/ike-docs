@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="stylesheet" href="jacoco-resources/ike-theme.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SemanticLineBreakMojo.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><a href="../index.html" style="font-weight:bold;margin-right:8px">← Project Site</a> | <span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Semantic Linebreak</a> &gt; <a href="index.source.html" class="el_package">network.ike.tools.linebreak</a> &gt; <span class="el_source">SemanticLineBreakMojo.java</span></div><h1>SemanticLineBreakMojo.java</h1><pre class="source lang-java linenums">package network.ike.tools.linebreak;
+
+import org.apache.maven.plugin.AbstractMojo;
+import org.apache.maven.plugin.MojoExecutionException;
+import org.apache.maven.plugins.annotations.LifecyclePhase;
+import org.apache.maven.plugins.annotations.Mojo;
+import org.apache.maven.plugins.annotations.Parameter;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Puts the prose of AsciiDoc files in the one form of semantic line breaks (design-2026-12-04-semantic-line-breaks).
+ *
+ * &lt;p&gt;Run by hand on a file or a folder, or in a documentation build, where it puts any passage that is not in the
+ * form into it and carries on (KEC, 2026-12-04: &quot;don't stop, just fix&quot;). In a repository that has not yet been put
+ * in the form, {@code dryRun} reports how many passages are not in it and writes nothing. A second run changes
+ * nothing, and Asciidoctor renders each file the same before and after.
+ *
+ * &lt;pre&gt;{@code
+ * mvn slb:reformat -Dfile=src/docs/asciidoc/my-doc.adoc -DdryRun=true
+ * mvn slb:reformat -Dfile=src/docs/asciidoc/
+ * }&lt;/pre&gt;
+ *
+ * @since 89
+ */
+@Mojo(name = &quot;reformat&quot;, defaultPhase = LifecyclePhase.PROCESS_SOURCES, threadSafe = true)
+public class SemanticLineBreakMojo extends AbstractMojo {
+
+    /** A file or a folder; a folder is walked for {@code *.adoc} files, skipping {@code target} folders. */
+    @Parameter(property = &quot;file&quot;, defaultValue = &quot;${project.basedir}/src/docs/asciidoc&quot;)
+    File file;
+
+    /** For a single file: write the result here, and leave the file as it is. */
+    @Parameter(property = &quot;outputFile&quot;)
+    File outputFile;
+
+    /** Write nothing: report what would change. */
+    @Parameter(property = &quot;dryRun&quot;, defaultValue = &quot;false&quot;)
+    boolean dryRun;
+
+    /** Report each passage that changes. */
+    @Parameter(property = &quot;verbose&quot;, defaultValue = &quot;false&quot;)
+    boolean verbose;
+
+    /** Skip the goal. */
+    @Parameter(property = &quot;slb.skip&quot;, defaultValue = &quot;false&quot;)
+    boolean skip;
+
+    /** Creates this goal instance. */
+<span class="nc" id="L55">    public SemanticLineBreakMojo() {</span>
+<span class="nc" id="L56">    }</span>
+
+    @Override
+    public void execute() throws MojoExecutionException {
+<span class="nc bnc" id="L60" title="All 2 branches missed.">        if (skip) {</span>
+<span class="nc" id="L61">            getLog().debug(&quot;slb:reformat skipped&quot;);</span>
+<span class="nc" id="L62">            return;</span>
+        }
+<span class="nc" id="L64">        Path input = file.toPath();</span>
+<span class="nc bnc" id="L65" title="All 2 branches missed.">        if (!Files.exists(input)) {</span>
+<span class="nc" id="L66">            getLog().debug(&quot;slb:reformat: no &quot; + input);</span>
+<span class="nc" id="L67">            return;</span>
+        }
+<span class="nc" id="L69">        List&lt;Path&gt; files = new ArrayList&lt;&gt;();</span>
+        try {
+<span class="nc bnc" id="L71" title="All 2 branches missed.">            if (Files.isDirectory(input)) {</span>
+<span class="nc" id="L72">                SemanticLineBreaker.collectAdocFiles(input, files);</span>
+            } else {
+<span class="nc" id="L74">                files.add(input);</span>
+            }
+<span class="nc" id="L76">        } catch (IOException e) {</span>
+<span class="nc" id="L77">            throw new MojoExecutionException(&quot;Could not read &quot; + input, e);</span>
+<span class="nc" id="L78">        }</span>
+<span class="nc bnc" id="L79" title="All 2 branches missed.">        if (files.isEmpty()) {</span>
+<span class="nc" id="L80">            getLog().debug(&quot;slb:reformat: no .adoc files in &quot; + input);</span>
+<span class="nc" id="L81">            return;</span>
+        }
+<span class="nc" id="L83">        SemanticLineBreaker breaker = new SemanticLineBreaker();</span>
+<span class="nc" id="L84">        breaker.setDryRun(dryRun);</span>
+<span class="nc" id="L85">        breaker.setVerbose(verbose);</span>
+<span class="nc bnc" id="L86" title="All 2 branches missed.">        if (outputFile != null) {</span>
+<span class="nc bnc" id="L87" title="All 2 branches missed.">            if (files.size() != 1) {</span>
+<span class="nc" id="L88">                throw new MojoExecutionException(&quot;outputFile is for one input file, not &quot; + files.size());</span>
+            }
+<span class="nc" id="L90">            breaker.setOutput(outputFile.toPath());</span>
+        }
+<span class="nc" id="L92">        breaker.setOut(getLog()::info);</span>
+        try {
+<span class="nc" id="L94">            breaker.run(files);</span>
+<span class="nc" id="L95">        } catch (IOException e) {</span>
+<span class="nc" id="L96">            throw new MojoExecutionException(&quot;Could not put the prose of &quot; + input + &quot; in the form&quot;, e);</span>
+<span class="nc" id="L97">        }</span>
+<span class="nc" id="L98">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>
