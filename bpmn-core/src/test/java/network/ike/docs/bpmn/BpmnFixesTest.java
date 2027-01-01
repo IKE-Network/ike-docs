@@ -226,6 +226,273 @@ class BpmnFixesTest {
         Fixtures.sound(BpmnFixes.sendTo(text, reader, "other"));
     }
 
+    // ------------------------------------------------------------ an arrow with no line
+
+    private static BpmnFault.NotDrawn notDrawn(String text) {
+        List<BpmnProblem> problems = problems(text);
+        assertEquals(1, problems.size(), problems.toString());
+        return (BpmnFault.NotDrawn) problems.getFirst().fault();
+    }
+
+    /** No shape or name of a step stands on another one, no new arrow lies on another, and each new step is in its lane and its pool. */
+    private static void assertClear(BpmnFixes.Placed placed) {
+        BpmnDiagram diagram = Fixtures.sound(placed.text());
+        List<BpmnBounds> rooms = new ArrayList<>();
+        for (BpmnPool pool : diagram.process().pools()) {
+            for (BpmnStep step : pool.allSteps()) {
+                BpmnShape shape = diagram.layout().shapes().get(step.id());
+                rooms.add(shape.bounds());
+                BpmnFigures.nameBeside(step, shape).ifPresent(rooms::add);
+                if (placed.steps().contains(step.id())) {
+                    assertInside(shape.bounds(), diagram.layout().shapes().get(pool.id()).bounds(), step.id());
+                }
+            }
+            for (BpmnLane lane : pool.lanes()) {
+                lane.steps().stream().filter(step -> placed.steps().contains(step.id())).forEach(step -> assertInside(diagram.layout().shapes().get(step.id()).bounds(),
+                        diagram.layout().shapes().get(lane.id()).bounds(), step.id()));
+            }
+        }
+        for (BpmnFlowEnds drawn : placed.flows()) {
+            List<BpmnPoint> points = diagram.layout().flows().get(drawn).points();
+            diagram.layout().flows().forEach((other, path) -> {
+                for (int i = 1; i < points.size() && !other.equals(drawn); i++) {
+                    for (int k = 1; k < path.points().size(); k++) {
+                        assertFalse(BpmnRoute.together(points.get(i - 1), points.get(i), path.points().get(k - 1), path.points().get(k)),
+                                drawn.words() + " lies on " + other.words());
+                    }
+                }
+            });
+        }
+        for (int i = 0; i < rooms.size(); i++) {
+            for (int k = i + 1; k < rooms.size(); k++) {
+                assertFalse(meet(rooms.get(i), rooms.get(k)), rooms.get(i) + " and " + rooms.get(k));
+            }
+        }
+    }
+
+    private static boolean meet(BpmnBounds a, BpmnBounds b) {
+        return a.x() < b.x() + b.width() && b.x() < a.x() + a.width() && a.y() < b.y() + b.height() && b.y() < a.y() + a.height();
+    }
+
+    private static void assertInside(BpmnBounds step, BpmnBounds holder, String id) {
+        assertTrue(step.x() > holder.x() && step.y() > holder.y() && step.x() + step.width() < holder.x() + holder.width()
+                && step.y() + step.height() < holder.y() + holder.height(), id + " is not inside: " + step + " in " + holder);
+    }
+
+    /** What had a place still has it, where nothing but the named pools and lanes got wider. */
+    private static void assertNothingMoved(String before, BpmnDiagram after, List<String> wider) {
+        BpmnText.read(before).diagram().layout().shapes().forEach((id, shape) -> {
+            BpmnBounds now = after.layout().shapes().get(id).bounds();
+            if (wider.contains(id)) {
+                assertTrue(now.width() > shape.bounds().width(), id);
+                assertEquals(new BpmnBounds(now.x(), now.y(), 0, now.height()), new BpmnBounds(shape.bounds().x(), shape.bounds().y(), 0, shape.bounds().height()));
+            } else {
+                assertEquals(shape.bounds(), now, id);
+            }
+        });
+    }
+
+    @Test
+    void anArrowWithNoLineIsDrawn() {
+        String text = REVIEW.replace(PATH, "");
+        String drawn = BpmnFixes.draw(text, notDrawn(text)).orElseThrow();
+        Fixtures.sound(drawn);
+        assertEquals(text, drawn.replaceFirst("(?m)^  again then stopped: 490,64 .*560,60\n", ""), "one line is added, from side to side");
+    }
+
+    @Test
+    void aNewArrowGoesAroundTheStepsBetween() {
+        String text = REVIEW.replace("      then again otherwise \"Send back\"\n", "      then again otherwise \"Send back\"\n      then stopped @id=give-up when \"Give up\" if chosen\n");
+        BpmnFault.NotDrawn missing = notDrawn(text);
+        String drawn = BpmnFixes.draw(text, missing).orElseThrow();
+        BpmnDiagram diagram = Fixtures.sound(drawn);
+        assertEquals(List.of(), without(text, drawn), "every line stays");
+        assertEquals(1, without(drawn, text).size());
+        List<BpmnPoint> points = diagram.layout().flows().get(missing.flow()).points();
+        BpmnBounds again = diagram.layout().shapes().get("again").bounds();
+        for (int i = 1; i < points.size(); i++) {
+            BpmnPoint a = points.get(i - 1);
+            BpmnPoint b = points.get(i);
+            assertFalse(meet(new BpmnBounds(Math.min(a.x(), b.x()), Math.min(a.y(), b.y()), Math.abs(a.x() - b.x()) + 0.1,
+                    Math.abs(a.y() - b.y()) + 0.1), again), "it goes through the decision: " + points);
+        }
+        assertEquals(Optional.empty(), BpmnFixes.draw(drawn, missing), "it is drawn already");
+    }
+
+    @Test
+    void aSecondArrowBetweenTheSameStepsIsToldApartByItsIdentifier() {
+        String text = REVIEW.replace("      then stopped otherwise\n", "      then stopped otherwise\n      then stopped @id=late when \"too late\"\n")
+                .replace("  again then stopped:", "  again then stopped @id=late:").replace("  again then stopped @id=late: 482,60 560,60\n", "  again then stopped @id=late: 482,60 560,60\n");
+        String drawn = BpmnFixes.draw(text, notDrawn(text)).orElseThrow();
+        BpmnDiagram diagram = Fixtures.sound(drawn);
+        assertEquals(2, diagram.layout().flows().keySet().stream().filter(ends -> ends.target().equals("stopped")).count());
+    }
+
+    @Test
+    void aMessageWithNoLineIsDrawn() {
+        String text = Fixtures.text().replaceFirst("(?m)^  hand sends to reader:.*\\n", "");
+        BpmnDiagram diagram = Fixtures.sound(BpmnFixes.draw(text, notDrawn(text)).orElseThrow());
+        assertEquals(Fixtures.sound(Fixtures.text()).process(), diagram.process());
+    }
+
+    @Test
+    void anArrowToAStepWithNoPlaceCannotBeDrawn() {
+        String text = REVIEW.replace(PLACE, "").replace(PATH, "");
+        BpmnFault.NotDrawn missing = (BpmnFault.NotDrawn) problems(text).stream().map(BpmnProblem::fault)
+                .filter(BpmnFault.NotDrawn.class::isInstance).findFirst().orElseThrow();
+        assertEquals(Optional.empty(), BpmnFixes.draw(text, missing));
+    }
+
+    // ------------------------------------------------------------ a step with no place
+
+    @Test
+    void aNewStepBetweenTwoStandsNearThemWithItsArrowsAndTheOldArrowGoes() {
+        String text = REVIEW.replace("      then check when \"Hand in\"\n", """
+                      then spell
+                    task spell: Check the spelling
+                      then check when "Hand in"
+                """);
+        BpmnFixes.Placed placed = BpmnFixes.place(text).orElseThrow();
+        BpmnDiagram diagram = Fixtures.sound(placed.text());
+        assertEquals(List.of("spell"), placed.steps());
+        assertEquals(List.of("draft then spell", "spell then check"), placed.flows().stream().map(BpmnFlowEnds::words).toList());
+        assertEquals(List.of("draft then check"), placed.gone().stream().map(BpmnFlowEnds::words).toList());
+        assertClear(placed);
+        assertNothingMoved(text, diagram, List.of());
+        assertEquals(List.of("  draft then check: 230,60 280,60"), without(text, placed.text()), "only the line of the old arrow goes");
+        assertEquals(3, without(placed.text(), text).size());
+    }
+
+    /** The trial process with wider places, where a new step has less room under the row. */
+    private static String wide(String process) {
+        return process.replaceFirst("(?s)layout:.*", "") + """
+                layout:
+                  review at 0,0 size 780x280
+                  begins at 60,92
+                  draft at 140,68
+                  check at 320,68
+                  again at 510,85
+                  accepted at 357,210
+                  stopped at 660,92
+                  begins then draft: 96,110 140,110
+                  draft then check: 250,110 320,110
+                  check then accepted: 375,152 375,210
+                  check then again: 430,110 510,110
+                  again then draft: 535,85 535,40 195,40 195,68
+                  again then stopped: 560,110 660,110
+                """;
+    }
+
+    @Test
+    void theArrowThatARowOfNewStepsReplacesIsTakenOut() {
+        BpmnFixes.Placed placed = BpmnFixes.place(wide(REVIEW.replace("      then check when \"Hand in\"\n", """
+                      then spell
+                    task spell: Check the spelling
+                      then count
+                    task count: Count the words
+                      then check when "Hand in"
+                """))).orElseThrow();
+        assertEquals(List.of("spell", "count"), placed.steps());
+        assertEquals(List.of("draft then check"), placed.gone().stream().map(BpmnFlowEnds::words).toList());
+        assertClear(placed);
+        Fixtures.sound(placed.text());
+    }
+
+    @Test
+    void theTwoArrowsOfANewStepAreApart() {
+        assertClear(BpmnFixes.place(wide(REVIEW.replace("      then check when \"Hand in\"\n", """
+                      then spell
+                    task spell: Check the spelling
+                      then check when "Hand in"
+                """))).orElseThrow());
+    }
+
+    @Test
+    void aNewArrowDoesNotRunAlongTheStepItLeaves() {
+        BpmnFixes.Placed placed = BpmnFixes.place(wide(REVIEW.replace("    end accepted: Accepted\n", "    end accepted: Accepted\n    end later: Put off\n")
+                .replace("      then again otherwise", "      then later when \"Later\" if chosen\n      then again otherwise"))).orElseThrow();
+        assertClear(placed);
+        BpmnDiagram diagram = Fixtures.sound(placed.text());
+        BpmnBounds check = diagram.layout().shapes().get("check").bounds();
+        List<BpmnPoint> points = diagram.layout().flows().get(placed.flows().getFirst()).points();
+        for (int i = 2; i < points.size(); i++) {
+            BpmnPoint a = points.get(i - 1);
+            BpmnPoint b = points.get(i);
+            assertFalse(meet(new BpmnBounds(Math.min(a.x(), b.x()) - 5, Math.min(a.y(), b.y()) - 5, Math.abs(a.x() - b.x()) + 10,
+                    Math.abs(a.y() - b.y()) + 10), check), points.toString());
+        }
+    }
+
+    @Test
+    void aNewStepAtTheEndStandsToTheRightAndThePoolGetsWider() {
+        String text = REVIEW.replace("    end stopped: Stopped\n", """
+                    task tell: Tell the author
+                      then stopped
+                    end stopped: Stopped
+                    send task file: File the draft
+                """).replace("      then stopped otherwise\n", "      then tell otherwise\n")
+                .replace(PLACE, "  stopped at 640,42\n").replace(PATH, "").replace("size 700x260", "size 700x120")
+                .replace("    end accepted: Accepted\n", "").replace("      then accepted when \"Accept\" if chosen\n", "")
+                .replace("  accepted at 300,180\n", "").replace("  check then accepted: 335,102 335,180\n", "");
+        BpmnFixes.Placed placed = BpmnFixes.place(text).orElseThrow();
+        BpmnDiagram diagram = Fixtures.sound(placed.text());
+        assertEquals(List.of("tell", "file"), placed.steps());
+        BpmnBounds stopped = diagram.layout().shapes().get("stopped").bounds();
+        assertTrue(diagram.layout().shapes().get("file").bounds().x() > stopped.x() + stopped.width(), "nothing leads to it, so it is to the right of the last");
+        assertClear(placed);
+        assertNothingMoved(text, diagram, List.of("review"));
+    }
+
+    @Test
+    void aRowOfNewStepsIsPlacedFromItsBeginning() {
+        String text = REVIEW.replace("then accepted when \"Accept\" if chosen", "then sign when \"Accept\" if chosen")
+                .replace("    end accepted: Accepted\n", """
+                    user task sign: Sign the draft
+                      then send
+                    send task send: Send the draft out
+                      then accepted
+                    end accepted: Accepted
+                """).replace("  accepted at 300,180\n", "").replace("  check then accepted: 335,102 335,180\n", "");
+        BpmnFixes.Placed placed = BpmnFixes.place(text).orElseThrow();
+        BpmnDiagram diagram = Fixtures.sound(placed.text());
+        assertEquals(List.of("sign", "send", "accepted"), placed.steps());
+        assertClear(placed);
+        assertNothingMoved(text, diagram, diagram.layout().shapes().get("review").bounds().width() > 700 ? List.of("review") : List.of());
+        double sign = diagram.layout().shapes().get("sign").bounds().x();
+        double send = diagram.layout().shapes().get("send").bounds().x();
+        assertTrue(sign < send && send < diagram.layout().shapes().get("accepted").bounds().x(), placed.text());
+    }
+
+    @Test
+    void aNewStepStaysInItsLane() {
+        String text = Fixtures.text().replaceFirst("(?m)^(\\s*)task fetch: 2 \\+\\n(.*)\\n\\s*then join\\n", "$1task fetch: 2 +\n$2\n$1  then wrap\n$1task wrap: Wrap it\n$1  then join\n");
+        assertFalse(text.equals(Fixtures.text()));
+        BpmnFixes.Placed placed = BpmnFixes.place(text).orElseThrow();
+        BpmnDiagram diagram = Fixtures.sound(placed.text());
+        assertEquals(List.of("fetch then join"), placed.gone().stream().map(BpmnFlowEnds::words).toList());
+        assertClear(placed);
+        assertNothingMoved(text, diagram, List.of());
+    }
+
+    @Test
+    void aStepWhosePoolHasNoPlaceIsNotPlaced() {
+        assertEquals(Optional.empty(), BpmnFixes.place(REVIEW.substring(0, REVIEW.indexOf("layout:"))));
+        assertEquals(Optional.empty(), BpmnFixes.place(REVIEW), "nothing is without a place");
+    }
+
+    @Test
+    void theFirstStepOfAnEmptyPoolStandsAtItsLeft() {
+        String text = """
+                process: k:Trial[Trial] @id=trial
+                  main pool a: A
+                    start go: Go
+                layout:
+                  a at 0,0 size 400x200
+                """;
+        BpmnDiagram diagram = Fixtures.sound(BpmnFixes.place(text).orElseThrow().text());
+        assertEquals(new BpmnBounds(50, 82, 36, 36), diagram.layout().shapes().get("go").bounds());
+    }
+
     // ------------------------------------------------------------ what is left in the layout
 
     @Test

@@ -16,9 +16,12 @@
 package network.ike.docs.bpmn;
 
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 
@@ -319,13 +322,20 @@ public final class BpmnFixes {
         if (from == null || to == null) {
             return Optional.empty();
         }
+        BpmnShape within = ends.kind() == BpmnFlowKind.SEQUENCE ? diagram.layout().shapes().get(poolOf(diagram, ends.source()).id()) : null;
+        return Optional.of(new BpmnPath(BpmnRoute.between(from.bounds(), to.bounds(), within == null ? null : within.bounds(),
+                around(diagram, ends, ends.source(), target, flows(diagram).get(ends))), null));
+    }
+
+    /** What a flow between two things goes around: all else that is drawn for something the process has. */
+    static BpmnRoute.Around around(BpmnDiagram diagram, BpmnFlowEnds own, String one, String other, String words) {
         List<BpmnBounds> others = new ArrayList<>();
         List<BpmnBounds> names = new ArrayList<>();
         List<List<BpmnPoint>> arrows = new ArrayList<>();
         for (BpmnPool pool : diagram.process().pools()) {
             for (BpmnStep step : pool.allSteps()) {
                 BpmnShape shape = diagram.layout().shapes().get(step.id());
-                if (shape != null && !step.id().equals(ends.source()) && !step.id().equals(target)) {
+                if (shape != null && !step.id().equals(one) && !step.id().equals(other)) {
                     others.add(shape.bounds());
                 }
                 if (shape != null) {
@@ -333,17 +343,159 @@ public final class BpmnFixes {
                 }
             }
         }
-        diagram.layout().flows().forEach((flow, path) -> {
-            if (!flow.equals(ends)) {
+        flows(diagram).forEach((flow, said) -> {
+            BpmnPath path = flow.equals(own) ? null : diagram.layout().flows().get(flow);
+            if (path != null) {
                 arrows.add(path.points());
-                if (path.label() != null) {
-                    names.add(path.label());
-                }
+                BpmnFigures.wordsBeside(said, path).ifPresent(names::add);
             }
         });
-        BpmnShape within = ends.kind() == BpmnFlowKind.SEQUENCE ? diagram.layout().shapes().get(poolOf(ends.source()).id()) : null;
-        return Optional.of(new BpmnPath(BpmnRoute.between(from.bounds(), to.bounds(), within == null ? null : within.bounds(),
-                new BpmnRoute.Around(others, names, arrows)), null));
+        return new BpmnRoute.Around(others, names, arrows, words);
+    }
+
+    // ---------------------------------------------------------------- what the layout lacks
+
+    /**
+     * The text with places for steps that had none.
+     *
+     * @param text  the changed text
+     * @param steps the steps that have a place now, in the order of the text
+     * @param flows the flows from or to them that have a line now
+     * @param gone  the lines that are taken out: an arrow that went from the step before a new one,
+     *              or before a row of them, straight to the step after it, which the process does not have any more
+     */
+    public record Placed(String text, List<String> steps, List<BpmnFlowEnds> flows, List<BpmnFlowEnds> gone) {
+        /** Keeps the lists so that they cannot change. */
+        public Placed {
+            steps = List.copyOf(steps);
+            flows = List.copyOf(flows);
+            gone = List.copyOf(gone);
+        }
+    }
+
+    /**
+     * Gives every step that has no place in the drawing one, and draws its arrows and its messages.
+     * A step goes to the right of the steps that lead to it, in its own lane, where it covers
+     * nothing. Nothing that is drawn is moved; where there is no room the pool gets wider on the
+     * right.
+     *
+     * @param text the block's text
+     * @return the changed text with what has changed; empty when no step can be given a place, as
+     *         when its pool has none itself
+     */
+    public static Optional<Placed> place(String text) {
+        List<String> steps = new ArrayList<>();
+        List<BpmnFlowEnds> flows = new ArrayList<>();
+        List<BpmnFlowEnds> gone = new ArrayList<>();
+        String now = text;
+        for (Optional<BpmnFixes> next = placeNext(now, steps, gone); next.isPresent(); next = placeNext(now, steps, gone)) {
+            now = next.get().text();
+            String placed = steps.getLast();
+            for (BpmnFlowEnds ends : flows(next.get().diagram).keySet()) {
+                if (ends.source().equals(placed) || ends.target().equals(placed)) {
+                    Optional<String> drawn = draw(now, new BpmnFault.NotDrawn(ends));
+                    if (drawn.isPresent()) {
+                        now = drawn.get();
+                        flows.add(ends);
+                    }
+                }
+            }
+        }
+        return steps.isEmpty() ? Optional.empty() : Optional.of(new Placed(now,
+                new BpmnFixes(now).diagram.process().pools().stream().flatMap(pool -> pool.allSteps().stream()).map(BpmnStep::id).filter(steps::contains).toList(),
+                flows, gone));
+    }
+
+    /** Places one step: one that a placed step leads to, when there is one, so that a row of new steps is placed from its beginning. */
+    private static Optional<BpmnFixes> placeNext(String text, List<String> placed, List<BpmnFlowEnds> gone) {
+        BpmnFixes fix = new BpmnFixes(text);
+        Map<String, BpmnShape> shapes = fix.diagram.layout().shapes();
+        List<BpmnFlowEnds> flows = flows(fix.diagram).keySet().stream().filter(ends -> ends.kind() == BpmnFlowKind.SEQUENCE).toList();
+        List<String> ready = new ArrayList<>();
+        List<String> leads = new ArrayList<>();
+        List<String> alone = new ArrayList<>();
+        for (BpmnPool pool : fix.diagram.process().pools()) {
+            for (BpmnStep step : pool.allSteps()) {
+                String id = step.id();
+                if (!shapes.containsKey(id) && !placed.contains(id)) {
+                    boolean after = flows.stream().anyMatch(ends -> ends.target().equals(id) && shapes.containsKey(ends.source()));
+                    boolean before = flows.stream().anyMatch(ends -> ends.source().equals(id) && shapes.containsKey(ends.target()));
+                    (after ? ready : before ? leads : alone).add(id);
+                }
+            }
+        }
+        ready.addAll(leads);
+        ready.addAll(alone);
+        for (String id : ready) {
+            Optional<BpmnPlace.Found> found = BpmnPlace.of(fix.diagram, id);
+            if (found.isPresent()) {
+                fix.place(id, found.get(), flows, gone);
+                placed.add(id);
+                return Optional.of(fix);
+            }
+        }
+        return Optional.empty();
+    }
+
+    private void place(String id, BpmnPlace.Found found, List<BpmnFlowEnds> flows, List<BpmnFlowEnds> gone) {
+        found.wider().forEach((holder, bounds) -> {
+            StringBuilder line = new StringBuilder();
+            BpmnText.shape(line, holder, null, new BpmnLayout(Map.of(holder, new BpmnShape(bounds, diagram.layout().shapes().get(holder).label())), null));
+            instead.put(read.shapeLines().get(holder).number(), line.toString().stripTrailing());
+        });
+        StringBuilder place = new StringBuilder();
+        BpmnText.shape(place, id, diagram.step(id).kind().family(), new BpmnLayout(Map.of(id, new BpmnShape(found.bounds(), null)), null));
+        put(lastShapeLine(), place, 0);
+        read.pathLines().forEach((drawn, line) -> {
+            boolean there = flows(diagram).containsKey(drawn);
+            if (!there && drawn.kind() == BpmnFlowKind.SEQUENCE && flows.stream().anyMatch(ends -> ends.source().equals(drawn.source()) && ends.target().equals(id))
+                    && leads(id, drawn.target(), flows, new HashSet<>())) {
+                remove(line);
+                gone.add(drawn);
+            }
+        });
+    }
+
+    /** Whether a new step leads to a step, itself or through a row of other steps that have no place yet. */
+    private boolean leads(String id, String to, List<BpmnFlowEnds> flows, Set<String> seen) {
+        return seen.add(id) && flows.stream().filter(ends -> ends.source().equals(id)).map(BpmnFlowEnds::target)
+                .anyMatch(next -> next.equals(to) || !diagram.layout().shapes().containsKey(next) && leads(next, to, flows, seen));
+    }
+
+    /**
+     * Draws an arrow or a message that has no line in the drawing, around the steps between.
+     *
+     * @param text    the block's text
+     * @param missing the flow that the layout does not draw
+     * @return the text with a line for it; empty when one of its two ends has no place in the
+     *         drawing, or when it has a line already
+     */
+    public static Optional<String> draw(String text, BpmnFault.NotDrawn missing) {
+        BpmnFixes fix = new BpmnFixes(text);
+        BpmnFlowEnds ends = missing.flow();
+        Map<BpmnFlowEnds, String> flows = flows(fix.diagram);
+        if (!flows.containsKey(ends) || fix.diagram.layout().flows().containsKey(ends)) {
+            return Optional.empty();
+        }
+        // where two flows go the same way, a line of the layout says which it draws
+        boolean alone = flows.keySet().stream().filter(other -> other.ends().equals(ends.ends())).count() == 1;
+        return fix.way(ends, ends.target()).map(way -> {
+            fix.put(fix.lastLayoutLine(), new StringBuilder("  ").append(line(alone ? ends.ends() : ends, way)), 0);
+            return fix.text();
+        });
+    }
+
+    /** Every flow of the process with its words, in the order of the text. */
+    private static Map<BpmnFlowEnds, String> flows(BpmnDiagram diagram) {
+        Map<BpmnFlowEnds, String> flows = new LinkedHashMap<>();
+        for (BpmnPool pool : diagram.process().pools()) {
+            pool.sends().forEach(flow -> flows.put(BpmnFlowEnds.of(pool.id(), flow), flow.name()));
+            for (BpmnStep step : pool.allSteps()) {
+                step.then().forEach(flow -> flows.put(BpmnFlowEnds.of(step.id(), flow), flow.label()));
+                step.sends().forEach(flow -> flows.put(BpmnFlowEnds.of(step.id(), flow), flow.name()));
+            }
+        }
+        return flows;
     }
 
     // ---------------------------------------------------------------- what the layout has too much
@@ -408,6 +560,10 @@ public final class BpmnFixes {
     }
 
     private BpmnPool poolOf(String id) {
+        return poolOf(diagram, id);
+    }
+
+    private static BpmnPool poolOf(BpmnDiagram diagram, String id) {
         for (BpmnPool pool : diagram.process().pools()) {
             if (pool.id().equals(id) || pool.allSteps().stream().anyMatch(step -> step.id().equals(id))) {
                 return pool;

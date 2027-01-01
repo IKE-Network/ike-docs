@@ -28,6 +28,8 @@ final class BpmnRoute {
 
     /** How far an arrow goes straight out of a side before it turns. */
     private static final double STUB = 20;
+    /** The length that the first and the last part have at least where there is room: an arrowhead is 10 long. */
+    private static final double SHORT = 16;
 
     private BpmnRoute() {
     }
@@ -38,8 +40,9 @@ final class BpmnRoute {
      * @param shapes the other shapes
      * @param names  where the names beside shapes and arrows are, those of its own two ends among them
      * @param arrows the points of the other arrows: it may cross one, and does not lie on one
+     * @param words  its own words, which are drawn at its middle and should cover nothing; null or empty for none
      */
-    record Around(List<BpmnBounds> shapes, List<BpmnBounds> names, List<List<BpmnPoint>> arrows) {
+    record Around(List<BpmnBounds> shapes, List<BpmnBounds> names, List<List<BpmnPoint>> arrows, String words) {
     }
 
     /** The middle of a side of a shape, and the direction out of the shape there. */
@@ -64,6 +67,20 @@ final class BpmnRoute {
      * @return the points, two or more
      */
     static List<BpmnPoint> between(BpmnBounds from, BpmnBounds to, BpmnBounds within, Around around) {
+        return best(from, to, within, around).points();
+    }
+
+    /**
+     * A way, with what speaks against it: its length, its turns, and much more for each thing it crosses.
+     *
+     * @param points the points, two or more
+     * @param cost   the less, the better
+     */
+    record Way(List<BpmnPoint> points, double cost) {
+    }
+
+    /** The best way, as {@link #between} gives its points. */
+    static Way best(BpmnBounds from, BpmnBounds to, BpmnBounds within, Around around) {
         List<BpmnPoint> best = null;
         double least = Double.POSITIVE_INFINITY;
         for (Side start : sides(from)) {
@@ -78,7 +95,7 @@ final class BpmnRoute {
                 }
             }
         }
-        return best;
+        return new Way(best, least);
     }
 
     /** The sides in the order they are preferred when nothing else decides: right, below, above, left. */
@@ -153,7 +170,9 @@ final class BpmnRoute {
         for (int i = 1; i < points.size(); i++) {
             BpmnPoint a = points.get(i - 1);
             BpmnPoint b = points.get(i);
-            cost += Math.abs(a.x() - b.x()) + Math.abs(a.y() - b.y());
+            double length = Math.abs(a.x() - b.x()) + Math.abs(a.y() - b.y());
+            cost += length;
+            cost += length < SHORT && (i == 1 || i == points.size() - 1) ? 250 : 0;
             if (i > 1) {
                 BpmnPoint before = points.get(i - 2);
                 boolean back = (a.x() - before.x()) * (b.x() - a.x()) < 0 || (a.y() - before.y()) * (b.y() - a.y()) < 0;
@@ -170,18 +189,39 @@ final class BpmnRoute {
                     cost += together(a, b, arrow.get(k - 1), arrow.get(k)) ? 800 : 0;
                 }
             }
-            cost += crosses(a, b, from, -1) ? 5_000 : 0;
-            cost += crosses(a, b, to, -1) ? 5_000 : 0;
+            // only the part at a shape touches it: another part does not run along its side either
+            cost += crosses(a, b, from, i == 1 ? -1 : 8) ? 5_000 : 0;
+            cost += crosses(a, b, to, i == points.size() - 1 ? -1 : 8) ? 5_000 : 0;
             if (within != null && (b.x() < within.x() || b.x() > within.x() + within.width()
                     || b.y() < within.y() || b.y() > within.y() + within.height())) {
                 cost += 3_000;
             }
         }
+        BpmnBounds words = BpmnFigures.wordsBeside(around.words(), new BpmnPath(points, null)).orElse(null);
+        if (words != null) {
+            for (BpmnBounds shape : around.shapes()) {
+                cost += covers(words, shape) ? 600 : 0;
+            }
+            for (BpmnBounds name : around.names()) {
+                cost += covers(words, name) ? 600 : 0;
+            }
+            for (List<BpmnPoint> arrow : around.arrows()) {
+                for (int k = 1; k < arrow.size(); k++) {
+                    cost += crosses(arrow.get(k - 1), arrow.get(k), words, 1) ? 200 : 0;
+                }
+            }
+            cost += covers(words, from) || covers(words, to) ? 200 : 0;
+        }
         return cost;
     }
 
+    /** Whether two rectangles have a part in common. */
+    private static boolean covers(BpmnBounds a, BpmnBounds b) {
+        return a.x() < b.x() + b.width() && b.x() < a.x() + a.width() && a.y() < b.y() + b.height() && b.y() < a.y() + a.height();
+    }
+
     /** Whether two parts, each level or upright, run along one another. */
-    private static boolean together(BpmnPoint a, BpmnPoint b, BpmnPoint c, BpmnPoint d) {
+    static boolean together(BpmnPoint a, BpmnPoint b, BpmnPoint c, BpmnPoint d) {
         boolean level = Math.abs(a.y() - b.y()) < 0.5 && Math.abs(c.y() - d.y()) < 0.5 && Math.abs(a.y() - c.y()) < 6;
         boolean upright = Math.abs(a.x() - b.x()) < 0.5 && Math.abs(c.x() - d.x()) < 0.5 && Math.abs(a.x() - c.x()) < 6;
         return level && Math.min(Math.max(a.x(), b.x()), Math.max(c.x(), d.x())) - Math.max(Math.min(a.x(), b.x()), Math.min(c.x(), d.x())) > 1

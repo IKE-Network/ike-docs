@@ -88,7 +88,7 @@ public final class BpmnFigures {
     /** The room around the drawing, on each of the four sides. */
     private static final double MARGIN = 5;
     /** The width of the band that holds the turned name of a pool or a lane. */
-    private static final double BAND = 30;
+    static final double BAND = 30;
     /** The size of the type of a name inside a shape. */
     private static final double NAME_SIZE = 12;
     /** The size of the type of a name outside a shape. */
@@ -174,6 +174,75 @@ public final class BpmnFigures {
         List<String> lines = Draft.lines(step.name(), LABEL_SIZE, room.width() > 0 ? room.width() + 2 : LABEL_WIDTH);
         double wide = lines.stream().mapToDouble(line -> FigureText.width(line, LABEL_SIZE, false)).max().orElse(0);
         return Optional.of(new BpmnBounds(room.x() + room.width() / 2 - wide / 2, room.y(), wide, lines.size() * LABEL_SIZE * LEADING));
+    }
+
+    /**
+     * Where the words of a flow are drawn.
+     *
+     * @param words the words; null or empty for none
+     * @param path  the line of the flow
+     * @return the room they take; empty when there are none
+     */
+    static Optional<BpmnBounds> wordsBeside(String words, BpmnPath path) {
+        double[] points = Draft.points(path);
+        if (words == null || words.isBlank() || points.length < 4) {
+            return Optional.empty();
+        }
+        double lead = LABEL_SIZE * LEADING;
+        if (path.label() != null) {
+            BpmnBounds label = path.label();
+            List<String> lines = Draft.lines(words, LABEL_SIZE, label.width() > 0 ? label.width() + 2 : LABEL_WIDTH);
+            double wide = wide(lines);
+            return Optional.of(new BpmnBounds(label.x() + label.width() / 2 - wide / 2, label.y(), wide, lines.size() * lead));
+        }
+        Beside beside = Beside.of(words, points);
+        double wide = wide(beside.lines());
+        return Optional.of(new BpmnBounds(beside.level() ? beside.x() - wide / 2 : beside.x(), beside.top(), wide, beside.lines().size() * lead));
+    }
+
+    /** The width that the words of a flow take beside it, where the layout gives them no place; 0 for none. */
+    static double wordsWidth(String words) {
+        return wide(Draft.lines(words, LABEL_SIZE, LABEL_WIDTH));
+    }
+
+    private static double wide(List<String> lines) {
+        return lines.stream().mapToDouble(line -> FigureText.width(line, LABEL_SIZE, false)).max().orElse(0);
+    }
+
+    /**
+     * Words beside the middle of a flow: above a level part, centred on it, and to the right of an
+     * upright one.
+     *
+     * @param lines the words in lines
+     * @param level whether the part is level
+     * @param x     the middle of the lines on a level part, their left side on an upright one
+     * @param top   the top of the first line
+     */
+    private record Beside(List<String> lines, boolean level, double x, double top) {
+
+        static Beside of(String words, double[] points) {
+            double whole = 0;
+            for (int i = 2; i < points.length; i += 2) {
+                whole += Math.hypot(points[i] - points[i - 2], points[i + 1] - points[i - 1]);
+            }
+            double left = whole / 2;
+            int i = 2;
+            double part = Math.hypot(points[2] - points[0], points[3] - points[1]);
+            while (left > part && i < points.length - 2) {
+                left -= part;
+                i += 2;
+                part = Math.hypot(points[i] - points[i - 2], points[i + 1] - points[i - 1]);
+            }
+            double dx = points[i] - points[i - 2];
+            double dy = points[i + 1] - points[i - 1];
+            double share = part == 0 ? 0 : Math.min(1, left / part);
+            double mx = points[i - 2] + dx * share;
+            double my = points[i - 1] + dy * share;
+            List<String> lines = Draft.lines(words, LABEL_SIZE, LABEL_WIDTH);
+            double high = lines.size() * LABEL_SIZE * LEADING;
+            boolean level = Math.abs(dx) >= Math.abs(dy);
+            return new Beside(lines, level, level ? mx : mx + 6, level ? my - 4 - high : my - high / 2);
+        }
     }
 
     /** The rectangle a name beside a shape is centred in: the one the layout gives, or else one under the shape. */
@@ -533,30 +602,10 @@ public final class BpmnFigures {
                 label(name, path.label(), "bpmn-flow-name");
                 return;
             }
-            double whole = 0;
-            for (int i = 2; i < points.length; i += 2) {
-                whole += Math.hypot(points[i] - points[i - 2], points[i + 1] - points[i - 1]);
-            }
-            double left = whole / 2;
-            for (int i = 2; i < points.length; i += 2) {
-                double dx = points[i] - points[i - 2];
-                double dy = points[i + 1] - points[i - 1];
-                double part = Math.hypot(dx, dy);
-                if (left <= part || i == points.length - 2) {
-                    double share = part == 0 ? 0 : Math.min(1, left / part);
-                    double mx = points[i - 2] + dx * share;
-                    double my = points[i - 1] + dy * share;
-                    List<String> lines = lines(name, LABEL_SIZE, LABEL_WIDTH);
-                    double lead = LABEL_SIZE * LEADING;
-                    boolean level = Math.abs(dx) >= Math.abs(dy);
-                    double first = level ? my - 4 - lines.size() * lead : my - lines.size() * lead / 2;
-                    for (int k = 0; k < lines.size(); k++) {
-                        text(names, level ? mx : mx + 6, first + k * lead, lines.get(k), LABEL_SIZE, null,
-                                level ? Anchor.MIDDLE : Anchor.START, false, "bpmn-flow-name");
-                    }
-                    return;
-                }
-                left -= part;
+            Beside beside = Beside.of(name, points);
+            for (int k = 0; k < beside.lines().size(); k++) {
+                text(names, beside.x(), beside.top() + k * LABEL_SIZE * LEADING, beside.lines().get(k), LABEL_SIZE, null,
+                        beside.level() ? Anchor.MIDDLE : Anchor.START, false, "bpmn-flow-name");
             }
         }
 
