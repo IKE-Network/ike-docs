@@ -33,6 +33,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -79,6 +80,33 @@ class DocumentIdIncludeProcessorTest {
         assertFalse(html.contains("Not shown here"), html);
         assertTrue(html.indexOf("Before.") < html.indexOf("The case body.") && html.indexOf("The case body.") < html.indexOf("After."),
                 "in the include's place");
+    }
+
+    /** Komet's Add Document ID writes the entry under the title, and a topic of the lab has its title below a blank line. */
+    @Test
+    void aTopicOfTheLabWithItsIdentityUnderItsTitleIsIncluded(@TempDir Path folder) throws IOException {
+        write(folder.resolve("topics/teaching.adoc"), topic(":document-id: " + CASE));
+        Path host = write(folder.resolve("host.adoc"),
+                host("include::k:uuid=" + CASE + "[leveloffset=+1,title=\"Case for the teaching conference\"]"));
+
+        String html = convert(host, folder);
+
+        assertFalse(html.contains("Not shown here"), html);
+        assertTrue(html.contains(">A case</h2>"), "the topic's title is a section's heading: " + html);
+        assertTrue(html.indexOf("Before.") < html.indexOf("The topic body.") && html.indexOf("The topic body.") < html.indexOf("After."),
+                "in the include's place");
+    }
+
+    /** A page that explains document IDs shows the entry in a listing, and is not the document the listing names. */
+    @Test
+    void aTopicWithTheIdentityOnlyInAListingIsNotIncluded(@TempDir Path folder) throws IOException {
+        write(folder.resolve("topics/help.adoc"), topic(":topic-status: draft") + "\n----\n= A case\n:document-id: " + CASE + "\n----\n");
+        Path host = write(folder.resolve("host.adoc"), host("include::k:uuid=" + CASE + "[title=\"Case for the teaching conference\"]"));
+
+        String html = convert(host, folder);
+
+        assertTrue(html.contains(NOT_SHOWN), html);
+        assertFalse(html.contains("The topic body."), html);
     }
 
     @Test
@@ -157,6 +185,71 @@ class DocumentIdIncludeProcessorTest {
         attributes.put("tag", "brief");
         attributes.put("1", "positional");
         assertEquals("leveloffset=+1,tag=brief", DocumentIdIncludeProcessor.attributeList(attributes), "the title is the placeholder's alone");
+    }
+
+    @Test
+    void aTitleBelowABlankLineIsInTheHeader() {
+        String entry = ":document-id: " + CASE;
+        assertEquals(Optional.of(CASE), declared(topic(entry)), "under the title");
+        assertEquals(Optional.of(CASE), declared(topic(":topic-id: a-case\n" + entry + "\n:topic-status: draft")), "among other entries there");
+        assertEquals(Optional.of(CASE), declared("// a-case\n:topic-id: a-case\n" + entry + "\n\n[[a-case]]\n= A case\n\nText."), "above the title");
+        assertEquals(Optional.of(CASE), declared("\n\n= A case\n" + entry), "blank lines first");
+        assertEquals(Optional.of(CASE), declared("[[a-case]]\n[role=case]\n\n= A case\nAda Lovelace <ada@example.org>\nv1.0, 2026-12-31\n" + entry),
+                "below the author and revision lines");
+        assertEquals(Optional.of(CASE), declared("ifdef::web[]\n:toc:\nendif::[]\nifndef::web[:toc: left]\n\n= A case\n" + entry), "conditions above the title");
+        assertEquals(Optional.of(CASE), declared("include::settings.adoc[]\n\n= A case\n" + entry), "an include above the title");
+        assertEquals(Optional.of(CASE), declared("////\nA note.\n\n= Not the title\n\n////\n\n= A case\n" + entry), "a comment block above the title");
+        assertEquals(Optional.of(CASE), declared("\uFEFF= A case\n" + entry), "a file that begins with a byte order mark");
+        assertEquals(Optional.of(CASE), declared("\uFEFF" + entry + "\n\nText."), "the same, with the entry first");
+        assertEquals(Optional.of(CASE), declared(":toc:\n\n" + entry + "\n\nText."), "a file without a title");
+    }
+
+    @Test
+    void aHeaderOfAnyLengthIsRead() {
+        StringBuilder header = new StringBuilder("// a-case\n");
+        for (int i = 0; i < 70; i++) {
+            header.append(":a").append(i).append(": ").append(i).append('\n');
+        }
+        assertEquals(Optional.of(CASE), declared(header + "\n= A case\n:document-id: " + CASE));
+    }
+
+    @Test
+    void whatIsNoEntryOfTheHeaderNamesNothing() {
+        String entry = ":document-id: " + CASE;
+        assertEquals(Optional.empty(), declared(topic(":topic-status: draft") + "\n" + entry), "in the body");
+        assertEquals(Optional.empty(), declared(topic(":topic-status: draft") + "\n----\n" + entry + "\n----"), "in a listing");
+        assertEquals(Optional.empty(), declared("----\n" + entry + "\n----\n\n= A case"), "in a listing above the title");
+        assertEquals(Optional.empty(), declared("== Section\n" + entry), "under a section of a file without a title");
+        assertEquals(Optional.empty(), declared(":toc:\n\nText.\n" + entry), "in a paragraph of a file without a title");
+        assertEquals(Optional.empty(), declared("// " + entry + "\n\n= A case"), "in a comment");
+        assertEquals(Optional.empty(), declared("////\n" + entry + "\n\n" + entry + "\n////\n\n= A case"), "in a comment block");
+        assertEquals(Optional.empty(), declared("= A case\n////\n\n" + entry + "\n////\n:toc:"), "in a comment block under the title");
+        assertEquals(Optional.empty(), declared("/////\n////\n" + entry + "\n/////\n\n= A case"), "a block ends at a line as long as its first");
+        assertEquals(Optional.empty(), declared(":note: as in \\\n" + entry + "\n\n= A case"), "in the value of another entry");
+        assertEquals(Optional.empty(), declared(topic(":document-id: not-a-uuid\n" + entry)), "the first entry is the one that counts");
+    }
+
+    /** A topic as the lab writes one: comments and entries, a blank line, then the anchor and the title, with a line under it. */
+    private static String topic(String underTheTitle) {
+        return """
+                // a-case
+                // Topic: A case
+                // Status: draft
+                :topic-id: a-case
+                :topic-type: concept
+                :topic-keywords: case, teaching conference, \\
+                  document ID
+
+                [[a-case]]
+                = A case
+                %s
+
+                The topic body.
+                """.formatted(underTheTitle);
+    }
+
+    private static Optional<UUID> declared(String text) {
+        return DocumentIdIncludeProcessor.declared(text.lines().toList());
     }
 
     private static String host(String include) {

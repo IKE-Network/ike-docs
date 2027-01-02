@@ -53,9 +53,8 @@ import java.util.regex.Pattern;
  * to ask, so it looks for a file instead: under the document's source folder (its base directory,
  * the folder of the document, and the folder the {@code adoc} attribute names, when set) the
  * {@code .adoc} file whose header names that identity with {@code :document-id:}, as Komet reads
- * it (the lines up to the first blank line, at most 60). The include is then the built-in one of
- * that file, with the directive's other attributes ({@code leveloffset}, {@code tag},
- * {@code lines}) as written.
+ * it ({@link #declared}). The include is then the built-in one of that file, with the directive's
+ * other attributes ({@code leveloffset}, {@code tag}, {@code lines}) as written.
  *
  * <p>When no file there names the identity, the include shows one line in its place:
  * <em>Not shown here: &lt;title&gt; is kept in a knowledge base. Open this document in Komet to
@@ -74,10 +73,17 @@ public class DocumentIdIncludeProcessor extends IncludeProcessor {
     /** The role of the paragraph that stands for a document not shown. */
     static final String ROLE = "not-shown";
 
-    private static final Pattern ENTRY = Pattern.compile("^:" + ATTRIBUTE + ":(?:[ \\t]+(.*?))?[ \\t]*$");
+    private static final Pattern ID = Pattern.compile("^:" + ATTRIBUTE + ":(?:[ \\t]+(.*))?$");
+    private static final Pattern ENTRY = Pattern.compile("^:!?\\w[\\w-]*!?:(?:[ \\t].*)?$");
+    private static final Pattern TITLE = Pattern.compile("^=[ \\t]+\\S.*$");
+    private static final Pattern COMMENT_BLOCK = Pattern.compile("^/{4,}$");
 
-    /** How many lines a header is read for, as Komet reads it. */
-    private static final int HEADER_LINES = 60;
+    /** What else may stand above the title: a comment, a line in brackets such as the title's anchor, an include or a condition. */
+    private static final Pattern ABOVE_TITLE = Pattern.compile(
+            "^(?://(?!/).*|\\[.*]|include::.*\\[.*]|(?:ifdef|ifndef)::.+\\[.*]|ifeval::\\[.*]|endif::.*\\[])$");
+
+    /** The mark some programs put before the first letter of a file. */
+    private static final String BYTE_ORDER_MARK = "\uFEFF";
 
     /** The identity each file's header names, by real path, kept while the file is unchanged. */
     private static final Map<Path, Header> HEADERS = new ConcurrentHashMap<>();
@@ -133,28 +139,62 @@ public class DocumentIdIncludeProcessor extends IncludeProcessor {
     }
 
     /**
-     * The identity a file's header names, as Komet reads it.
+     * The identity a file's header names, by the rule of Komet's own reader ({@code DocumentHeader} in
+     * {@code komet-stamped-document-plugin}), since Komet writes the entry.
      *
-     * @param lines the file's first lines
-     * @return the identity, or empty when the header names none or names something that is not a UUID
+     * <p>Comments, attribute entries, lines in brackets, includes, conditions and blank lines may stand above the
+     * title, as in the topics of the lab, which have their title below a blank line. The first blank line under the
+     * title ends the header. In a file without a title, the first line that is none of these ends it. An entry inside
+     * a comment block, or in the value of the entry above it, is not one of the header's.
+     *
+     * @param lines the file's lines, read only as far as the header goes
+     * @return the identity of the first {@code :document-id:} entry, or empty when the header has none or it is not a UUID
      */
-    static Optional<UUID> declared(List<String> lines) {
-        int limit = Math.min(HEADER_LINES, lines.size());
-        for (int i = 0; i < limit; i++) {
-            String line = lines.get(i);
-            if (line.isBlank()) {
-                break;
+    static Optional<UUID> declared(Iterable<String> lines) {
+        boolean first = true;
+        boolean titled = false;
+        boolean continued = false;
+        String commentEnd = null;
+        for (String written : lines) {
+            String line = (first && written.startsWith(BYTE_ORDER_MARK) ? written.substring(1) : written).stripTrailing();
+            first = false;
+            if (commentEnd != null) {
+                commentEnd = line.equals(commentEnd) ? null : commentEnd;
+                continue;
             }
-            Matcher m = ENTRY.matcher(line);
-            if (m.matches()) {
-                try {
-                    return Optional.of(UUID.fromString(m.group(1) == null ? "" : m.group(1).strip()));
-                } catch (IllegalArgumentException notAUuid) {
+            if (continued && !line.isEmpty()) {
+                continued = line.endsWith(" \\");
+                continue;
+            }
+            continued = false;
+            Matcher id = ID.matcher(line);
+            if (id.matches()) {
+                return uuid(id.group(1));
+            }
+            if (line.isEmpty()) {
+                if (titled) {
+                    return Optional.empty();
+                }
+            } else if (COMMENT_BLOCK.matcher(line).matches()) {
+                commentEnd = line;
+            } else if (ENTRY.matcher(line).matches()) {
+                continued = line.endsWith(" \\");
+            } else if (!titled) {
+                titled = TITLE.matcher(line).matches();
+                if (!titled && !ABOVE_TITLE.matcher(line).matches()) {
                     return Optional.empty();
                 }
             }
         }
         return Optional.empty();
+    }
+
+    private static Optional<UUID> uuid(String value) {
+        try {
+            return value == null ? Optional.empty() : Optional.of(UUID.fromString(value.strip()));
+        } catch (IllegalArgumentException notAUuid) {
+            return Optional.empty();
+        }
     }
 
     /**
@@ -255,17 +295,10 @@ public class DocumentIdIncludeProcessor extends IncludeProcessor {
             if (known != null && known.modified() == modified && known.size() == attrs.size()) {
                 return known.identity();
             }
-            List<String> lines = new ArrayList<>();
+            Optional<UUID> identity;
             try (BufferedReader in = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
-                String line;
-                while (lines.size() < HEADER_LINES && (line = in.readLine()) != null) {
-                    lines.add(line);
-                    if (line.isBlank()) {
-                        break;
-                    }
-                }
+                identity = declared(in.lines()::iterator);
             }
-            Optional<UUID> identity = declared(lines);
             HEADERS.put(file, new Header(modified, attrs.size(), identity));
             return identity;
         } catch (IOException | RuntimeException unreadable) {
