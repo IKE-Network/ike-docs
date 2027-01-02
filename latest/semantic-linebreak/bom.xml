@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<bom serialNumber="urn:uuid:16da457c-c849-3f5e-aaf5-751ea0c10270" version="1" xmlns="http://cyclonedx.org/schema/bom/1.6">
+<bom serialNumber="urn:uuid:1e4c2f2f-4bed-36b9-b8ab-c97f5eb5da7b" version="1" xmlns="http://cyclonedx.org/schema/bom/1.6">
   <metadata>
     <lifecycles>
       <lifecycle>
@@ -27,18 +27,18 @@
         </component>
       </components>
     </tools>
-    <component type="library" bom-ref="pkg:maven/network.ike.docs/semantic-linebreak@159?type=maven-plugin">
+    <component type="library" bom-ref="pkg:maven/network.ike.docs/semantic-linebreak@160?type=maven-plugin">
       <publisher>IKE Network</publisher>
       <group>network.ike.docs</group>
       <name>semantic-linebreak</name>
-      <version>159</version>
+      <version>160</version>
       <description>Maven plugin that puts AsciiDoc prose in the one form of semantic line breaks, with Asciidoctor deciding what is prose</description>
       <licenses>
         <license>
           <id>Apache-2.0</id>
         </license>
       </licenses>
-      <purl>pkg:maven/network.ike.docs/semantic-linebreak@159?type=maven-plugin</purl>
+      <purl>pkg:maven/network.ike.docs/semantic-linebreak@160?type=maven-plugin</purl>
       <externalReferences>
         <reference type="website">
           <url>https://github.com/IKE-Network/ike-docs</url>
@@ -507,32 +507,32 @@
         </reference>
       </externalReferences>
     </component>
-    <component type="library" bom-ref="pkg:maven/network.ike.docs/semantic-linebreak-core@159?type=jar">
+    <component type="library" bom-ref="pkg:maven/network.ike.docs/semantic-linebreak-core@160?type=jar">
       <publisher>IKE Network</publisher>
       <group>network.ike.docs</group>
       <name>semantic-linebreak-core</name>
-      <version>159</version>
+      <version>160</version>
       <description>The one engine for semantic line breaks in AsciiDoc prose (design-2026-12-04-semantic-line-breaks):
         the IKE dialect reader Komet uses to read an IKE Document, moved here from stamp-adoc-core as it was,
         and the rules of the one form. Plain Java with no dependencies, compiled for Java 21, so that the Maven
         tool, Komet and the IntelliJ plugin can all load it.</description>
       <scope>required</scope>
       <hashes>
-        <hash alg="MD5">693b852fd48ca1d31524195c7b4c4a85</hash>
-        <hash alg="SHA-1">431d43eb8e6cf5b0625a9fb8613beced19a03a2e</hash>
-        <hash alg="SHA-256">46380cb98d4240d6d8a76f6328e4d573975f9860186ac76281be68e5753327b3</hash>
-        <hash alg="SHA-512">571b745ecfc43f9f9a508ec876fd780fe6bb9b2bc000145b792c05a2768e7fdbbfb3399f4684ab7e45233e5ad1b5e7da1c28dce717f51956cc68fd50bff54acc</hash>
-        <hash alg="SHA-384">3a09e80c0f5752578dd5845103e48f89d210b9ae016aac417fb750d038756512e1befd475dfb193664e27baaa2dde465</hash>
-        <hash alg="SHA3-384">506ab0875317b28709aaf16a185ef8a4e436cb3612e578cd26520ea6c49a0b02b514641e51bf5757b76eab6e427d1d3e</hash>
-        <hash alg="SHA3-256">4f7184f9fa70a84cd1b49592abacfcd572bd25811451fc1722a68c726903a691</hash>
-        <hash alg="SHA3-512">3048e4c002042cbe485f810529a7c045842ae75c45182068ec76d40f4e2651096253e3a18169e99d8bdd4f4ebec9ad0b3d41829aa93617f8e2c70dc6338bc422</hash>
+        <hash alg="MD5">c9894903d3bde3c815d9dcaf72455596</hash>
+        <hash alg="SHA-1">353842a451af694c843961d140e1dc4c506de0c6</hash>
+        <hash alg="SHA-256">9b32dcb40454c8c29e79c5ad5f779e095fb342a94aec97fa3a52c3fd34f33b24</hash>
+        <hash alg="SHA-512">79dd95de505407515f274649cc39e36331b40079ecd41bfa7d190deb839734f48273a3b77f5902b092c097ac0f9e139a0af70314ccc4def39040c61d8a122a56</hash>
+        <hash alg="SHA-384">93c58c062c34e55ef0985f4706de516bc387866bbacfcdb07681aa684b1e02fe8d52edbb3d1e21aa22fd4dad14e85814</hash>
+        <hash alg="SHA3-384">0d2584b0f1f42df2a72a26911d1a3509b276d3e86b8a274faa0afd8e2fcfe7be4811e4af790a300b087db4a23b0efbae</hash>
+        <hash alg="SHA3-256">47ff1bb47b1580f3637297157d224dcbc3d4c4e5a76f836b7ad153bba0bf4950</hash>
+        <hash alg="SHA3-512">7a71ae7a7b6a35f8e83a279ef6be4d4a7d5b0e6e33eaee004e95864eadb58394653e7e6cc44388cf0a648f070d0e87add69ba0401fdbf5f997207a64a5ef0a0e</hash>
       </hashes>
       <licenses>
         <license>
           <id>Apache-2.0</id>
         </license>
       </licenses>
-      <purl>pkg:maven/network.ike.docs/semantic-linebreak-core@159?type=jar</purl>
+      <purl>pkg:maven/network.ike.docs/semantic-linebreak-core@160?type=jar</purl>
       <externalReferences>
         <reference type="website">
           <url>https://github.com/IKE-Network/ike-docs</url>
@@ -545,32 +545,32 @@
         </reference>
       </externalReferences>
     </component>
-    <component type="library" bom-ref="pkg:maven/network.ike.docs/semantic-linebreak-asciidoctor@159?type=jar">
+    <component type="library" bom-ref="pkg:maven/network.ike.docs/semantic-linebreak-asciidoctor@160?type=jar">
       <publisher>IKE Network</publisher>
       <group>network.ike.docs</group>
       <name>semantic-linebreak-asciidoctor</name>
-      <version>159</version>
+      <version>160</version>
       <description>Asciidoctor as the authority the one engine of semantic line breaks asks what a document's prose is and
         whether a change leaves its render as it was (design-2026-12-04-semantic-line-breaks, decision 7), on the
         Java implementation of AsciidoctorJ 4. The Maven tool and Komet both use it, so a document breaks the same
         way in the documentation build and in Komet. No JRuby.</description>
       <scope>required</scope>
       <hashes>
-        <hash alg="MD5">1e82c9fe1ef9d2663e7c837403e4b1da</hash>
-        <hash alg="SHA-1">197d187999b9a6fd683ac82d86093145149387ee</hash>
-        <hash alg="SHA-256">e48dd84f283660ba6300c6a56e4a5a6c953f057e3b4066655eb1d1a5e9d85216</hash>
-        <hash alg="SHA-512">00c8a7a872292e7da4a6c6de321ea28395ec214283b98c27c35b09a538fdfc751288acacbed4e00225a0a3306b0da3203741c1f41f94839099a2f8a29b8aa443</hash>
-        <hash alg="SHA-384">6f61edcb891bf22eb4d5c69c9bcda48f45875432e1d48f186a743485761fa0d18117ab4499b810fe01d2c8b4ed27c203</hash>
-        <hash alg="SHA3-384">e20a7ef5a89a1c832ce8a7bdfc0e0dc31c38039bb5be6347d2ef7d06748ef2a568e657dffd65edf6fa3ceed5aa3ccb98</hash>
-        <hash alg="SHA3-256">c1f52516afd75be5daccf321bf8e82ebf8c2c298227bf5f95a167f01babb6165</hash>
-        <hash alg="SHA3-512">359079f6c7931b216b16b015102e7eddc8689da00028dfe861657d45b6e1df96985d87103d101c8b0908e6f1124ee22fa5034bc2552ad9a079cb530d976a915e</hash>
+        <hash alg="MD5">b2b87533a591f32fe7175ef522e81b13</hash>
+        <hash alg="SHA-1">549733301df0b1eeda1438f82d16a4a88cab4bf9</hash>
+        <hash alg="SHA-256">5664308463ff98fd8b807586e644961f174d4c83dc4180c15acc2e20f52fde17</hash>
+        <hash alg="SHA-512">99e72d2ef1286c2c641bee2becc3a65f8b3e64abf77a0809d49a2512af89fd7dc21699f1c90e0137be25f0c96319cdd43676a64dc2bf402cd57d20e2db23466b</hash>
+        <hash alg="SHA-384">fded14167ebe7c9d5c89cc548220b2e550296c1b020dc9483d88f0c4352e821701f4fee2abf0cf349d6cafd5a3d07391</hash>
+        <hash alg="SHA3-384">3c635753344c354393cdaf0776880b5e0b53dd9ea103a85d062b9f61239bca983f9743c12d300a9bd8ee59c2af976b49</hash>
+        <hash alg="SHA3-256">800974f4fabd76cb2319c3478379fe21cd2d5484116255ae8ccc8210662e30f3</hash>
+        <hash alg="SHA3-512">e1bfd64b5132edf5a7326eb7014d48b8bbc375c56a028320b0faee7f1e2ce19ec01b4e4fbb009fe12e91ad4cc22eb6e63c7f428f203ae7d43fdc88e16cac51bc</hash>
       </hashes>
       <licenses>
         <license>
           <id>Apache-2.0</id>
         </license>
       </licenses>
-      <purl>pkg:maven/network.ike.docs/semantic-linebreak-asciidoctor@159?type=jar</purl>
+      <purl>pkg:maven/network.ike.docs/semantic-linebreak-asciidoctor@160?type=jar</purl>
       <externalReferences>
         <reference type="website">
           <url>https://github.com/IKE-Network/ike-docs</url>
@@ -796,11 +796,11 @@
     </component>
   </components>
   <dependencies>
-    <dependency ref="pkg:maven/network.ike.docs/semantic-linebreak@159?type=maven-plugin">
+    <dependency ref="pkg:maven/network.ike.docs/semantic-linebreak@160?type=maven-plugin">
       <dependency ref="pkg:maven/org.apache.maven/maven-plugin-api@3.9.9?type=jar"/>
       <dependency ref="pkg:maven/org.apache.maven.plugin-tools/maven-plugin-annotations@3.15.1?type=jar"/>
-      <dependency ref="pkg:maven/network.ike.docs/semantic-linebreak-core@159?type=jar"/>
-      <dependency ref="pkg:maven/network.ike.docs/semantic-linebreak-asciidoctor@159?type=jar"/>
+      <dependency ref="pkg:maven/network.ike.docs/semantic-linebreak-core@160?type=jar"/>
+      <dependency ref="pkg:maven/network.ike.docs/semantic-linebreak-asciidoctor@160?type=jar"/>
       <dependency ref="pkg:maven/network.ike.tooling/ike-build-standards@289?classifier=claude&amp;type=zip"/>
       <dependency ref="pkg:maven/network.ike/ike-base-parent@15?classifier=site-theme&amp;type=zip"/>
       <dependency ref="pkg:maven/network.ike.tooling/ike-build-standards@289?classifier=site-theme&amp;type=zip"/>
@@ -832,9 +832,9 @@
     <dependency ref="pkg:maven/org.codehaus.plexus/plexus-classworlds@2.8.0?type=jar"/>
     <dependency ref="pkg:maven/org.codehaus.plexus/plexus-xml@3.0.1?type=jar"/>
     <dependency ref="pkg:maven/org.apache.maven.plugin-tools/maven-plugin-annotations@3.15.1?type=jar"/>
-    <dependency ref="pkg:maven/network.ike.docs/semantic-linebreak-core@159?type=jar"/>
-    <dependency ref="pkg:maven/network.ike.docs/semantic-linebreak-asciidoctor@159?type=jar">
-      <dependency ref="pkg:maven/network.ike.docs/semantic-linebreak-core@159?type=jar"/>
+    <dependency ref="pkg:maven/network.ike.docs/semantic-linebreak-core@160?type=jar"/>
+    <dependency ref="pkg:maven/network.ike.docs/semantic-linebreak-asciidoctor@160?type=jar">
+      <dependency ref="pkg:maven/network.ike.docs/semantic-linebreak-core@160?type=jar"/>
       <dependency ref="pkg:maven/org.asciidoctor/asciidoctorj-api@4.0.0-alpha-ike-1?type=jar"/>
       <dependency ref="pkg:maven/org.asciidoctor/asciidoctorj-java@4.0.0-alpha-ike-1?type=jar"/>
     </dependency>

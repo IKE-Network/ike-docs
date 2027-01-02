@@ -1,6 +1,6 @@
 ---
-date_published: 2026-12-31
-date_modified: 2026-12-31
+date_published: 2027-01-01
+date_modified: 2027-01-01
 canonical_url: https://ike.network/ike-docs/summary.html
 ---
 
@@ -27,5 +27,5 @@ canonical_url: https://ike.network/ike-docs/summary.html
 | --- | --- |
 | GroupId | network.ike.docs |
 | ArtifactId | ike-docs |
-| Version | 159 |
+| Version | 160 |
 | Type | pom |

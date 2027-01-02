@@ -1,7 +1,7 @@
 {
   "bomFormat" : "CycloneDX",
   "specVersion" : "1.6",
-  "serialNumber" : "urn:uuid:2ff8e14b-0e88-318f-9119-0b66b528ae9f",
+  "serialNumber" : "urn:uuid:d3c86cb9-b581-38b3-8c55-c726831d7324",
   "version" : 1,
   "metadata" : {
     "lifecycles" : [
@@ -57,11 +57,11 @@
     },
     "component" : {
       "type" : "library",
-      "bom-ref" : "pkg:maven/network.ike.docs/koncept-asciidoc-extension@159?type=jar",
+      "bom-ref" : "pkg:maven/network.ike.docs/koncept-asciidoc-extension@160?type=jar",
       "publisher" : "IKE Network",
       "group" : "network.ike.docs",
       "name" : "koncept-asciidoc-extension",
-      "version" : "159",
+      "version" : "160",
       "description" : "AsciidoctorJ extension providing inline Koncept markup (k:ConceptName[]) with SVG badge rendering and auto-generated Referenced Koncepts glossary with description logic axiom display.",
       "licenses" : [
         {
@@ -70,7 +70,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/network.ike.docs/koncept-asciidoc-extension@159?type=jar",
+      "purl" : "pkg:maven/network.ike.docs/koncept-asciidoc-extension@160?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -104,45 +104,45 @@
   "components" : [
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/network.ike.docs/koncept-core@159?type=jar",
+      "bom-ref" : "pkg:maven/network.ike.docs/koncept-core@160?type=jar",
       "publisher" : "IKE Network",
       "group" : "network.ike.docs",
       "name" : "koncept-core",
-      "version" : "159",
+      "version" : "160",
       "description" : "Rendering-agnostic Koncept core (ike-issues#623): the shared, JavaFX-free component-kind scheme (KonceptKind) and the locked stamp-sigil pentagon geometry (StampSigilGeometry), consumed by the koncept AsciiDoc extension and — downstream in the release cascade — by Komet.",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "7e5df92b70e354248725105130828a58"
+          "content" : "894b96f6fbd57c8739a973d818cd5353"
         },
         {
           "alg" : "SHA-1",
-          "content" : "0fec6ed5b75a3c6101c1ee2bb4dd62618152f175"
+          "content" : "7dcee1371db0c95945a3512291817fa057ff1cd3"
         },
         {
           "alg" : "SHA-256",
-          "content" : "311b25012da69c418101e0a6e00a22615cb801263952703c4bed5796fea0c999"
+          "content" : "6381542cd01f9f714b4ca0fb45cbae4d83d8d88cee07b36e75b843fe01429ab0"
         },
         {
           "alg" : "SHA-512",
-          "content" : "8a58839546c3f6569a7565b372a87d2a651e6568db658196a13d91381e0ccd332990475cfe7940ee4b31bbaa950bc948a8bdebac2d75f13cde0fd9501259fe17"
+          "content" : "3f38e8cc3ab7b88492e12cb1313541137d7ef89c4453669a37ae54128b15c5f51b9a679e15a5b1468c93167cd9312ca967b040f3a93d8e1565edb0a4596f86b5"
         },
         {
           "alg" : "SHA-384",
-          "content" : "96af28c91dde62cd5f9e5ea861dd62fd54245ef7dc0f81bda7abaa6880ca4b90950f7f731621948c527c9f5dea114642"
+          "content" : "54129c9baae55ac30151878e566ba25a9949cb36ed5428ab78da617fd5f94f06d8e28873a69ac33a836e43bfecbc3dc2"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "d4ccd0542d15e3494d1222ea773f338565ba3cae2d5c1487f8dbc7a191e39279136d9dad7d0ea99096376a89a032f875"
+          "content" : "9ca23b9377817c8372531c7270976fe4b8cdd51f3e2e4e7111f34f1347ac4e9cf0a8f31636cc0dcd36c6e6a7429f6d5d"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "ec8a417d544932de241cf00a58b723a5b73448998d521e640d2efaa8b0989db2"
+          "content" : "c7729d75d5e73e907b8b56118fa79e7717b53fd0947476082c4f45bcc33c27df"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "09acd3b9db4e6bc980fac35eaa03657c7c9911274702957095dc0dd72bf5035bd94d0d1852b6ba9d3fe6ce262a73a85332b8ee8b73b4fa70f00edf5fc7485bf9"
+          "content" : "9e2dc736d73fdd00331b4a5d06787afb4bf253b9f26c59f45565d8347ac5ece3e2bc440c29465fcf47edb6d61d42886434c4c99f7c57a869b03966da716161b6"
         }
       ],
       "licenses" : [
@@ -152,7 +152,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/network.ike.docs/koncept-core@159?type=jar",
+      "purl" : "pkg:maven/network.ike.docs/koncept-core@160?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -170,45 +170,45 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/network.ike.docs/source-coloring-core@159?type=jar",
+      "bom-ref" : "pkg:maven/network.ike.docs/source-coloring-core@160?type=jar",
       "publisher" : "IKE Network",
       "group" : "network.ike.docs",
       "name" : "source-coloring-core",
-      "version" : "159",
+      "version" : "160",
       "description" : "The one source coloring for IKE documents (IKE-Network/ike-issues#1442): tokenizers for the languages of source blocks and for AsciiDoc itself, with one palette. The doc build draws its tokens as HTML spans; Komet draws them as colored runs in the text view of an IKE Document. Plain Java with no dependencies, compiled for Java 21, so that the Maven tool and Komet can both load it.",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "49fbb3f4acedb5e65d34fce9ef4ab9bc"
+          "content" : "3dc842eb88c1905de6cfa4eb17f5f006"
         },
         {
           "alg" : "SHA-1",
-          "content" : "5582608716c4841fde079dda3b5f39cbcaec5825"
+          "content" : "9f3ab73be617218944546af6402e8f42498be612"
         },
         {
           "alg" : "SHA-256",
-          "content" : "39e2074a509f4b5f709382a7fa8bea2cf989b128ba697bf9598664b366f9b423"
+          "content" : "e3548e45a9b0109947ac5e4a54e60b808b775113e0b3f03334aeb0bbf141fd54"
         },
         {
           "alg" : "SHA-512",
-          "content" : "6a587a9d87efea28fc29d5089aa3d07b3e29b5850b389e88b03c6be529781e9e0bcd335e4fd13378288ca4c1bdb2852920467539a608d44d7e962730a5de0e73"
+          "content" : "90f44cdafd2d001011afa1d039ac7d4e9087160e6955e49bb7285f6b1720936e461e4695b067e60b12a3b65d81aced665011c1ae8776e687ce186b8421f6165a"
         },
         {
           "alg" : "SHA-384",
-          "content" : "914236c495de0c8dfb652f6be2a5504fecd21c8586d34c144035964cd5488a2697c47dcfeccb04e9a31e9d56df1dda07"
+          "content" : "2304fd43b3865378c149d1315e3909f5586e7b968d79689feb2efcde0ddb13a0a8818345de7f9b1e039a60d462586765"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "c3afa709e4ec68e7523c49a67c26f97200be8069d6d3be5d9e82ab82243dbabc1eb679703609b4d1fe918e246faeeadf"
+          "content" : "d951524d12cbdae85e986f9061148e99d825a7281118fdccb8ad362a55e7a5d6d3ac00e651c4bef21a26c55cb5e39d72"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "6f88083a09c6b5dad0b5daaab1d83bf1461950fdc619792599c9507a0abfc20e"
+          "content" : "454ed6a244fb6af74cc810bd8780528b3ee67d44d4bf1e4cf421ed7ea39aed1d"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "f539bd6a4f15c1b278de6cc26cd51a9d89d68dfaba850dc8954b4a8f3be7a9741b470d8d429812ae1c1d89a594208eaa0ab246d40378e64fc92e113b12f50ab0"
+          "content" : "99e3ee542bed0e0398a578506227d35c0a95af41d177814cf10f64c523f7db3e35884165ed103c613488cdcf1288616c281159c9b4910ddc667884a6e053406b"
         }
       ],
       "licenses" : [
@@ -218,7 +218,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/network.ike.docs/source-coloring-core@159?type=jar",
+      "purl" : "pkg:maven/network.ike.docs/source-coloring-core@160?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -236,45 +236,45 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/network.ike.docs/bpmn-core@159?type=jar",
+      "bom-ref" : "pkg:maven/network.ike.docs/bpmn-core@160?type=jar",
       "publisher" : "IKE Network",
       "group" : "network.ike.docs",
       "name" : "bpmn-core",
-      "version" : "159",
+      "version" : "160",
       "description" : "The model of a BPMN diagram as a [bpmn] block of an IKE Document holds it (IKE-Network/ike-issues#1518): the diagram as Java records, the reader and writer of the block's text in its two parts, the process and the layout, and the reader and writer of BPMN 2.0 XML with its diagram interchange. Plain Java with no dependencies and no knowledge base, so that the documentation build and Komet both use it.",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "e3e715c89517c7caea0c3ad12fabc91e"
+          "content" : "3baa208a522252f09b527b4837ee4c2d"
         },
         {
           "alg" : "SHA-1",
-          "content" : "c3445865e682b1d75d1f2d34aff5f6dd87da6873"
+          "content" : "5d30cefe211848996f685f8c17684d83d98dcb62"
         },
         {
           "alg" : "SHA-256",
-          "content" : "ee142248a8add66db4c6dd28bd65f7c1436db4c0b7014b37585574902eb7d1f8"
+          "content" : "2b9c2f53071929bcb83066df9c4d04176d60878f19cb34cba23e269ff66100ce"
         },
         {
           "alg" : "SHA-512",
-          "content" : "1d8afd05bc445745e6d590b64a250b97ceff2874636411488864248bd9b8664cdb9dbcca2757d40c50a00634a96fd36c7b59b2a865b46d1cf44dca38ade95ce3"
+          "content" : "7516aa0a17ef467b2c652e525f7df63ab4e64a8033443c758bf9bb3f72cba3b86d7b61e1a74f3c85d6883afebce82ba895e4a7785a871ac2ed6dd603b4fc5751"
         },
         {
           "alg" : "SHA-384",
-          "content" : "77cd85b9d09bd200b3fb80aa970c33610722465e1e0947f27b335f93ffa6b75ead33b2a2a635a7d360fd1124ae613355"
+          "content" : "20a46513808c115c02ea5fb37e970f3d10e5f6aa87646e37153a124e2fe1e2db3446c34c58ed2f8bca74f6e1e4c7e2a5"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "72a2fcf9cfba4b5ae7fe87e38cbdced62f23a0a159d27cfdec00f2bfe5e227511ec258b69fba6cb9760bb1a5ad3df868"
+          "content" : "82696f3492b5417cb73678fc4a081ca3b92a8dcd59baeb018409c39854e19432079b4a141d88e339b842c1186e9adb93"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "6aed2f5dd17dfbec13f2fd135065184ea9d02203b182f0287a7694128a79ac9c"
+          "content" : "451770d90377a444a04a15e6c4189b0512a2ca1719a0ff993de8fa3364352825"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "626e43a00213b51aac4a785fee7fc801c6f3aea52e7a49de8c8432e615b1326484ba336e327507b129cd6786c84d751ce2ae864360fdae999d0ed7f6205b2138"
+          "content" : "c4b91fede6d97082160769a53a19e9db8b3956a166e7ee9049be45a57956b29737ece272edbdace8e3bc2393f5c5eca3ae5cb7570f654e3ec12f5a9b8ac155ac"
         }
       ],
       "licenses" : [
@@ -284,7 +284,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/network.ike.docs/bpmn-core@159?type=jar",
+      "purl" : "pkg:maven/network.ike.docs/bpmn-core@160?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -759,11 +759,11 @@
   ],
   "dependencies" : [
     {
-      "ref" : "pkg:maven/network.ike.docs/koncept-asciidoc-extension@159?type=jar",
+      "ref" : "pkg:maven/network.ike.docs/koncept-asciidoc-extension@160?type=jar",
       "dependsOn" : [
-        "pkg:maven/network.ike.docs/koncept-core@159?type=jar",
-        "pkg:maven/network.ike.docs/source-coloring-core@159?type=jar",
-        "pkg:maven/network.ike.docs/bpmn-core@159?type=jar",
+        "pkg:maven/network.ike.docs/koncept-core@160?type=jar",
+        "pkg:maven/network.ike.docs/source-coloring-core@160?type=jar",
+        "pkg:maven/network.ike.docs/bpmn-core@160?type=jar",
         "pkg:maven/org.asciidoctor/asciidoctorj-api@4.0.0-alpha-ike-1?type=jar",
         "pkg:maven/org.yaml/snakeyaml@2.2?type=jar",
         "pkg:maven/org.slf4j/slf4j-api@2.0.12?type=jar",
@@ -774,15 +774,15 @@
       ]
     },
     {
-      "ref" : "pkg:maven/network.ike.docs/koncept-core@159?type=jar",
+      "ref" : "pkg:maven/network.ike.docs/koncept-core@160?type=jar",
       "dependsOn" : [ ]
     },
     {
-      "ref" : "pkg:maven/network.ike.docs/source-coloring-core@159?type=jar",
+      "ref" : "pkg:maven/network.ike.docs/source-coloring-core@160?type=jar",
       "dependsOn" : [ ]
     },
     {
-      "ref" : "pkg:maven/network.ike.docs/bpmn-core@159?type=jar",
+      "ref" : "pkg:maven/network.ike.docs/bpmn-core@160?type=jar",
       "dependsOn" : [ ]
     },
     {

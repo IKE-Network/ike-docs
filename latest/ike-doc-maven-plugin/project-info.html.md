@@ -1,6 +1,6 @@
 ---
-date_published: 2026-12-31
-date_modified: 2026-12-31
+date_published: 2027-01-01
+date_modified: 2027-01-01
 canonical_url: https://github.com/IKE-Network/ike-docs/project-info.html
 ---
 
