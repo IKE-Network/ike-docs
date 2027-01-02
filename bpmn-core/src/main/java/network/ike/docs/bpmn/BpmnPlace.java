@@ -31,6 +31,8 @@ import java.util.TreeSet;
  *
  * <p>Nothing that is drawn is moved. Where there is no good room, the pool and its lanes get wider
  * on the right, unless another pool is there.
+ *
+ * <p>It finds the new place of an end too, which goes to the right when new steps lead to it.
  */
 final class BpmnPlace {
 
@@ -79,14 +81,16 @@ final class BpmnPlace {
     private final List<Near> near = new ArrayList<>();
     private final List<Taken> taken = new ArrayList<>();
 
-    private BpmnPlace(BpmnDiagram diagram, BpmnPool pool, BpmnLane lane, BpmnStep step) {
+    /** @param drawn how the step is drawn now; null for a new one */
+    private BpmnPlace(BpmnDiagram diagram, BpmnPool pool, BpmnLane lane, BpmnStep step, BpmnShape drawn) {
         this.diagram = diagram;
         this.pool = pool;
         this.lane = lane;
         this.step = step;
-        this.width = step.kind().family().usualWidth();
-        this.height = step.kind().family().usualHeight();
-        this.name = BpmnFigures.nameBeside(step, new BpmnShape(new BpmnBounds(0, 0, width, height), null)).orElse(null);
+        this.width = drawn == null ? step.kind().family().usualWidth() : drawn.bounds().width();
+        this.height = drawn == null ? step.kind().family().usualHeight() : drawn.bounds().height();
+        this.name = BpmnFigures.nameBeside(step, drawn == null ? new BpmnShape(new BpmnBounds(0, 0, width, height), null)
+                : shifted(drawn, -drawn.bounds().x(), -drawn.bounds().y())).orElse(null);
         gather();
     }
 
@@ -99,19 +103,46 @@ final class BpmnPlace {
      *         when there is no room
      */
     static Optional<Found> of(BpmnDiagram diagram, String id) {
+        return search(diagram, id, null).flatMap(BpmnPlace::find);
+    }
+
+    /**
+     * Finds the new place of an end that goes to the right: at the height it has, and no farther
+     * than it must.
+     *
+     * @param diagram the diagram without the end's place and without the lines to it and from it
+     * @param id      the end
+     * @param drawn   how it is drawn now
+     * @param least   how far to the right it goes at least
+     * @return its place; empty when its pool or its lane has none, or when there is no room
+     */
+    static Optional<Found> right(BpmnDiagram diagram, String id, BpmnShape drawn, double least) {
+        return search(diagram, id, drawn).flatMap(place -> place.right(drawn.bounds().y(), least));
+    }
+
+    /** A shape, with the room of its name where the layout gives one, drawn somewhere else. */
+    static BpmnShape shifted(BpmnShape shape, double dx, double dy) {
+        return new BpmnShape(shifted(shape.bounds(), dx, dy), shape.label() == null ? null : shifted(shape.label(), dx, dy));
+    }
+
+    private static BpmnBounds shifted(BpmnBounds b, double dx, double dy) {
+        return new BpmnBounds(b.x() + dx, b.y() + dy, b.width(), b.height());
+    }
+
+    private static Optional<BpmnPlace> search(BpmnDiagram diagram, String id, BpmnShape drawn) {
         for (BpmnPool pool : diagram.process().pools()) {
             for (BpmnStep step : pool.steps()) {
                 // a step beside the lanes of its pool has no room of its own
                 if (step.id().equals(id)) {
                     return pool.lanes().isEmpty() && shape(diagram, pool.id()) != null
-                            ? new BpmnPlace(diagram, pool, null, step).find() : Optional.empty();
+                            ? Optional.of(new BpmnPlace(diagram, pool, null, step, drawn)) : Optional.empty();
                 }
             }
             for (BpmnLane lane : pool.lanes()) {
                 for (BpmnStep step : lane.steps()) {
                     if (step.id().equals(id)) {
                         return shape(diagram, pool.id()) != null && shape(diagram, lane.id()) != null
-                                ? new BpmnPlace(diagram, pool, lane, step).find() : Optional.empty();
+                                ? Optional.of(new BpmnPlace(diagram, pool, lane, step, drawn)) : Optional.empty();
                     }
                 }
             }
@@ -163,7 +194,7 @@ final class BpmnPlace {
         }
         BpmnBounds other = shape(diagram, leadsHere ? source : target);
         if (other != null) {
-            near.add(new Near(kind, leadsHere, other, leadsHere ? source : target, words, Math.max(GAP, BpmnFigures.wordsWidth(words) + 20)));
+            near.add(new Near(kind, leadsHere, other, leadsHere ? source : target, words, gap(words)));
         }
     }
 
@@ -209,6 +240,24 @@ final class BpmnPlace {
             return Optional.empty();
         }
         return Optional.of(new Found(best, reaches(best) > right ? grown(own, reaches(best) + EDGE).orElseThrow() : Map.of()));
+    }
+
+    private Optional<Found> right(double y, double least) {
+        BpmnBounds own = shape(diagram, lane == null ? pool.id() : lane.id());
+        double right = own.x() + own.width() - EDGE;
+        double farthest = Math.max(rightmost(), least) + 2 * GAP + width;
+        for (double x = Math.ceil(least); x <= farthest; x += GRID) {
+            BpmnBounds at = new BpmnBounds(x, y, width, height);
+            if (free(at)) {
+                return reaches(at) <= right ? Optional.of(new Found(at, Map.of())) : grown(own, reaches(at) + EDGE).map(wider -> new Found(at, wider));
+            }
+        }
+        return Optional.empty();
+    }
+
+    /** The room between two steps for an arrow with these words. */
+    static double gap(String words) {
+        return Math.max(GAP, BpmnFigures.wordsWidth(words) + 20);
     }
 
     /** The arrow or the message between the step at a place and another step or pool, beside those it has already. */

@@ -372,7 +372,7 @@ class BpmnTextTest {
 
     @Test
     void saysWhatIsWrongWithTheLayout() {
-        assertProblem(SMALL.replace("  work at 120,18\n", ""), "line 5: \u201cWork\u201d has no place in the drawing.");
+        assertProblem(SMALL.replace("  work at 120,18\n", ""), "line 5: \u201cWork\u201d is not in the drawing.");
         assertProblem(SMALL.replace("  work then stop: 230,60 300,60\n", ""),
                 "line 6: The arrow from \u201cWork\u201d to the end stop is not in the drawing.");
         assertProblem(SMALL.replace("  b at 0,160 size 400x60\n", "  b at 0,160\n"),
@@ -414,7 +414,7 @@ class BpmnTextTest {
 
         List<String> problems = diagram.problems().stream().map(BpmnProblem::toString).toList();
         assertTrue(problems.contains("The arrow from the start go goes to a step that is not there: gone."), problems.toString());
-        assertTrue(problems.contains("The pool \u201cA\u201d has no place in the drawing. It needs a line under layout that begins with a at."), problems.toString());
+        assertTrue(problems.contains("The pool \u201cA\u201d is not in the drawing. It needs a line under layout that begins with a at."), problems.toString());
     }
 
     // ------------------------------------------------------------ what a kernel reads

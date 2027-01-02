@@ -30,6 +30,8 @@ final class BpmnRoute {
     private static final double STUB = 20;
     /** The length that the first and the last part have at least where there is room: an arrowhead is 10 long. */
     private static final double SHORT = 16;
+    /** The least that speaks against a way which crosses or covers something. */
+    static final double CROSSING = 200;
 
     private BpmnRoute() {
     }
@@ -164,7 +166,8 @@ final class BpmnRoute {
         return List.copyOf(points);
     }
 
-    private static double cost(List<BpmnPoint> points, BpmnBounds from, BpmnBounds to, BpmnBounds within,
+    /** What speaks against a way, as {@link Way} says. */
+    static double cost(List<BpmnPoint> points, BpmnBounds from, BpmnBounds to, BpmnBounds within,
                                Around around) {
         double cost = 0;
         for (int i = 1; i < points.size(); i++) {
@@ -207,10 +210,10 @@ final class BpmnRoute {
             }
             for (List<BpmnPoint> arrow : around.arrows()) {
                 for (int k = 1; k < arrow.size(); k++) {
-                    cost += crosses(arrow.get(k - 1), arrow.get(k), words, 1) ? 200 : 0;
+                    cost += crosses(arrow.get(k - 1), arrow.get(k), words, 1) ? CROSSING : 0;
                 }
             }
-            cost += covers(words, from) || covers(words, to) ? 200 : 0;
+            cost += covers(words, from) || covers(words, to) ? CROSSING : 0;
         }
         return cost;
     }

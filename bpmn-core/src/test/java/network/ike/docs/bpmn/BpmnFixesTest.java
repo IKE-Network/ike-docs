@@ -20,6 +20,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -513,5 +514,143 @@ class BpmnFixesTest {
                 .findFirst().orElseThrow().fault();
         String removed = BpmnFixes.removeFlows(text, missing);
         assertTrue(removed.contains("if the reviewer agrees") && removed.contains("  draft at 120,18\n\n"), removed);
+    }
+
+    // ------------------------------------------------------------ an end that new steps lead to
+
+    private static final String LOAN = """
+            process: k:Loan[Loan of a book] @id=loan
+              main pool library: Library
+                start asked: A reader asks
+                  then stamp
+                user task stamp: Librarian stamps the card
+                  then lent
+                end lent: Book lent
+            layout:
+              library at 0,0 size 580x220
+              asked at 60,92
+              stamp at 170,68
+              lent at 420,92
+              asked then stamp: 96,110 170,110
+              stamp then lent: 280,110 420,110
+            """;
+    /** The loan with two new steps before its end. */
+    private static final String LONGER_LOAN = LOAN.replace("      then lent\n", """
+                  then remind
+                user task remind: Librarian sends a reminder
+                  then back
+                user task back: Reader brings the book back
+                  then lent
+            """);
+
+    private static BpmnBounds at(BpmnDiagram diagram, String id) {
+        return diagram.layout().shapes().get(id).bounds();
+    }
+
+    private static BpmnPath path(BpmnDiagram diagram, String source, String target) {
+        return diagram.layout().flows().get(new BpmnFlowEnds(BpmnFlowKind.SEQUENCE, source, target, null));
+    }
+
+    @Test
+    void anEndGoesToTheRightOfTheNewStepsThatLeadToIt() {
+        BpmnFixes.Placed placed = BpmnFixes.place(LONGER_LOAN).orElseThrow();
+        BpmnDiagram diagram = Fixtures.sound(placed.text());
+        assertClear(placed);
+        assertEquals(List.of("lent"), placed.moved());
+        assertEquals(List.of("remind", "back"), placed.steps());
+        assertEquals(List.of("stamp then lent"), placed.gone().stream().map(BpmnFlowEnds::words).toList());
+        for (String step : List.of("stamp", "remind", "back")) {
+            assertEquals(68, at(diagram, step).y(), "one row: " + step);
+        }
+        assertTrue(at(diagram, "remind").x() < at(diagram, "back").x());
+        assertEquals(new BpmnBounds(at(diagram, "back").x() + 110 + 50, 92, 36, 36), at(diagram, "lent"), "at the height it had");
+        assertEquals(2, path(diagram, "back", "lent").points().size(), "one straight arrow");
+        assertEquals(List.of(new BpmnBounds(60, 92, 36, 36), new BpmnBounds(170, 68, 110, 84)),
+                List.of(at(diagram, "asked"), at(diagram, "stamp")), "nothing else moved");
+        assertEquals(List.of("  library at 0,0 size 580x220", "  lent at 420,92", "  stamp then lent: 280,110 420,110"), without(LONGER_LOAN, placed.text()));
+    }
+
+    @Test
+    void anEndStaysWhereTheNewStepStandsToTheLeftOfIt() {
+        String text = LONGER_LOAN.replace("size 580x220", "size 980x220").replace("lent at 420,92", "lent at 820,92").replace("420,110", "820,110");
+        BpmnFixes.Placed placed = BpmnFixes.place(text).orElseThrow();
+        assertClear(placed);
+        assertEquals(List.of(), placed.moved());
+        assertNothingMoved(text, Fixtures.sound(placed.text()), List.of());
+    }
+
+    @Test
+    void aStepThatIsNoEndStays() {
+        String text = LONGER_LOAN.replace("    end lent: Book lent\n", "    event lent: Book lent\n      then over\n    end over: Over\n")
+                .replace("  asked then stamp:", "  over at 520,92\n  lent then over: 456,110 520,110\n  asked then stamp:");
+        BpmnFixes.Placed placed = BpmnFixes.place(text).orElseThrow();
+        assertClear(placed);
+        assertEquals(List.of(), placed.moved());
+        assertNothingMoved(text, Fixtures.sound(placed.text()), List.of("library"));
+    }
+
+    @Test
+    void anotherArrowToTheEndGetsLongerWhereNothingIsInItsWay() {
+        String text = LONGER_LOAN.replace("      then remind\n", "      then remind otherwise\n      then lent when \"Lent already\" if chosen\n")
+                .replace("stamp then lent: 280,110 420,110", "stamp then lent: 225,68 225,40 438,40 438,92");
+        BpmnFixes.Placed placed = BpmnFixes.place(text).orElseThrow();
+        BpmnDiagram diagram = Fixtures.sound(placed.text());
+        assertClear(placed);
+        assertEquals(List.of("lent"), placed.moved());
+        assertEquals(List.of(), placed.gone(), "the process still has that arrow");
+        double middle = at(diagram, "lent").x() + 18;
+        assertEquals(List.of(new BpmnPoint(225, 68), new BpmnPoint(225, 40), new BpmnPoint(middle, 40), new BpmnPoint(middle, 92)),
+                path(diagram, "stamp", "lent").points());
+    }
+
+    @Test
+    void anotherArrowToTheEndIsDrawnAgainWhereSomethingIsInItsWay() {
+        // the old arrow goes straight along the row, where the new steps stand now
+        String text = LONGER_LOAN.replace("      then remind\n", "      then remind otherwise\n      then lent when \"Lent already\" if chosen\n");
+        BpmnFixes.Placed placed = BpmnFixes.place(text).orElseThrow();
+        BpmnDiagram diagram = Fixtures.sound(placed.text());
+        assertClear(placed);
+        assertEquals(List.of("lent"), placed.moved());
+        List<BpmnPoint> points = path(diagram, "stamp", "lent").points();
+        for (String step : placed.steps()) {
+            for (int i = 1; i < points.size(); i++) {
+                BpmnPoint a = points.get(i - 1);
+                BpmnPoint b = points.get(i);
+                assertFalse(meet(new BpmnBounds(Math.min(a.x(), b.x()), Math.min(a.y(), b.y()), Math.abs(a.x() - b.x()) + 0.1,
+                        Math.abs(a.y() - b.y()) + 0.1), at(diagram, step)), "it goes through " + step + ": " + points);
+            }
+        }
+    }
+
+    @Test
+    void twoEndsOfOneNewStepBothGoToTheRight() {
+        String text = LOAN.replace("      then lent\n", """
+                      then ask
+                    user task ask: Librarian asks for a card
+                      then lent when "Has a card" if chosen
+                      then refused otherwise
+                """).replace("    end lent: Book lent\n", "    end lent: Book lent\n    end refused: No book\n")
+                .replace("  asked then stamp:", "  refused at 300,165\n  asked then stamp:");
+        BpmnFixes.Placed placed = BpmnFixes.place(text).orElseThrow();
+        BpmnDiagram diagram = Fixtures.sound(placed.text());
+        assertClear(placed);
+        assertEquals(Set.of("lent", "refused"), Set.copyOf(placed.moved()));
+        double right = at(diagram, "ask").x() + 110;
+        assertTrue(at(diagram, "lent").x() > right && at(diagram, "refused").x() > right, placed.text());
+        assertEquals(165, at(diagram, "refused").y());
+    }
+
+    @Test
+    void theMessageOfAnEndThatMovesAndTheRoomOfItsNameGoWithIt() {
+        String text = LONGER_LOAN.replace("    end lent: Book lent\n", "    message end lent: Book lent\n      sends to reader: \"Receipt\"\n  pool reader: Reader\n")
+                .replace("size 580x220\n", "size 580x220\n  reader at 0,260 size 1000x60\n")
+                .replace("  lent at 420,92\n", "  lent at 420,92 label 440,130 60x14\n") + "  lent sends to reader: 438,128 438,260\n";
+        BpmnFixes.Placed placed = BpmnFixes.place(text).orElseThrow();
+        BpmnDiagram diagram = Fixtures.sound(placed.text());
+        double by = at(diagram, "lent").x() - 420;
+        assertTrue(by > 0);
+        assertEquals(new BpmnBounds(440 + by, 130, 60, 14), diagram.layout().shapes().get("lent").label());
+        BpmnPoint first = diagram.layout().flows().get(new BpmnFlowEnds(BpmnFlowKind.MESSAGE, "lent", "reader", null)).points().getFirst();
+        assertTrue(first.x() >= 420 + by && first.x() <= 456 + by, "the message leaves the end: " + first);
     }
 }

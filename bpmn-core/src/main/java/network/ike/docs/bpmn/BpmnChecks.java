@@ -329,7 +329,7 @@ final class BpmnChecks {
 
         private void placed(String id, BpmnLayout layout) {
             if (!layout.shapes().containsKey(id)) {
-                problem(lines.element(id), capital(names.of(id)) + " has no place in the drawing. It needs a line under layout "
+                problem(lines.element(id), capital(names.of(id)) + " is not in the drawing. It needs a line under layout "
                         + "that begins with " + id + " at.", new BpmnFault.NotPlaced(id));
             }
         }
